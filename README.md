@@ -26,4 +26,4 @@ cp .env.example .env                     # add keys; only ANTHROPIC_API_KEY is n
 - `docs/DEMO.md`: pitch script, risks
 - `samples/`: four sample briefs
 
-Repo: https://github.com/vickky122/no-cap-studios-public
+Repo: https://github.com/vickky122/notboring-studio
