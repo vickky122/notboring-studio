@@ -1,0 +1,11 @@
+[playful] Exam से पहले मम्मी ने कभी WiFi का plug खींचा है?<break time="0.3s" /> [sarcastic] एक bank ने यही किया… छह देशों में।
+[direct] तुम bank होते, शक पे app बंद करते या चालू?
+[whispers] लगेगा bank हार गया।<break time="0.3s" /> [intrigued] पर system design में यही सही चाल है… क्यों, आगे।
+[matter-of-fact] 5 December, Standard Chartered: India समेत छह देशों में internet और mobile banking बंद, 24 घंटे से ज़्यादा। [sarcastic] वजह: "additional cybersecurity controls"।
+[intrigued] Bloomberg के sources: पहले cyberattack की कोशिशें हुईं। कोई घुसा या नहीं, साफ़ नहीं।
+[curious] शक हो, तो दो रास्ते।<break time="0.3s" /> [intrigued] Fail open: WiFi चालू, पढ़ाई चलती रहे। Fail closed: plug खींचो। Bank ने plug खींचा।
+[curious] तो पैसा? [playful] WiFi कटा…<break time="0.3s" /> [sarcastic] पर पापा का hotspot चालू। धीमा, पर चलता है। [direct] Branch, call centre, phone banking चालू रहे। यही fallback।
+[direct] जो एक button से पूरा channel बंद कर दे, वो kill switch। [matter-of-fact] Bank ने नहीं बताया उसके पास है या नहीं, पर ऐसा switch पहले से बनाया जाता है।
+[curious] Twist: बंद करना आसान… खोलना नहीं। [matter-of-fact] App 7 December तक लौटा, India में internet banking तब भी बंद। Bank बोला: "paced and coordinated"। [direct] थोड़ा खोलो, देखो, फिर और।
+[direct] Engineers के लिए: login और payment पे fail closed, feed पे fail open।
+[playful] तो, "बंद" या "चालू"? Comment करो, और उस दोस्त को भेजो जो हर outage पे बोलता है "बस server down होगा"।

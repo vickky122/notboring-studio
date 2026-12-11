@@ -1,0 +1,714 @@
+{
+ "film": {
+  "title": "Hackathon kit demo: every scene and camera",
+  "aspect": "9:16",
+  "target_seconds": 65,
+  "tier": "draft"
+ },
+ "shots": [
+  {
+   "id": 1,
+   "line_id": 1,
+   "engine": "3d",
+   "location": "office",
+   "camera": "wide",
+   "start": 0.0,
+   "seconds": 2.5,
+   "subject": "the whole floor at night: 5 desk clusters, 13 figures, countdown, clock, whiteboard, city lights",
+   "prompt": "floor_night / wide",
+   "kit_params": {
+    "time_of_day": null,
+    "props_on": null,
+    "props_off": null,
+    "screen_text": "06:42:10",
+    "notes": "scene: floor_night; clock: 11:00"
+   },
+   "ref_image": null,
+   "headline": "11 PM. Nobody is *leaving*."
+  },
+  {
+   "id": 2,
+   "line_id": 2,
+   "engine": "3d",
+   "location": "office",
+   "camera": "closeup",
+   "start": 2.5,
+   "seconds": 2.5,
+   "subject": "the coder's laptop with one red error line, the sleeper behind it",
+   "prompt": "floor_night / closeup",
+   "kit_params": {
+    "time_of_day": null,
+    "props_on": [
+     "error_screen"
+    ],
+    "props_off": null,
+    "screen_text": null,
+    "notes": "scene: floor_night; clock: 03:00"
+   },
+   "ref_image": null,
+   "headline": "Errors on screen: *1*"
+  },
+  {
+   "id": 3,
+   "line_id": 3,
+   "engine": "3d",
+   "location": "office",
+   "camera": "overhead",
+   "start": 5.0,
+   "seconds": 2.5,
+   "subject": "front cluster from above: coder, designer, sleeper, napkin sketch",
+   "prompt": "floor_night / overhead",
+   "kit_params": {
+    "time_of_day": null,
+    "props_on": [
+     "napkin"
+    ],
+    "props_off": null,
+    "screen_text": null,
+    "notes": "scene: floor_night; laptop: Fixed 4:12 AM"
+   },
+   "ref_image": null,
+   "headline": "Version 1: a *napkin*"
+  },
+  {
+   "id": 4,
+   "line_id": 4,
+   "engine": "3d",
+   "location": "office",
+   "camera": "low",
+   "start": 7.5,
+   "seconds": 2.5,
+   "subject": "low angle past the coder to the sleeper and desk lamp",
+   "prompt": "floor_night / low",
+   "kit_params": {
+    "time_of_day": null,
+    "props_on": null,
+    "props_off": null,
+    "screen_text": null,
+    "notes": "scene: floor_night; clock: 11:48"
+   },
+   "ref_image": null,
+   "headline": "Asleep at *11:48 PM*"
+  },
+  {
+   "id": 5,
+   "line_id": 5,
+   "engine": "3d",
+   "location": "office",
+   "camera": "tracking",
+   "start": 10.0,
+   "seconds": 2.5,
+   "subject": "lateral move across the floor, the optimist with a yellow mug",
+   "prompt": "floor_night / tracking",
+   "kit_params": {
+    "time_of_day": null,
+    "props_on": null,
+    "props_off": null,
+    "screen_text": null,
+    "notes": "scene: floor_night"
+   },
+   "ref_image": null,
+   "headline": "Chai refills: *6*"
+  },
+  {
+   "id": 6,
+   "line_id": 6,
+   "engine": "3d",
+   "location": "office",
+   "camera": "pushin",
+   "start": 12.5,
+   "seconds": 2.5,
+   "subject": "push in on the countdown wall screen",
+   "prompt": "floor_night / pushin",
+   "kit_params": {
+    "time_of_day": null,
+    "props_on": null,
+    "props_off": null,
+    "screen_text": "04:12:00",
+    "notes": "scene: floor_night",
+    "screen_sub": "Demo in"
+   },
+   "ref_image": null,
+   "headline": "Time left: *not much*"
+  },
+  {
+   "id": 7,
+   "line_id": 7,
+   "engine": "3d",
+   "location": "office",
+   "camera": "wide",
+   "start": 15.0,
+   "seconds": 2.5,
+   "subject": "presenter at the big screen, 3 judges from behind with name cards, audience silhouettes",
+   "prompt": "stage / wide",
+   "kit_params": {
+    "time_of_day": null,
+    "props_on": null,
+    "props_off": null,
+    "screen_text": "Demo Day: Team 7",
+    "notes": "scene: stage; judges: Judge 1 | Judge 2 | Judge 3"
+   },
+   "ref_image": null,
+   "headline": "3 judges. *7 minutes*."
+  },
+  {
+   "id": 8,
+   "line_id": 8,
+   "engine": "3d",
+   "location": "office",
+   "camera": "closeup",
+   "start": 17.5,
+   "seconds": 2.5,
+   "subject": "the 3 judges from behind, name cards readable",
+   "prompt": "stage / closeup",
+   "kit_params": {
+    "time_of_day": null,
+    "props_on": null,
+    "props_off": null,
+    "screen_text": "7:00",
+    "notes": "scene: stage; judges: Judge 1 | Judge 2 | Judge 3"
+   },
+   "ref_image": null,
+   "headline": "7 min pitch, *3 min* Q&A"
+  },
+  {
+   "id": 9,
+   "line_id": 9,
+   "engine": "3d",
+   "location": "office",
+   "camera": "overhead",
+   "start": 20.0,
+   "seconds": 2.5,
+   "subject": "judges' table from above: scorecards, pens moving, name cards",
+   "prompt": "stage / overhead",
+   "kit_params": {
+    "time_of_day": null,
+    "props_on": null,
+    "props_off": null,
+    "screen_text": null,
+    "notes": "scene: stage; judges: Judge 1 | Judge 2 | Judge 3; pens: moving"
+   },
+   "ref_image": null,
+   "headline": "Scoring *now*"
+  },
+  {
+   "id": 10,
+   "line_id": 10,
+   "engine": "3d",
+   "location": "office",
+   "camera": "low",
+   "start": 22.5,
+   "seconds": 2.5,
+   "subject": "low angle past a judge to the big screen and presenter",
+   "prompt": "stage / low",
+   "kit_params": {
+    "time_of_day": null,
+    "props_on": null,
+    "props_off": null,
+    "screen_text": "It works",
+    "notes": "scene: stage; judges: Judge 1 | Judge 2 | Judge 3; pens: moving"
+   },
+   "ref_image": null,
+   "headline": "The demo *holds*"
+  },
+  {
+   "id": 11,
+   "line_id": 11,
+   "engine": "3d",
+   "location": "office",
+   "camera": "tracking",
+   "start": 25.0,
+   "seconds": 2.5,
+   "subject": "lateral move behind the judges, presenter and screen beyond",
+   "prompt": "stage / tracking",
+   "kit_params": {
+    "time_of_day": null,
+    "props_on": null,
+    "props_off": null,
+    "screen_text": "Up next",
+    "notes": "scene: stage; judges: Judge 1 | Judge 2 | Judge 3"
+   },
+   "ref_image": null,
+   "headline": "The longest *walk*"
+  },
+  {
+   "id": 12,
+   "line_id": 12,
+   "engine": "3d",
+   "location": "office",
+   "camera": "pushin",
+   "start": 27.5,
+   "seconds": 2.5,
+   "subject": "push in over the judges to the big screen",
+   "prompt": "stage / pushin",
+   "kit_params": {
+    "time_of_day": null,
+    "props_on": null,
+    "props_off": null,
+    "screen_text": "NO CAP. No Limits. Full Send.",
+    "notes": "scene: stage"
+   },
+   "ref_image": null,
+   "headline": "One slide. *No cap*."
+  },
+  {
+   "id": 13,
+   "line_id": 13,
+   "engine": "3d",
+   "location": "office",
+   "camera": "wide",
+   "start": 30.0,
+   "seconds": 2.5,
+   "subject": "buffet counter with steam, queue of 4, chai urn",
+   "prompt": "canteen / wide",
+   "kit_params": {
+    "time_of_day": null,
+    "props_on": [
+     "dinner"
+    ],
+    "props_off": null,
+    "screen_text": null,
+    "notes": "scene: canteen"
+   },
+   "ref_image": null,
+   "headline": "11 teams, *1 queue*"
+  },
+  {
+   "id": 14,
+   "line_id": 14,
+   "engine": "3d",
+   "location": "office",
+   "camera": "closeup",
+   "start": 32.5,
+   "seconds": 2.5,
+   "subject": "chafing dishes with steam, toast, hands reaching in",
+   "prompt": "canteen / closeup",
+   "kit_params": {
+    "time_of_day": null,
+    "props_on": [
+     "breakfast"
+    ],
+    "props_off": null,
+    "screen_text": null,
+    "notes": "scene: canteen"
+   },
+   "ref_image": null,
+   "headline": "Breakfast with a side of *doubt*"
+  },
+  {
+   "id": 15,
+   "line_id": 15,
+   "engine": "3d",
+   "location": "office",
+   "camera": "overhead",
+   "start": 35.0,
+   "seconds": 2.5,
+   "subject": "3 full plates, an open laptop and a napkin sketch, nobody eating",
+   "prompt": "canteen / overhead",
+   "kit_params": {
+    "time_of_day": null,
+    "props_on": [
+     "lunch",
+     "untouched",
+     "napkin"
+    ],
+    "props_off": null,
+    "screen_text": null,
+    "notes": "scene: canteen"
+   },
+   "ref_image": null,
+   "headline": "Lunch: *untouched*"
+  },
+  {
+   "id": 16,
+   "line_id": 16,
+   "engine": "3d",
+   "location": "office",
+   "camera": "low",
+   "start": 37.5,
+   "seconds": 2.5,
+   "subject": "low angle along the counter and the queue",
+   "prompt": "canteen / low",
+   "kit_params": {
+    "time_of_day": null,
+    "props_on": [
+     "lunch"
+    ],
+    "props_off": null,
+    "screen_text": null,
+    "notes": "scene: canteen"
+   },
+   "ref_image": null,
+   "headline": "Fuel for *round 2*"
+  },
+  {
+   "id": 17,
+   "line_id": 17,
+   "engine": "3d",
+   "location": "office",
+   "camera": "tracking",
+   "start": 40.0,
+   "seconds": 2.5,
+   "subject": "pizza boxes on the counter, the queue, the chai urn",
+   "prompt": "canteen / tracking",
+   "kit_params": {
+    "time_of_day": null,
+    "props_on": [
+     "pizza"
+    ],
+    "props_off": null,
+    "screen_text": null,
+    "notes": "scene: canteen"
+   },
+   "ref_image": null,
+   "headline": "Pizza at *midnight*"
+  },
+  {
+   "id": 18,
+   "line_id": 18,
+   "engine": "3d",
+   "location": "office",
+   "camera": "pushin",
+   "start": 42.5,
+   "seconds": 2.5,
+   "subject": "push in on the chai urn and cups",
+   "prompt": "canteen / pushin",
+   "kit_params": {
+    "time_of_day": null,
+    "props_on": [
+     "dinner"
+    ],
+    "props_off": null,
+    "screen_text": null,
+    "notes": "scene: canteen"
+   },
+   "ref_image": null,
+   "headline": "Chai: the real *sponsor*"
+  },
+  {
+   "id": 19,
+   "line_id": 19,
+   "engine": "3d",
+   "location": "office",
+   "camera": "wide",
+   "start": 45.0,
+   "seconds": 2.5,
+   "subject": "DJ desk, 2 speakers, moving coloured lights, dancers with raised arms, disco ball",
+   "prompt": "dj_night / wide",
+   "kit_params": {
+    "time_of_day": null,
+    "props_on": null,
+    "props_off": null,
+    "screen_text": null,
+    "notes": "scene: dj_night"
+   },
+   "ref_image": null,
+   "headline": "DJ night: *full send*"
+  },
+  {
+   "id": 20,
+   "line_id": 20,
+   "engine": "3d",
+   "location": "office",
+   "camera": "closeup",
+   "start": 47.5,
+   "seconds": 2.5,
+   "subject": "the DJ at the decks with a laptop",
+   "prompt": "dj_night / closeup",
+   "kit_params": {
+    "time_of_day": null,
+    "props_on": null,
+    "props_off": null,
+    "screen_text": null,
+    "notes": "scene: dj_night"
+   },
+   "ref_image": null,
+   "headline": "Drop the *bass*"
+  },
+  {
+   "id": 21,
+   "line_id": 21,
+   "engine": "3d",
+   "location": "office",
+   "camera": "low",
+   "start": 50.0,
+   "seconds": 2.5,
+   "subject": "the coder dancing with one hand on a laptop, dancers behind",
+   "prompt": "dj_night / low",
+   "kit_params": {
+    "time_of_day": null,
+    "props_on": null,
+    "props_off": null,
+    "screen_text": null,
+    "notes": "scene: dj_night"
+   },
+   "ref_image": null,
+   "headline": "Shipping from the *dance floor*"
+  },
+  {
+   "id": 22,
+   "line_id": 22,
+   "engine": "3d",
+   "location": "office",
+   "camera": "tracking",
+   "start": 52.5,
+   "seconds": 2.5,
+   "subject": "lateral move behind the dancers",
+   "prompt": "dj_night / tracking",
+   "kit_params": {
+    "time_of_day": null,
+    "props_on": null,
+    "props_off": null,
+    "screen_text": null,
+    "notes": "scene: dj_night"
+   },
+   "ref_image": null,
+   "headline": "Every laptop *abandoned*"
+  },
+  {
+   "id": 23,
+   "line_id": 23,
+   "engine": "3d",
+   "location": "office",
+   "camera": "pushin",
+   "start": 55.0,
+   "seconds": 2.5,
+   "subject": "push in toward the DJ booth",
+   "prompt": "dj_night / pushin",
+   "kit_params": {
+    "time_of_day": null,
+    "props_on": null,
+    "props_off": null,
+    "screen_text": null,
+    "notes": "scene: dj_night"
+   },
+   "ref_image": null,
+   "headline": "One more *song*"
+  },
+  {
+   "id": 24,
+   "line_id": 24,
+   "engine": "3d",
+   "location": "office",
+   "camera": "wide",
+   "start": 57.5,
+   "seconds": 2.5,
+   "subject": "the same floor in morning light, coffee cups, countdown",
+   "prompt": "floor_day / wide",
+   "kit_params": {
+    "time_of_day": null,
+    "props_on": null,
+    "props_off": null,
+    "screen_text": "00:45:00",
+    "notes": "scene: floor_day"
+   },
+   "ref_image": null,
+   "headline": "Day *2*"
+  },
+  {
+   "id": 25,
+   "line_id": 25,
+   "engine": "3d",
+   "location": "office",
+   "camera": "closeup",
+   "start": 60.0,
+   "seconds": 2.5,
+   "subject": "the coder's laptop gone white",
+   "prompt": "floor_day / closeup",
+   "kit_params": {
+    "time_of_day": null,
+    "props_on": [
+     "white_screen"
+    ],
+    "props_off": [
+     "sleeper"
+    ],
+    "screen_text": null,
+    "notes": "scene: floor_day"
+   },
+   "ref_image": null,
+   "headline": "Final run: *crash*"
+  },
+  {
+   "id": 26,
+   "line_id": 26,
+   "engine": "3d",
+   "location": "office",
+   "camera": "overhead",
+   "start": 62.5,
+   "seconds": 2.5,
+   "subject": "front cluster from above by day",
+   "prompt": "floor_day / overhead",
+   "kit_params": {
+    "time_of_day": null,
+    "props_on": null,
+    "props_off": null,
+    "screen_text": null,
+    "notes": "scene: floor_day; laptop: Booting..."
+   },
+   "ref_image": null,
+   "headline": "Back with *2 min*"
+  },
+  {
+   "id": 27,
+   "line_id": 27,
+   "engine": "3d",
+   "location": "office",
+   "camera": "low",
+   "start": 65.0,
+   "seconds": 2.5,
+   "subject": "low angle on the front cluster by day",
+   "prompt": "floor_day / low",
+   "kit_params": {
+    "time_of_day": null,
+    "props_on": null,
+    "props_off": null,
+    "screen_text": null,
+    "notes": "scene: floor_day"
+   },
+   "ref_image": null,
+   "headline": "Said it *again*"
+  },
+  {
+   "id": 28,
+   "line_id": 28,
+   "engine": "3d",
+   "location": "office",
+   "camera": "tracking",
+   "start": 67.5,
+   "seconds": 2.5,
+   "subject": "lateral move across the floor by day",
+   "prompt": "floor_day / tracking",
+   "kit_params": {
+    "time_of_day": "golden_hour",
+    "props_on": null,
+    "props_off": null,
+    "screen_text": null,
+    "notes": "scene: floor_day"
+   },
+   "ref_image": null,
+   "headline": "Same clothes. *New chai*."
+  },
+  {
+   "id": 29,
+   "line_id": 29,
+   "engine": "3d",
+   "location": "office",
+   "camera": "pushin",
+   "start": 70.0,
+   "seconds": 2.5,
+   "subject": "push in on the countdown wall screen",
+   "prompt": "floor_day / pushin",
+   "kit_params": {
+    "time_of_day": null,
+    "props_on": null,
+    "props_off": null,
+    "screen_text": "00:02:00",
+    "notes": "scene: floor_day",
+    "screen_sub": "Demo in"
+   },
+   "ref_image": null,
+   "headline": "Last *pixel*"
+  },
+  {
+   "id": 30,
+   "line_id": 30,
+   "engine": "3d",
+   "location": "office",
+   "camera": "wide",
+   "start": 72.5,
+   "seconds": 2.5,
+   "subject": "trophy on a plinth, winners cheering, confetti, winner line on the screen",
+   "prompt": "trophy / wide",
+   "kit_params": {
+    "time_of_day": null,
+    "props_on": null,
+    "props_off": null,
+    "screen_text": "Team No Cap",
+    "notes": "scene: trophy"
+   },
+   "ref_image": null,
+   "headline": "And the winner *is*"
+  },
+  {
+   "id": 31,
+   "line_id": 31,
+   "engine": "3d",
+   "location": "office",
+   "camera": "closeup",
+   "start": 75.0,
+   "seconds": 2.5,
+   "subject": "the gold cup with confetti",
+   "prompt": "trophy / closeup",
+   "kit_params": {
+    "time_of_day": null,
+    "props_on": null,
+    "props_off": null,
+    "screen_text": "Team No Cap",
+    "notes": "scene: trophy"
+   },
+   "ref_image": null,
+   "headline": "Worth the *all-nighter*"
+  },
+  {
+   "id": 32,
+   "line_id": 32,
+   "engine": "3d",
+   "location": "office",
+   "camera": "low",
+   "start": 77.5,
+   "seconds": 2.5,
+   "subject": "low angle on the plinth and cup",
+   "prompt": "trophy / low",
+   "kit_params": {
+    "time_of_day": null,
+    "props_on": null,
+    "props_off": null,
+    "screen_text": "Team No Cap",
+    "notes": "scene: trophy"
+   },
+   "ref_image": null,
+   "headline": "Lift it *up*"
+  },
+  {
+   "id": 33,
+   "line_id": 33,
+   "engine": "3d",
+   "location": "office",
+   "camera": "tracking",
+   "start": 80.0,
+   "seconds": 2.5,
+   "subject": "lateral move around the trophy",
+   "prompt": "trophy / tracking",
+   "kit_params": {
+    "time_of_day": null,
+    "props_on": null,
+    "props_off": null,
+    "screen_text": "Team No Cap",
+    "notes": "scene: trophy"
+   },
+   "ref_image": null,
+   "headline": "Team *No Cap*"
+  },
+  {
+   "id": 34,
+   "line_id": 34,
+   "engine": "3d",
+   "location": "office",
+   "camera": "pushin",
+   "start": 82.5,
+   "seconds": 2.5,
+   "subject": "push in on the cup",
+   "prompt": "trophy / pushin",
+   "kit_params": {
+    "time_of_day": null,
+    "props_on": null,
+    "props_off": null,
+    "screen_text": "Team No Cap",
+    "notes": "scene: trophy"
+   },
+   "ref_image": null,
+   "headline": "See you next *year*"
+  }
+ ]
+}

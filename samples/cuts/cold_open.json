@@ -1,0 +1,10 @@
+{
+  "name": "cold_open",
+  "dip_to_black": false,
+  "segments": [
+    {"source": "jobs/_footage/knock.mov", "fit": "blur_pad", "caption": "Knock knock. Anyone here?"},
+    {"source": "jobs/sb_hackfilm_p1_en"},
+    {"source": "jobs/sb_hackfilm_p2_en"},
+    {"source": "jobs/_footage/reveal.mov", "fit": "blur_pad"}
+  ]
+}

@@ -1,0 +1,37 @@
+{
+  "script": {
+    "title": "The 9 AM deadline",
+    "language": "en",
+    "genre": "cinematic-story",
+    "target_seconds": 20,
+    "lines": [
+      {"id": 1, "beat": "meme", "scene_break": false, "headline": "9 AM deadline",
+       "text": "My deadline was 9 AM, and my laptop chose that night to update."},
+      {"id": 2, "beat": "sting", "scene_break": false, "headline": null,
+       "text": "Has your computer ever picked the worst moment like that?"},
+      {"id": 3, "beat": "explain", "scene_break": true, "headline": null,
+       "text": "3 slides were left, and the progress bar sat at 12%."},
+      {"id": 4, "beat": "payoff", "scene_break": false, "headline": null,
+       "text": "So I wrote the last 3 slides on my phone, one thumb at a time, until the sun came up."},
+      {"id": 5, "beat": "cta", "scene_break": true, "headline": null,
+       "text": "Tell me your worst deadline night in the comments."}
+    ],
+    "punchline_card": null
+  },
+  "shots": [
+    {"line_id": 1, "kit": "office", "camera": "wide", "headline": "9 AM *deadline*", "weight": 1,
+     "subject": "a person at the desk with the monitor lit",
+     "kit_params": {"time_of_day": "night", "screen_text": "Updating 12%", "screen_sub": "Do not turn off"}},
+    {"line_id": 2, "kit": "office", "camera": "low", "headline": null, "weight": 1,
+     "kit_params": {"time_of_day": "night", "screen_text": "Updating 12%"}},
+    {"line_id": 3, "kit": "motion", "camera": "wide", "headline": "Still updating", "weight": 1,
+     "prompt": "layout: countup", "kit_params": {"screen_text": "12% done"}},
+    {"line_id": 4, "kit": "office", "camera": "closeup", "headline": null, "weight": 3,
+     "subject": "the phone on its stand",
+     "kit_params": {"time_of_day": "night", "screen_text": "Slide 3 of 3 | Notes: almost there"}},
+    {"line_id": 4, "kit": "office", "camera": "overhead", "headline": "One thumb", "weight": 2,
+     "kit_params": {"time_of_day": "dusk", "screen_text": "Slide 3 of 3"}},
+    {"line_id": 5, "kit": "motion", "camera": "wide", "headline": null, "weight": 1,
+     "kit_params": {"screen_text": "Your worst *deadline* night?"}}
+  ]
+}

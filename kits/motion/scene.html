@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Auteur kit: motion (kinetic type, count-up, step diagram)</title>
+<style>html,body{margin:0;padding:0;background:#000;overflow:hidden}canvas{display:block}</style>
+<!-- Same vendored Three.js as every kit (no CDN). Three.js only does the final grade pass
+     (vignette + grain); all layout is drawn on a 2D canvas for crisp, big type. -->
+<script type="importmap">
+{ "imports": {
+  "three": "../_template/vendor/three.module.js",
+  "three/addons/": "../_template/vendor/addons/"
+} }
+</script>
+<script>
+  // Contract: window.ready exists before any module code runs.
+  window.ready = new Promise((res, rej) => { window.__kitReady = res; window.__kitFail = rej; });
+</script>
+</head>
+<body>
+<script type="module">
+import * as THREE from 'three';
+
+// ---------------------------------------------------------------- determinism
+function mulberry32(a) {
+  return function () {
+    a |= 0; a = a + 0x6D2B79F5 | 0;
+    let t = Math.imul(a ^ a >>> 15, 1 | a);
+    t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+    return ((t ^ t >>> 14) >>> 0) / 4294967296;
+  };
+}
+Math.random = mulberry32(0xA07E);
+const KIT_SEED = 1337;
+const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
+const lerp = (a, b, u) => a + (b - a) * u;
+const ease = u => u * u * (3 - 2 * u);
+const easeOutCubic = u => 1 - Math.pow(1 - u, 3);
+const easeOutExpo = u => (u >= 1 ? 1 : 1 - Math.pow(2, -10 * u));
+const easeOutBack = u => { const c1 = 1.70158, c3 = c1 + 1; return 1 + c3 * Math.pow(u - 1, 3) + c1 * Math.pow(u - 1, 2); };
+
+// ---------------------------------------------------------------- brand
+const NAVY_TOP = '#0d1a3d', NAVY_BOT = '#050a1c';
+const AMBER = '#ffb020', AMBER_RGB = '255,176,32', WHITE = '#f4f6ff', DIM = 'rgba(200,212,255,0.55)';
+const FONT = '"Helvetica Neue", Helvetica, Arial, sans-serif';
+// 9:16 zones (CLAUDE.md film rule 5): headline 17–24 %, captions 76–82 % (kept empty), subject between.
+const Z = { headTop: 0.17, headBot: 0.24, bodyTop: 0.27, bodyBot: 0.73, capTop: 0.76, capBot: 0.82 };
+
+// ---------------------------------------------------------------- size
+const qs = new URLSearchParams(location.search);
+let W = parseInt(qs.get('w') || qs.get('width') || '720', 10);
+let H = parseInt(qs.get('h') || qs.get('height') || '1280', 10);
+const GUIDES = qs.get('guides') === '1';
+
+// ---------------------------------------------------------------- renderer (first canvas in the DOM is WebGL2: the runner queries it)
+const renderer = new THREE.WebGLRenderer({ antialias: false, preserveDrawingBuffer: true, powerPreference: 'high-performance' });
+renderer.setPixelRatio(1);
+renderer.setSize(W, H);
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.domElement.id = 'kit';
+document.body.appendChild(renderer.domElement);
+
+const cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+const g = cv.getContext('2d');
+const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.NoColorSpace; tex.minFilter = THREE.LinearFilter; tex.generateMipmaps = false;
+const quadScene = new THREE.Scene();
+const quadCam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
+const grade = new THREE.ShaderMaterial({
+  uniforms: { tDiffuse: { value: tex }, uSeed: { value: 0 }, uRes: { value: new THREE.Vector2(W, H) }, uVig: { value: 0.45 }, uGrain: { value: 0.045 } },
+  vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }',
+  fragmentShader: `
+    uniform sampler2D tDiffuse; uniform float uSeed, uVig, uGrain; uniform vec2 uRes; varying vec2 vUv;
+    float hash(vec2 p){ vec3 p3 = fract(vec3(p.xyx) * .1031); p3 += dot(p3, p3.yzx + 33.33); return fract((p3.x + p3.y) * p3.z); }
+    void main(){
+      vec3 c = texture2D(tDiffuse, vUv).rgb;
+      vec2 q = (vUv - 0.5) * vec2(uRes.x / uRes.y, 1.0) * 1.55;
+      c *= mix(1.0 - uVig, 1.0, smoothstep(0.95, 0.25, length(q)));
+      float l = dot(c, vec3(0.299, 0.587, 0.114));
+      float n = hash(vUv * uRes + uSeed * 17.0) + hash(vUv * uRes * 0.5 + uSeed * 3.1) - 1.0;
+      c += n * uGrain * (1.0 - 0.6 * l);
+      gl_FragColor = vec4(clamp(c, 0.0, 1.0), 1.0);
+    }`,
+  depthTest: false, depthWrite: false,
+});
+quadScene.add(new THREE.Mesh(new THREE.PlaneGeometry(2, 2), grade));
+
+// ---------------------------------------------------------------- text sources
+const LAYOUTS = ['kinetic', 'countup', 'steps'];
+const LAYOUT_RE = /\blayout\s*[:=]\s*["']?(kinetic|countup|count-up|steps)\b/i;
+function pickLayout(shot) {
+  const kp = shot.kit_params || {};
+  for (const src of [kp.notes, shot.prompt]) {
+    const m = src && String(src).match(LAYOUT_RE);
+    if (m) return m[1].toLowerCase().replace('-', '');
+  }
+  // no bare keywords ("words flow in" must stay kinetic): only an arrow chain implies steps
+  if (/->|→|=>/.test(String(kp.screen_text || ''))) return 'steps';
+  return 'kinetic';
+}
+const stripLayout = s => String(s || '').replace(/\s*\blayout\s*[:=]\s*["']?[\w-]+["']?\s*[;,.|]?\s*/ig, ' ').trim();
+const QUOTE_RE = /(?:^|[\s(:])["“‘']([^"”’']{2,60})["”’'](?=$|[\s,.;:)!?])/;
+function quoted(s) { const m = String(s || '').match(QUOTE_RE); return m ? m[1].trim() : null; }
+// Text for kinetic type: screen_text > quoted text in prompt > quoted text in subject > headline > none.
+// prompt and subject are briefs, never shown verbatim. {text, fromHeadline}; text null = generic mark card.
+function kineticText(shot) {
+  const kp = shot.kit_params || {};
+  if (kp.screen_text) return { text: kp.screen_text };
+  const q = quoted(stripLayout(shot.prompt)) || quoted(shot.subject);
+  if (q) return { text: q };
+  if (shot.headline) return { text: shot.headline, fromHeadline: true };
+  return { text: null };
+}
+const UNITS = /^(crore|crores|lakh|lakhs|million|billion|thousand|k|m|bn|cr|s|sec|secs|seconds?|mins?|minutes?|hrs?|hours?|days?|weeks?|months?|years?|x|%|ms|per)$/i;
+// "₹470 crore stuck daily" -> {prefix:'₹', value:470, decimals:0, grouped:false, unit:'crore', label:'stuck daily'}
+function parseNumber(s) {
+  s = String(s || '');
+  const m = s.match(/(₹|Rs\.?\s?|\$|€|£)?\s?(\d{1,3}(?:,\d{2,3})+|\d+(?:\.\d+)?)\s?(%|x\b)?/i);
+  if (!m) return null;
+  const raw = m[2], value = parseFloat(raw.replace(/,/g, ''));
+  const decimals = (raw.split('.')[1] || '').length;
+  let rest = s.slice(m.index + m[0].length).trim(), unit = m[3] || '';
+  // range: "2-5 days", "2 to 5 days", "10–20%" -> big "2–5", only the first number counts up
+  let hi = null;
+  const rm = !unit && rest.match(/^(?:-|–|—|to\b)\s*(?:₹|Rs\.?\s?|\$|€|£)?(\d{1,3}(?:,\d{2,3})+|\d+(?:\.\d+)?)\s?(%|x\b)?/i);
+  if (rm) {
+    hi = { value: parseFloat(rm[1].replace(/,/g, '')), decimals: (rm[1].split('.')[1] || '').length, grouped: rm[1].includes(',') };
+    unit = rm[2] || ''; rest = rest.slice(rm[0].length).trim();
+  }
+  if (!unit) {
+    const w = rest.split(/\s+/)[0] || '';
+    if (UNITS.test(w.replace(/[.,;:!?]$/, ''))) { unit = w.replace(/[.,;:!?]$/, ''); rest = rest.slice(w.length).trim(); }
+  }
+  const before = s.slice(0, m.index).trim();
+  const label = [before, rest].filter(Boolean).join(' ').replace(/^[\s,;:–-]+|[\s,;:–-]+$/g, '');
+  return { prefix: (m[1] || '').replace(/^Rs\.?\s?/i, '₹'), value, decimals, grouped: raw.includes(','), unit, label, hi };
+}
+function countupSpec(shot) {
+  const kp = shot.kit_params || {};
+  for (const s of [kp.screen_text, quoted(shot.prompt), stripLayout(shot.prompt), shot.headline, shot.subject]) {
+    const n = s && parseNumber(s);
+    if (n) { if (s !== kp.screen_text && n.label.split(/\s+/).length > 6) n.label = ''; return n; }
+  }
+  return null;
+}
+function stepsSpec(shot) {
+  const kp = shot.kit_params || {};
+  for (const s of [kp.screen_text, quoted(shot.prompt), stripLayout(shot.prompt)]) {
+    if (!s) continue;
+    const parts = String(s).split(/\s*(?:->|→|=>|>|\|)\s*/).map(x => x.trim()).filter(Boolean);
+    if (parts.length >= 2) return parts.slice(0, 4).map(p => p.replace(/^[^:]{1,20}:\s*/, '').split(/\s+/).slice(0, 3).join(' '));
+  }
+  return ['App', 'NPCI', 'Bank', 'Shop'];
+}
+// *word* -> amber; numbers are amber automatically
+function tokens(text) {
+  let open = false;
+  return String(text).split(/\s+/).filter(Boolean).map(w => {
+    const st = w.startsWith('*'), en = /.\*[.,!?;:)]*$/.test(w);
+    const hi = open || st || /\d/.test(w); if (st) open = true; if (en) open = false;
+    const text = w.replace(/\*/g, '');
+    // long hyphenated words may break after a hyphen (nb = no space after this piece)
+    if (text.length <= 14 || !text.includes('-')) return [{ text, hi }];
+    const parts = text.split(/(?<=-)/);
+    return parts.map((p, i) => ({ text: p, hi, nb: i < parts.length - 1 }));
+  }).flat();
+}
+
+// ---------------------------------------------------------------- drawing helpers
+function fontPx(px, weight = 800) { return `${weight} ${Math.round(px)}px ${FONT}`; }
+function wrap(toks, px, maxW, weight = 800) {
+  g.font = fontPx(px, weight);
+  const space = g.measureText(' ').width, lines = [];
+  let cur = [], w = 0;
+  for (const tk of toks) {
+    tk.w = g.measureText(tk.text).width;
+    const add = cur.length ? (cur[cur.length - 1].nb ? 0 : space) + tk.w : tk.w;
+    if (cur.length && w + add > maxW) { lines.push({ toks: cur, w }); cur = [tk]; w = tk.w; }
+    else { cur.push(tk); w += add; }
+  }
+  if (cur.length) lines.push({ toks: cur, w });
+  return { lines, space, overflow: lines.some(l => l.w > maxW) };
+}
+function fitWrap(toks, maxW, maxH, pxMax, pxMin, lh = 1.12, weight = 800) {
+  for (let px = pxMax; px >= pxMin; px -= 2) {
+    const r = wrap(toks, px, maxW, weight);
+    if (!r.overflow && r.lines.length * px * lh <= maxH) return { ...r, px };
+  }
+  // an unbreakable word wider than maxW: shrink until it fits rather than clip
+  let px = pxMin, r = wrap(toks, px, maxW, weight);
+  while (r.overflow && px > 8) { px = Math.max(8, Math.floor(px * maxW / Math.max(...r.lines.map(l => l.w))) - 1); r = wrap(toks, px, maxW, weight); }
+  return { ...r, px };
+}
+function fitText(text, maxW, pxMax, weight = 800) {
+  g.font = fontPx(100, weight);
+  return Math.min(pxMax, Math.floor(maxW / (g.measureText(text).width / 100)));
+}
+function rrect(x, y, w, h, r) { g.beginPath(); g.roundRect(x, y, w, h, r); }
+
+// background: navy gradient, two drifting light pools, slow-moving dust and a faint dot grid
+let BG = null;
+function buildBg(seed) {
+  const r = mulberry32(seed);
+  BG = { motes: Array.from({ length: 46 }, () => ({ x: r(), y: r(), s: 0.6 + r() * 1.8, v: 0.008 + r() * 0.02, ph: r() * 6.28, a: 0.08 + r() * 0.22 })),
+         p1: r() * 6.28, p2: r() * 6.28 };
+}
+function drawBg(t) {
+  const grd = g.createLinearGradient(0, 0, 0, H);
+  grd.addColorStop(0, NAVY_TOP); grd.addColorStop(1, NAVY_BOT);
+  g.fillStyle = grd; g.fillRect(0, 0, W, H);
+  const pool = (cx, cy, rad, rgb, a) => {
+    const rg = g.createRadialGradient(cx, cy, 0, cx, cy, rad);
+    rg.addColorStop(0, `rgba(${rgb},${a})`); rg.addColorStop(1, `rgba(${rgb},0)`);
+    g.fillStyle = rg; g.fillRect(0, 0, W, H);
+  };
+  pool(W * (0.3 + 0.18 * Math.sin(t * 0.45 + BG.p1)), H * (0.42 + 0.1 * Math.cos(t * 0.33 + BG.p1)), W * 0.9, AMBER_RGB, 0.10);
+  pool(W * (0.75 + 0.15 * Math.cos(t * 0.38 + BG.p2)), H * (0.62 + 0.12 * Math.sin(t * 0.29 + BG.p2)), W * 0.85, '70,110,255', 0.13);
+  // dot grid drifting upward
+  const step = W / 12, off = (t * step * 0.25) % step;
+  g.fillStyle = 'rgba(160,180,255,0.06)';
+  for (let y = -step + (step - off); y < H + step; y += step) for (let x = step / 2; x < W; x += step) g.fillRect(x - 1, y - 1, 2, 2);
+  for (const m of BG.motes) {
+    const y = ((m.y - t * m.v) % 1 + 1) % 1, x = m.x + 0.01 * Math.sin(t * 0.8 + m.ph);
+    g.fillStyle = `rgba(255,214,150,${m.a * (0.6 + 0.4 * Math.sin(t * 1.3 + m.ph))})`;
+    g.beginPath(); g.arc(x * W, y * H, m.s * W / 720, 0, 6.283); g.fill();
+  }
+}
+function drawHeadline(text, t) {
+  if (!text) return;
+  const zTop = Z.headTop * H, zH = (Z.headBot - Z.headTop) * H, maxW = 0.86 * W;
+  const toks = String(text).split(/\s+/).filter(Boolean);
+  let open = false;
+  const tk = toks.map(w => { const st = w.startsWith('*'), en = /.\*[.,!?;:)]*$/.test(w); const hi = open || st; if (st) open = true; if (en) open = false; return { text: w.replace(/\*/g, ''), hi }; });
+  const r = fitWrap(tk, maxW, zH * 0.86, Math.floor(zH * 0.62), Math.floor(H * 0.022), 1.08);
+  const px = r.px, lh = px * 1.08, blockH = lh * r.lines.length;
+  const wMax = Math.max(...r.lines.map(l => l.w));
+  const p = clamp(t / 0.35 + 0.35, 0, 1), e = easeOutCubic(p);
+  g.save(); g.globalAlpha = e; g.translate(0, (1 - e) * -px * 0.4);
+  g.fillStyle = 'rgba(8,14,36,0.62)';
+  rrect((W - wMax) / 2 - px * 0.4, zTop - px * 0.05, wMax + px * 0.8, zH + px * 0.1, px * 0.25); g.fill();
+  g.font = fontPx(px); g.textBaseline = 'middle';
+  r.lines.forEach((ln, li) => {
+    let x = (W - ln.w) / 2; const y = zTop + (zH - blockH) / 2 + lh / 2 + li * lh;
+    for (const k of ln.toks) { g.fillStyle = k.hi ? AMBER : '#ffffff'; g.fillText(k.text, x, y); x += g.measureText(k.text + ' ').width; }
+  });
+  g.restore();
+}
+
+// ---------------------------------------------------------------- layouts
+// Every layout: subject inside 27–73 %, first frame already shows it, continuous motion to the last frame.
+function kinetic(t, dur, st) {
+  const toks = st.toks, n = toks.length;
+  const top = Z.bodyTop * H, bot = Z.bodyBot * H, maxW = 0.84 * W;
+  if (!st.fit) st.fit = fitWrap(toks, maxW, (bot - top) * 0.9, Math.floor(H * 0.085), Math.floor(H * 0.032), 1.12);
+  const { lines, px, space } = st.fit, lh = px * 1.12;
+  const revealEnd = Math.min(dur * 0.6, 0.3 + n * 0.3), d = n > 1 ? revealEnd / (n - 1) : 0, pop = 0.32;
+  const push = 1 + 0.045 * ease(clamp(t / dur, 0, 1));                       // slow push-in, never still
+  const cy = (top + bot) / 2 + Math.sin(t * 1.1) * H * 0.004;
+  g.save(); g.translate(W / 2, cy); g.scale(push, push); g.translate(-W / 2, -cy);
+  g.font = fontPx(px); g.textBaseline = 'middle';
+  let i = 0; const y0 = cy - (lines.length * lh) / 2 + lh / 2;
+  lines.forEach((ln, li) => {
+    let x = (W - ln.w) / 2; const y = y0 + li * lh;
+    for (const k of ln.toks) {
+      const p = clamp((t + pop - i * d) / pop, 0, 1), e = easeOutBack(p);
+      if (p > 0) {
+        g.save();
+        g.globalAlpha = clamp(p * 1.6, 0, 1);
+        const cx = x + k.w / 2;
+        g.translate(cx, y + (1 - e) * px * 0.45); g.scale(0.82 + 0.18 * e, 0.82 + 0.18 * e);
+        if (k.hi) {
+          const u = easeOutCubic(clamp((t - i * d) / 0.4, 0, 1));
+          g.fillStyle = `rgba(${AMBER_RGB},0.9)`;
+          g.fillRect(-k.w / 2, px * 0.5, k.w * u, Math.max(3, px * 0.07));          // underline sweep
+          g.shadowColor = `rgba(${AMBER_RGB},${0.45 + 0.25 * Math.sin(t * 3 + i)})`; g.shadowBlur = px * 0.35;
+        } else { g.shadowColor = 'rgba(0,0,0,0.5)'; g.shadowBlur = px * 0.15; }
+        g.fillStyle = k.hi ? AMBER : WHITE;
+        g.textAlign = 'center'; g.fillText(k.text, 0, 0);
+        g.restore();
+      }
+      x += k.w + (k.nb ? 0 : space); i++;
+    }
+  });
+  // breathing amber bar under the block
+  const barW = W * 0.16 * (0.7 + 0.3 * Math.sin(t * 2.2));
+  g.fillStyle = `rgba(${AMBER_RGB},0.85)`;
+  g.fillRect((W - barW) / 2, y0 + (lines.length - 1) * lh + px * 0.95, barW, Math.max(4, H * 0.004));
+  g.restore();
+}
+
+// Generic card when a shot has no on-screen text: pulsing amber rings and a sweeping amber line.
+function mark(t, dur) {
+  const cx = W / 2, cy = H * 0.5, R = W * 0.2;
+  g.save(); g.translate(cx, cy);
+  for (let k = 0; k < 3; k++) {
+    const ph = ((t / 1.6 + k / 3) % 1), r = R * (0.5 + ph * 1.3);
+    g.strokeStyle = `rgba(${AMBER_RGB},${0.75 * (1 - ph)})`; g.lineWidth = Math.max(3, W * 0.008);
+    g.beginPath(); g.arc(0, 0, r, 0, 6.283); g.stroke();
+  }
+  g.shadowColor = `rgba(${AMBER_RGB},0.8)`; g.shadowBlur = W * 0.05; g.fillStyle = AMBER;
+  g.beginPath(); g.arc(0, 0, R * (0.32 + 0.04 * Math.sin(t * 3)), 0, 6.283); g.fill();
+  g.shadowBlur = 0;
+  const lw = W * 0.5, sw = (Math.sin(t * 1.4) * 0.5 + 0.5);
+  g.fillStyle = 'rgba(150,170,240,0.25)'; g.fillRect(-lw / 2, R * 1.75, lw, Math.max(4, H * 0.004));
+  g.fillStyle = AMBER; g.fillRect(-lw / 2 + sw * lw * 0.7, R * 1.75, lw * 0.3, Math.max(4, H * 0.004));
+  g.restore();
+}
+
+function fmt(v, spec) {
+  const s = v.toFixed(spec.decimals);
+  if (!spec.grouped && v < 10000) return s;
+  return Number(s).toLocaleString('en-IN', { minimumFractionDigits: spec.decimals, maximumFractionDigits: spec.decimals });
+}
+function countup(t, dur, st) {
+  const sp = st.num, cx = W / 2, cy = H * 0.47, R = W * 0.34;
+  const tc = Math.max(1.2, dur * 0.55), u = clamp(t / tc, 0, 1), e = easeOutExpo(u);
+  const done = clamp((t - tc) / 0.35, 0, 1), bump = 1 + 0.08 * Math.sin(Math.PI * done) ;
+  // ring: track, progress arc, orbiting spark, tick marks rotating slowly
+  g.save(); g.translate(cx, cy);
+  g.lineWidth = Math.max(6, W * 0.014); g.strokeStyle = 'rgba(140,160,230,0.18)';
+  g.beginPath(); g.arc(0, 0, R, 0, 6.283); g.stroke();
+  const a0 = -Math.PI / 2, a1 = a0 + 6.283 * Math.max(0.02, e);
+  g.strokeStyle = AMBER; g.lineCap = 'round'; g.shadowColor = `rgba(${AMBER_RGB},0.7)`; g.shadowBlur = W * 0.03;
+  g.beginPath(); g.arc(0, 0, R, a0, a1); g.stroke();
+  const sa = done > 0 ? a1 + t * 1.6 - tc * 1.6 : a1;
+  g.fillStyle = '#fff3d6'; g.beginPath(); g.arc(Math.cos(sa) * R, Math.sin(sa) * R, W * 0.016, 0, 6.283); g.fill();
+  g.shadowBlur = 0;
+  g.rotate(t * 0.25);
+  g.strokeStyle = 'rgba(180,195,255,0.28)'; g.lineWidth = 2;
+  for (let k = 0; k < 60; k++) { const a = k / 60 * 6.283, r1 = R * 1.1, r2 = R * (k % 5 ? 1.13 : 1.17); g.beginPath(); g.moveTo(Math.cos(a) * r1, Math.sin(a) * r1); g.lineTo(Math.cos(a) * r2, Math.sin(a) * r2); g.stroke(); }
+  g.restore();
+  // number (prefix + value), unit below, label under the ring
+  const shortUnit = sp.unit && sp.unit.length <= 2 ? (/^[a-z]/i.test(sp.unit) ? ' ' + sp.unit : sp.unit) : '';
+  const hiStr = sp.hi ? '–' + fmt(sp.hi.value, sp.hi) : '';
+  const val = fmt(sp.value * e, sp) + hiStr, finalStr = sp.prefix + fmt(sp.value, sp) + hiStr + shortUnit;
+  if (!st.npx) st.npx = fitText(finalStr, R * 1.62, H * 0.15);
+  const px = st.npx;
+  g.save(); g.translate(cx, cy - (sp.unit && !shortUnit ? px * 0.18 : 0)); g.scale(bump, bump);
+  g.font = fontPx(px, 900); g.textAlign = 'center'; g.textBaseline = 'middle';
+  g.shadowColor = `rgba(${AMBER_RGB},0.55)`; g.shadowBlur = px * 0.25; g.fillStyle = AMBER;
+  g.fillText(sp.prefix + val + shortUnit, 0, 0);
+  g.restore();
+  if (sp.unit && !shortUnit) {
+    const upx = Math.min(px * 0.42, fitText(sp.unit, R * 1.4, H * 0.06, 700));
+    g.font = fontPx(upx, 700); g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = WHITE;
+    g.globalAlpha = clamp(t / 0.3 + 0.4, 0, 1);
+    g.fillText(sp.unit, cx, cy + px * 0.52); g.globalAlpha = 1;
+  }
+  if (sp.label) {
+    // one line only (2 lines would reach the caption band): shrink to H*0.022, then ellipsize
+    if (!st.label) {
+      const maxW = W * 0.84, minPx = Math.floor(H * 0.022);
+      let toks = tokens(sp.label), px = Math.max(minPx, Math.min(Math.floor(H * 0.04), fitText(sp.label, maxW, H * 0.04, 700)));
+      let r = wrap(toks, px, maxW, 700);
+      while ((r.lines.length > 1 || r.overflow) && toks.length > 1) {
+        toks = toks.slice(0, -1); toks[toks.length - 1] = { ...toks[toks.length - 1], text: toks[toks.length - 1].text.replace(/[\s,;:.…-]+$/, '') + '…' };
+        r = wrap(toks, px, maxW, 700);
+      }
+      if (r.overflow) { px = Math.max(8, Math.floor(px * maxW / r.lines[0].w)); r = wrap(toks, px, maxW, 700); }
+      st.label = { ...r, px };
+    }
+    const r = st.label, lpx = r.px, lh = lpx * 1.12, ly = Math.min(cy + R * 1.24 + lpx * 0.6, Z.bodyBot * H - lpx * 0.5);
+    const la = clamp(t / 0.4 + 0.55, 0, 1);
+    g.save(); g.globalAlpha = la; g.translate(0, (1 - easeOutCubic(la)) * lpx * 0.5);
+    g.font = fontPx(lpx, 700); g.textBaseline = 'middle'; g.textAlign = 'left';
+    r.lines.forEach((ln, li) => { let x = (W - ln.w) / 2; for (const k of ln.toks) { g.fillStyle = k.hi ? AMBER : WHITE; g.fillText(k.text, x, ly + li * lh); x += g.measureText(k.text + (k.nb ? '' : ' ')).width; } });
+    g.restore();
+  }
+}
+
+function steps(t, dur, st) {
+  const nodes = st.nodes, n = nodes.length;
+  const top = H * 0.29, bot = H * 0.715, boxH = H * (n === 4 ? 0.068 : 0.08), boxW = W * 0.64;
+  const gap = (bot - top - boxH) / (n - 1), cx = W / 2 + W * 0.04;
+  const ys = nodes.map((_, i) => top + boxH / 2 + i * gap);
+  if (!st.lpx) st.lpx = Math.min(...nodes.map(s => fitText(s, boxW * 0.78, boxH * 0.52, 800)));
+  // packet loop: travels node 0 -> n-1, pauses briefly, repeats
+  const cycle = clamp(dur * 0.8, 1.8, 3.2), hold = 0.35, travel = cycle - hold;
+  const lc = ((t + 0.15) % cycle), pu = clamp(lc / travel, 0, 1), pe = pu;          // linear so it never stops mid-way
+  const pos = pe * (n - 1);                                                           // in node units
+  // connectors with flowing dashes
+  g.save();
+  g.lineWidth = Math.max(4, W * 0.008); g.setLineDash([W * 0.02, W * 0.018]); g.lineDashOffset = -t * W * 0.08;
+  for (let i = 0; i < n - 1; i++) {
+    const lit = pos >= i + 1 || (pos > i);
+    g.strokeStyle = lit ? `rgba(${AMBER_RGB},0.75)` : 'rgba(150,170,240,0.35)';
+    g.beginPath(); g.moveTo(cx, ys[i] + boxH / 2); g.lineTo(cx, ys[i + 1] - boxH / 2); g.stroke();
+  }
+  g.restore();
+  // nodes
+  nodes.forEach((label, i) => {
+    const ap = clamp((t + 0.45 - i * 0.08) / 0.3, 0, 1), e = easeOutBack(ap);
+    const reached = pos >= i - 0.02, near = Math.max(0, 1 - Math.abs(pos - i) * 2.2);
+    const x = cx - boxW / 2 + (1 - e) * W * 0.12, y = ys[i] - boxH / 2;
+    g.save(); g.globalAlpha = clamp(ap * 1.5, 0, 1);
+    g.shadowColor = reached ? `rgba(${AMBER_RGB},${0.35 + 0.45 * near})` : 'rgba(0,0,0,0.5)'; g.shadowBlur = W * (0.03 + 0.03 * near);
+    g.fillStyle = reached ? 'rgba(40,32,18,0.92)' : 'rgba(16,26,60,0.92)';
+    rrect(x, y, boxW, boxH, boxH * 0.28); g.fill(); g.shadowBlur = 0;
+    g.lineWidth = Math.max(3, W * 0.005) * (1 + near); g.strokeStyle = reached ? AMBER : 'rgba(150,170,240,0.55)';
+    rrect(x, y, boxW, boxH, boxH * 0.28); g.stroke();
+    // step badge
+    const bx = x - boxH * 0.62, by = ys[i], br = boxH * 0.36;
+    g.fillStyle = reached ? AMBER : 'rgba(150,170,240,0.35)'; g.beginPath(); g.arc(bx, by, br, 0, 6.283); g.fill();
+    g.fillStyle = reached ? '#1a1206' : WHITE; g.font = fontPx(br * 1.1, 800); g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.fillText(String(i + 1), bx, by + br * 0.04);
+    g.fillStyle = WHITE; g.font = fontPx(st.lpx * (1 + 0.06 * near), 800);
+    g.fillText(label, x + boxW / 2, ys[i] + st.lpx * 0.03);
+    g.restore();
+  });
+  // packet (amber envelope dot) with trail
+  if (lc < travel + 0.05) {
+    const seg = Math.min(n - 2, Math.floor(pos)), f = pos - seg;
+    const yA = ys[seg] + boxH / 2 + W * 0.03, yB = ys[seg + 1] - boxH / 2 - W * 0.03;
+    const y = lerp(yA, yB, f);
+    for (let k = 6; k >= 0; k--) {
+      const ty = y - k * W * 0.012, a = (1 - k / 7) * 0.5;
+      if (ty < yA - W * 0.02) continue;
+      g.fillStyle = `rgba(${AMBER_RGB},${a})`; g.beginPath(); g.arc(cx, ty, W * (0.012 + 0.002 * (6 - k)), 0, 6.283); g.fill();
+    }
+    g.save(); g.shadowColor = `rgba(${AMBER_RGB},0.95)`; g.shadowBlur = W * 0.05;
+    const s = W * 0.034; g.translate(cx, y);
+    g.fillStyle = '#fff1cf'; rrect(-s, -s * 0.68, s * 2, s * 1.36, s * 0.22); g.fill();
+    g.shadowBlur = 0; g.strokeStyle = '#b87400'; g.lineWidth = Math.max(2, s * 0.12);
+    g.beginPath(); g.moveTo(-s * 0.85, -s * 0.5); g.lineTo(0, s * 0.12); g.lineTo(s * 0.85, -s * 0.5); g.stroke();
+    g.restore();
+  } else {
+    // arrival flash on the last node during the hold
+    const k = (lc - travel) / hold, y = ys[n - 1];
+    g.strokeStyle = `rgba(${AMBER_RGB},${0.8 * (1 - k)})`; g.lineWidth = Math.max(3, W * 0.006);
+    rrect(cx - boxW / 2 - k * W * 0.05, y - boxH / 2 - k * W * 0.05, boxW + k * W * 0.1, boxH + k * W * 0.1, boxH * 0.3); g.stroke();
+  }
+}
+
+// ---------------------------------------------------------------- contract
+let SHOT = null, SEED = KIT_SEED, LAYOUT = 'kinetic', ST = {};
+function resize(w, h) {
+  if (w === W && h === H) return;
+  W = w; H = h;
+  renderer.setSize(W, H); cv.width = W; cv.height = H;
+  grade.uniforms.uRes.value.set(W, H);
+  tex.dispose();
+}
+window.setup = function setup(shot, opts = {}) {
+  if (opts.width && opts.height) resize(opts.width | 0, opts.height | 0);
+  SHOT = shot || {};
+  const kp = SHOT.kit_params || {};
+  const sd = Number(kp.seed), sid = Number(SHOT.id);
+  SEED = (kp.seed != null && Number.isFinite(sd) ? Math.round(sd) : KIT_SEED) + (Number.isFinite(sid) ? sid : 0) * 7919;
+  buildBg(SEED);
+  LAYOUT = pickLayout(SHOT);
+  ST = {};
+  if (LAYOUT === 'countup') { ST.num = countupSpec(SHOT); if (!ST.num) LAYOUT = 'kinetic'; }
+  if (LAYOUT === 'steps') ST.nodes = stepsSpec(SHOT);
+  if (LAYOUT === 'kinetic') {
+    const k = kineticText(SHOT);
+    if (k.text) { ST.toks = tokens(k.text); ST.noHeadline = !!k.fromHeadline; } else LAYOUT = 'mark';
+  }
+  window.renderAt(0);
+  return { layout: LAYOUT, width: W, height: H };
+};
+window.renderAt = function renderAt(t) {
+  if (!SHOT) window.setup({ id: 0, seconds: 3, prompt: 'layout: kinetic', kit_params: { screen_text: 'Where does your *money* go?' } });
+  const dur = Math.max(0.001, SHOT.seconds || 3);
+  g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; g.shadowBlur = 0; g.setLineDash([]); g.textAlign = 'left';
+  drawBg(t);
+  if (LAYOUT === 'countup') countup(t, dur, ST);
+  else if (LAYOUT === 'steps') steps(t, dur, ST);
+  else if (LAYOUT === 'mark') mark(t, dur);
+  else kinetic(t, dur, ST);
+  g.setTransform(1, 0, 0, 1, 0, 0); g.textAlign = 'left'; g.shadowBlur = 0; g.globalAlpha = 1;
+  if (!ST.noHeadline) drawHeadline(SHOT.headline, t);
+  if (GUIDES) {
+    g.strokeStyle = 'rgba(0,255,200,0.6)'; g.lineWidth = 2; g.setLineDash([10, 8]);
+    for (const f of [Z.headTop, Z.headBot, Z.capTop, Z.capBot]) { g.beginPath(); g.moveTo(0, f * H); g.lineTo(W, f * H); g.stroke(); }
+    g.setLineDash([]);
+  }
+  tex.needsUpdate = true;
+  grade.uniforms.uSeed.value = (Math.round(t * 1000) % 9973) + (SEED % 997);
+  renderer.render(quadScene, quadCam);
+};
+window.KIT = { name: 'motion', layouts: LAYOUTS, presets: [], timeOfDay: [] };
+
+try {
+  window.setup({ id: 0, seconds: 3, prompt: 'layout: ' + (qs.get('layout') || 'kinetic'), headline: qs.get('headline'),
+                 kit_params: { screen_text: qs.get('text') || null } });
+  window.__kitReady({ ok: true, renderer: renderer.getContext().getParameter(renderer.getContext().VERSION) });
+} catch (e) { window.__kitFail(e); throw e; }
+</script>
+</body>
+</html>

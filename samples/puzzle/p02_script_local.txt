@@ -1,0 +1,17 @@
+[curious] कल शादी है, और 1000 juice bottles में से [curious] 1 खराब है... [whispers] और पता भी नहीं कौन सी। [curious] बताओ, उसे ढूँढने के लिए कम से कम कितने tasters चाहिए?
+[matter-of-fact] पर एक दिक्कत है: खराब juice का असर 24 घंटे बाद दिखता है। [direct] और चखाने का मौका, सिर्फ़ एक बार।
+[whispers] यहाँ 2 गलतियाँ बहुत आसान हैं। [curious] देखो, तुमने कौन सी की?
+[curious] पहली गलती: हर bottle पे एक taster। [curious] मतलब 1000 लोग!
+[curious] दूसरी: आधी bottles चखाओ, फिर बची हुई में से आधी, फिर आधी... [curious] पर हर बार 24 घंटे का इंतज़ार। यानी कई दिन लग जाएँगे। शादी तो कल है!
+[curious] Interviewer मुस्कुराया: इससे बहुत कम tasters में हो जाएगा। [excited] Video pause करो, और सोचो... कितने tasters?<break time="0.3s" /> 3... 2... 1...<break time="0.6s" />
+[excited] जवाब है... सिर्फ़ 10! [curious] 10 tasters, 1000 bottles।
+[curious] पहले छोटा version: 8 bottles, नंबर 0 से 7, और सिर्फ़ 3 tasters। [curious] हर taster बस एक हाँ-या-ना बताएगा: खराब bottle, मेरे हिस्से में थी क्या?
+[matter-of-fact] Taster 1 को चखाओ: 4, 5, 6, 7। Taster 2 को: 2, 3, 6, 7। Taster 3 को: 1, 3, 5, 7। सबने एक ही रात चखा। [curious] अब बस ये देखो: bottle 6, किन-किन tasters के हिस्से में है?
+[curious] अगले दिन: taster 1 और 2 बीमार, taster 3 ठीक। [curious] कौन सी bottle, पहले दोनों में थी, पर तीसरे में नहीं? [excited] सिर्फ़ 6! बीमार और ठीक का pattern ही, bottle का नंबर बता देता है।
+[curious] पर 8 से 1000 तक कैसे? [matter-of-fact] हर नया taster, bottles की गिनती दुगुनी कर देता है: 1 taster से 2 bottles, 2 से 4, 3 से 8... [excited] और 10 tasters से, पूरी 1024!
+[curious] और 9 क्यों नहीं? 9 tasters से सिर्फ़ 512 bottles। [playful] 1000 तक पहुँचते ही नहीं।
+[whispers] और ये सिर्फ़ puzzle नहीं है। [matter-of-fact] 1943 में Robert Dorfman ने सुझाया: army में भर्ती होने वालों के blood tests महँगे हैं, तो samples mix करके test करो। [curious] Mix ठीक आया, तो सब पास। गड़बड़ आई, तभी उस group को अलग-अलग जाँचो।
+[curious] Software वाले ये तुरंत पहचानेंगे: 100 commits का एक build चलाओ। Green आया, तो सब ship। Red आया, तभी bisect करो। [direct] Covid में भी labs ने samples mix करके tests बचाए।
+[playful] पर हमारी trick उससे भी तेज़ है: 10 checks, एक साथ... [excited] और उनका pass-fail pattern ही, खराब वाले का ID है।
+[curious] और अगर 2 bottles खराब हों? [whispers] तब ये trick फँस जाती है... क्यों? [curious] तुम होते, तो इसे कैसे ठीक करते?
+[excited] सोचो, और अपना तरीका समझाओ... कल, एक और puzzle!

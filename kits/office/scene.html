@@ -1,0 +1,1061 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Auteur kit: office (open-plan desk, city window)</title>
+<style>html,body{margin:0;padding:0;background:#000;overflow:hidden}canvas{display:block}</style>
+<!-- Three.js is vendored (no CDN): renders must work offline. This kit shares kits/_template/vendor. -->
+<script type="importmap">
+{ "imports": {
+  "three": "../_template/vendor/three.module.js",
+  "three/addons/": "../_template/vendor/addons/"
+} }
+</script>
+<script>
+  // Contract: window.ready exists before any module code runs.
+  window.ready = new Promise((res, rej) => { window.__kitReady = res; window.__kitFail = rej; });
+</script>
+</head>
+<body>
+<script type="module">
+import * as THREE from 'three';
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
+
+// ---------------------------------------------------------------- determinism
+function mulberry32(a) {
+  return function () {
+    a |= 0; a = a + 0x6D2B79F5 | 0;
+    let t = Math.imul(a ^ a >>> 15, 1 | a);
+    t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+    return ((t ^ t >>> 14) >>> 0) / 4294967296;
+  };
+}
+// Libraries only use Math.random for ids; seed it anyway so nothing visual can drift.
+Math.random = mulberry32(0x0FF1CE);
+const KIT_SEED = 1337;
+const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
+const lerp = (a, b, u) => a + (b - a) * u;
+const ease = u => u * u * (3 - 2 * u);
+const V = (x, y, z) => new THREE.Vector3(x, y, z);
+
+// ---------------------------------------------------------------- size
+const qs = new URLSearchParams(location.search);
+let W = parseInt(qs.get('w') || qs.get('width') || '720', 10);
+let H = parseInt(qs.get('h') || qs.get('height') || '1280', 10);
+const GUIDES = qs.get('guides') === '1';
+
+// ---------------------------------------------------------------- renderer
+const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true, powerPreference: 'high-performance' });
+renderer.setPixelRatio(1);
+renderer.setSize(W, H);
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.0;
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.domElement.id = 'kit';
+document.body.appendChild(renderer.domElement);
+
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(50, W / H, 0.03, 60);
+scene.add(camera);
+
+const pmrem = new THREE.PMREMGenerator(renderer);
+scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+
+// ---------------------------------------------------------------- procedural textures
+const FONT = '"Helvetica Neue", Helvetica, Arial, sans-serif';
+const MARKER = '"Marker Felt", "Chalkboard SE", "Comic Sans MS", cursive';
+function canvasTex(w, h, draw, { srgb = true, repeat = null } = {}) {
+  const c = document.createElement('canvas'); c.width = w; c.height = h;
+  draw(c.getContext('2d'), w, h);
+  const t = new THREE.CanvasTexture(c);
+  if (srgb) t.colorSpace = THREE.SRGBColorSpace;
+  t.anisotropy = 8;
+  if (repeat) { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(repeat[0], repeat[1]); }
+  return t;
+}
+function speckle(g, w, h, rng, n, aMax = 0.04) {
+  for (let i = 0; i < n; i++) {
+    const v = rng() < 0.5 ? 0 : 255;
+    g.fillStyle = `rgba(${v},${v},${v},${0.01 + rng() * aMax})`;
+    g.fillRect(rng() * w, rng() * h, 1 + rng() * 2, 1 + rng() * 2);
+  }
+}
+function paint(rng, base) {
+  return (g, w, h) => { g.fillStyle = `rgb(${base.join(',')})`; g.fillRect(0, 0, w, h); speckle(g, w, h, rng, 7000, 0.025); };
+}
+// carpet tiles: 2x2 tiles per texture, pile direction alternates (quarter-turned), dark seams
+function carpet(rng) {
+  return (g, w, h) => {
+    const t = w / 2;
+    g.fillStyle = '#4a505c'; g.fillRect(0, 0, w, h);
+    for (let ty = 0; ty < 2; ty++) for (let tx = 0; tx < 2; tx++) {
+      const vert = (tx + ty) % 2 === 0;
+      for (let i = 0; i < 260; i++) {
+        const k = 60 + rng() * 40 | 0;
+        g.strokeStyle = `rgba(${k},${k + 6},${k + 18},${0.25 + rng() * 0.3})`; g.lineWidth = 1 + rng() * 2;
+        const o = rng() * t; g.beginPath();
+        if (vert) { g.moveTo(tx * t + o, ty * t); g.lineTo(tx * t + o + (rng() - 0.5) * 6, ty * t + t); }
+        else { g.moveTo(tx * t, ty * t + o); g.lineTo(tx * t + t, ty * t + o + (rng() - 0.5) * 6); }
+        g.stroke();
+      }
+      g.strokeStyle = 'rgba(15,18,24,0.6)'; g.lineWidth = 2; g.strokeRect(tx * t + 1, ty * t + 1, t - 2, t - 2);
+    }
+    speckle(g, w, h, rng, 9000, 0.06);
+  };
+}
+// one-sheet wood-grain laminate (no plank seams: an office desk top, not a floor)
+function veneer(rng, base) {
+  return (g, w, h) => {
+    g.fillStyle = `rgb(${base.join(',')})`; g.fillRect(0, 0, w, h);
+    for (let j = 0; j < 160; j++) {
+      const y = rng() * h, a = 0.03 + rng() * 0.07, k = rng() < 0.5 ? '30,18,8' : '200,180,150';
+      g.strokeStyle = `rgba(${k},${a})`; g.lineWidth = 0.6 + rng() * 2.2;
+      g.beginPath(); g.moveTo(0, y);
+      for (let x = 0; x <= w; x += 24) g.lineTo(x, y + Math.sin(x * 0.006 + j) * 5 * rng());
+      g.stroke();
+    }
+    speckle(g, w, h, rng, 3000, 0.03);
+  };
+}
+function ceilingTiles(rng) {
+  return (g, w, h) => {
+    g.fillStyle = '#c9ccd0'; g.fillRect(0, 0, w, h);
+    for (let i = 0; i < 6000; i++) { g.fillStyle = `rgba(90,90,95,${0.05 + rng() * 0.12})`; g.fillRect(rng() * w, rng() * h, 1.5, 1.5); }
+    g.fillStyle = '#e4e6e8';
+    for (let k = 0; k < 2; k++) { g.fillRect(0, k * h / 2, w, 5); g.fillRect(k * w / 2, 0, 5, h); }
+  };
+}
+function fabric(rng, base) {
+  return (g, w, h) => {
+    g.fillStyle = `rgb(${base.join(',')})`; g.fillRect(0, 0, w, h);
+    for (let y = 0; y < h; y += 2) { g.fillStyle = `rgba(0,0,0,${0.03 + rng() * 0.04})`; g.fillRect(0, y, w, 1); }
+    speckle(g, w, h, rng, 14000, 0.07);
+  };
+}
+// the city: one seeded skyline, drawn per time of day (night / dusk / day)
+const SKY_W = 1536, SKY_H = 1024;
+const skyline = (() => {
+  const rng = mulberry32(KIT_SEED + 7), out = [];
+  const layers = [{ hmin: 0.36, hmax: 0.66, wmin: 50, wmax: 120 }, { hmin: 0.22, hmax: 0.52, wmin: 70, wmax: 150 }, { hmin: 0.10, hmax: 0.32, wmin: 90, wmax: 210 }];
+  layers.forEach((L, li) => {
+    let x = -rng() * 60;
+    while (x < SKY_W) {
+      const w = L.wmin + rng() * (L.wmax - L.wmin), h = SKY_H * (L.hmin + rng() * (L.hmax - L.hmin));
+      out.push({ li, x, w, h, top: rng(), seed: (rng() * 1e9) | 0 });
+      x += w + 4 + rng() * 26;
+    }
+  });
+  return out;
+})();
+function drawCity(mode) {
+  return (g, w, h) => {
+    const SK = { night: ['#050918', '#121d40', '#2d2b4e'], dusk: ['#1d1838', '#7a3d5c', '#f39150'], day: ['#4f86c9', '#93bde8', '#dae8f4'] }[mode];
+    const sky = g.createLinearGradient(0, 0, 0, h); sky.addColorStop(0, SK[0]); sky.addColorStop(0.55, SK[1]); sky.addColorStop(0.85, SK[2]);
+    g.fillStyle = sky; g.fillRect(0, 0, w, h);
+    if (mode === 'night') {
+      const r = mulberry32(5); for (let i = 0; i < 120; i++) { g.fillStyle = `rgba(255,255,255,${0.2 + r() * 0.5})`; g.fillRect(r() * w, r() * h * 0.45, 1.5, 1.5); }
+      g.fillStyle = '#eef0ff'; g.beginPath(); g.arc(w * 0.74, h * 0.16, 22, 0, Math.PI * 2); g.fill();
+    } else if (mode === 'dusk') {
+      const sg = g.createRadialGradient(w * 0.42, h * 0.6, 10, w * 0.42, h * 0.6, 260);
+      sg.addColorStop(0, 'rgba(255,214,140,1)'); sg.addColorStop(0.15, 'rgba(255,170,90,0.8)'); sg.addColorStop(1, 'rgba(255,120,60,0)');
+      g.fillStyle = sg; g.fillRect(0, 0, w, h);
+    } else {
+      g.filter = 'blur(14px)'; g.fillStyle = 'rgba(255,255,255,0.75)';
+      for (const [cx, cy, s] of [[0.2, 0.18, 1], [0.62, 0.12, 1.4], [0.85, 0.26, 0.8]]) {
+        for (let k = 0; k < 4; k++) { g.beginPath(); g.ellipse(w * cx + k * 46 * s, h * cy + (k % 2) * 10, 70 * s, 26 * s, 0, 0, Math.PI * 2); g.fill(); }
+      }
+      g.filter = 'none';
+    }
+    const BC = { night: ['#1b2244', '#121835', '#0a0d20'], dusk: ['#4b3653', '#2f2442', '#1b172e'], day: ['#a6b7cb', '#8195ad', '#5f738b'] }[mode];
+    for (const b of skyline) {
+      const r = mulberry32(b.seed), x = b.x, y = h - b.h, s = [0.7, 0.85, 1][b.li];
+      g.fillStyle = BC[b.li]; g.fillRect(x, y, b.w, b.h);
+      if (b.top < 0.25) {                                    // antenna (+ red beacon at night)
+        g.fillRect(x + b.w / 2 - 2, y - 46 * s, 4, 46 * s);
+        if (mode !== 'day') { g.fillStyle = '#ff3b30'; g.beginPath(); g.arc(x + b.w / 2, y - 46 * s, 3.5, 0, 7); g.fill(); }
+      } else if (b.top < 0.45) { g.fillStyle = BC[b.li]; g.fillRect(x + b.w * 0.2, y - 26 * s, b.w * 0.6, 26 * s); }
+      const cw = 11 * s, ch = 15 * s;
+      for (let wy = y + 10 * s; wy < h - 8; wy += ch) for (let wx = x + 6 * s; wx < x + b.w - cw; wx += cw) {
+        const q = r();
+        if (mode === 'night') { if (q < [0.22, 0.28, 0.34][b.li]) { g.fillStyle = r() < 0.7 ? '#ffd27e' : '#a9d4ff'; g.fillRect(wx, wy, cw * 0.6, ch * 0.6); } }
+        else if (mode === 'dusk') { g.fillStyle = q < 0.14 ? '#ffcf86' : `rgba(240,150,110,${0.10 + r() * 0.18})`; g.fillRect(wx, wy, cw * 0.6, ch * 0.6); }
+        else { g.fillStyle = `rgba(${q < 0.5 ? '210,226,242' : '70,92,120'},${0.35 + r() * 0.25})`; g.fillRect(wx, wy, cw * 0.62, ch * 0.62); }
+      }
+    }
+    const haze = g.createLinearGradient(0, h * 0.55, 0, h);
+    haze.addColorStop(0, 'rgba(0,0,0,0)'); haze.addColorStop(1, { night: 'rgba(70,55,100,0.45)', dusk: 'rgba(245,150,95,0.35)', day: 'rgba(225,233,242,0.5)' }[mode]);
+    g.fillStyle = haze; g.fillRect(0, 0, w, h);
+  };
+}
+function whiteboardArt(g, w, h) {
+  g.fillStyle = '#f4f5f2'; g.fillRect(0, 0, w, h);
+  const r = mulberry32(KIT_SEED + 21);
+  for (let i = 0; i < 14; i++) {                                  // old erased smudges
+    g.fillStyle = `rgba(120,130,150,${0.04 + r() * 0.05})`; g.beginPath(); g.ellipse(r() * w, r() * h, 60 + r() * 90, 14 + r() * 20, r(), 0, 7); g.fill();
+  }
+  g.lineCap = 'round'; g.lineJoin = 'round';
+  g.fillStyle = '#1d4fb8'; g.font = `700 74px ${MARKER}`; g.fillText('Q4 PLAN', 40, 92);
+  g.strokeStyle = '#1d4fb8'; g.lineWidth = 6; g.beginPath(); g.moveTo(40, 110); g.lineTo(330, 106); g.stroke();
+  g.font = `600 44px ${MARKER}`; g.fillStyle = '#222';
+  ['deck', 'data', 'review'].forEach((s, i) => {
+    const y = 180 + i * 70; g.strokeStyle = '#222'; g.lineWidth = 5; g.strokeRect(48, y - 34, 36, 36);
+    if (i < 2) { g.strokeStyle = '#1a9a4a'; g.lineWidth = 7; g.beginPath(); g.moveTo(52, y - 16); g.lineTo(64, y - 2); g.lineTo(90, y - 42); g.stroke(); }
+    g.fillText(s, 104, y);
+  });
+  // bar chart going up, red arrow
+  g.strokeStyle = '#222'; g.lineWidth = 5; g.beginPath(); g.moveTo(520, 120); g.lineTo(520, 420); g.lineTo(940, 420); g.stroke();
+  [[0.3, '#d23b3b'], [0.45, '#d23b3b'], [0.62, '#1a9a4a'], [0.88, '#1a9a4a']].forEach(([v, c], i) => {
+    g.strokeStyle = c; g.lineWidth = 6; g.strokeRect(560 + i * 92, 420 - v * 290, 58, v * 290);
+  });
+  g.strokeStyle = '#d23b3b'; g.lineWidth = 7; g.beginPath(); g.moveTo(560, 340); g.quadraticCurveTo(760, 300, 900, 130); g.stroke();
+  g.beginPath(); g.moveTo(900, 130); g.lineTo(870, 140); g.moveTo(900, 130); g.lineTo(896, 162); g.stroke();
+  g.fillStyle = '#d23b3b'; g.font = `700 52px ${MARKER}`; g.fillText('9 AM!', 120, 470);
+  g.strokeStyle = '#d23b3b'; g.lineWidth = 5; g.beginPath(); g.ellipse(190, 452, 110, 44, -0.05, 0, 7); g.stroke();
+}
+function stickyTex(color, seed) {
+  return canvasTex(128, 128, (g, w, h) => {
+    g.fillStyle = color; g.fillRect(0, 0, w, h);
+    const r = mulberry32(seed); g.strokeStyle = 'rgba(30,30,40,0.75)'; g.lineWidth = 4; g.lineCap = 'round';
+    for (let i = 0; i < 3; i++) { const y = 34 + i * 28; g.beginPath(); g.moveTo(16, y); for (let x = 16; x < 40 + r() * 70; x += 8) g.lineTo(x, y + Math.sin(x * 0.4 + seed) * 3); g.stroke(); }
+    g.fillStyle = 'rgba(0,0,0,0.08)'; g.fillRect(0, 0, w, 14);
+  });
+}
+function calendarSheet(g, w, h) {
+  g.fillStyle = '#f6f3ea'; g.fillRect(0, 0, w, h);
+  g.fillStyle = '#c0392b'; g.fillRect(0, 0, w, 52);
+  g.fillStyle = '#fff'; g.font = `700 34px ${FONT}`; g.textAlign = 'center'; g.fillText('DECEMBER', w / 2, 38);
+  g.strokeStyle = '#999'; g.lineWidth = 1.5;
+  for (let i = 0; i <= 7; i++) { g.beginPath(); g.moveTo(10 + i * (w - 20) / 7, 64); g.lineTo(10 + i * (w - 20) / 7, h - 10); g.stroke(); }
+  for (let j = 0; j <= 5; j++) { g.beginPath(); g.moveTo(10, 64 + j * (h - 74) / 5); g.lineTo(w - 10, 64 + j * (h - 74) / 5); g.stroke(); }
+  g.strokeStyle = '#d23b3b'; g.lineWidth = 4; g.beginPath(); g.arc(10 + 4.5 * (w - 20) / 7, 64 + 0.5 * (h - 74) / 5, 22, 0, 7); g.stroke();
+}
+function legalPad(g, w, h) {
+  g.fillStyle = '#f7e98a'; g.fillRect(0, 0, w, h);
+  g.strokeStyle = 'rgba(70,110,180,0.55)'; g.lineWidth = 2;
+  for (let y = 60; y < h; y += 22) { g.beginPath(); g.moveTo(0, y); g.lineTo(w, y); g.stroke(); }
+  g.strokeStyle = 'rgba(200,60,60,0.6)'; g.beginPath(); g.moveTo(48, 0); g.lineTo(48, h); g.stroke();
+  g.fillStyle = '#7a2a1a'; g.fillRect(0, 0, w, 26);
+  g.strokeStyle = 'rgba(25,30,60,0.8)'; g.lineWidth = 3; const r = mulberry32(31);
+  for (let i = 0; i < 6; i++) { const y = 78 + i * 22; g.beginPath(); g.moveTo(58, y); for (let x = 58; x < 120 + r() * 120; x += 9) g.lineTo(x, y - 4 + r() * 5); g.stroke(); }
+}
+
+// ---------------------------------------------------------------- materials
+const rng0 = mulberry32(KIT_SEED);
+const M = {
+  floor: new THREE.MeshStandardMaterial({ map: canvasTex(1024, 1024, carpet(rng0), { repeat: [8, 8] }), roughness: 0.95, metalness: 0 }),
+  wall: new THREE.MeshStandardMaterial({ map: canvasTex(512, 512, paint(rng0, [176, 178, 180]), { repeat: [3, 2] }), roughness: 0.9 }),
+  wallL: new THREE.MeshStandardMaterial({ map: canvasTex(512, 512, paint(rng0, [120, 136, 150]), { repeat: [3, 2] }), roughness: 0.9 }),
+  ceiling: new THREE.MeshStandardMaterial({ map: canvasTex(512, 512, ceilingTiles(rng0), { repeat: [8.33, 8.33] }), roughness: 1 }),
+  trim: new THREE.MeshStandardMaterial({ color: 0x3a3d42, roughness: 0.45, metalness: 0.6 }),     // dark aluminium window frames
+  desk: new THREE.MeshStandardMaterial({ map: canvasTex(1024, 512, veneer(rng0, [104, 86, 70])), roughness: 0.5, metalness: 0 }),   // grey-oak laminate (white blew out under the lamp)
+  pedestal: new THREE.MeshStandardMaterial({ color: 0xb9bcc0, roughness: 0.45, metalness: 0.1 }),
+  deskEdge: new THREE.MeshStandardMaterial({ color: 0x8a8f96, roughness: 0.35, metalness: 0.7 }),
+  metalDark: new THREE.MeshStandardMaterial({ color: 0x1c1d22, roughness: 0.38, metalness: 0.85 }),
+  metalGrey: new THREE.MeshStandardMaterial({ color: 0x6b7079, roughness: 0.35, metalness: 0.8 }),
+  metalBrass: new THREE.MeshStandardMaterial({ color: 0xb08a4a, roughness: 0.3, metalness: 1 }),
+  plasticBlack: new THREE.MeshStandardMaterial({ color: 0x101114, roughness: 0.35, metalness: 0.1 }),
+  plasticWhite: new THREE.MeshStandardMaterial({ color: 0xe9e9e6, roughness: 0.4, metalness: 0.05 }),
+  keycap: new THREE.MeshStandardMaterial({ color: 0x3b3f46, roughness: 0.55 }),
+  kbBody: new THREE.MeshStandardMaterial({ color: 0x24272c, roughness: 0.4, metalness: 0.3 }),
+  alu: new THREE.MeshStandardMaterial({ color: 0x9aa0a8, roughness: 0.28, metalness: 0.9 }),
+  ceramic: new THREE.MeshPhysicalMaterial({ color: 0xcfcac0, roughness: 0.22, clearcoat: 1, clearcoatRoughness: 0.08 }),
+  mugBand: new THREE.MeshPhysicalMaterial({ color: 0x1d4fb8, roughness: 0.25, clearcoat: 1 }),
+  bottle: new THREE.MeshStandardMaterial({ color: 0x1f8a8a, roughness: 0.3, metalness: 0.6 }),
+  paper: new THREE.MeshStandardMaterial({ color: 0xeeeae0, roughness: 0.9 }),
+  paperDim: new THREE.MeshStandardMaterial({ color: 0x9e9a92, roughness: 0.95 }),
+  partition: new THREE.MeshStandardMaterial({ map: canvasTex(512, 512, fabric(rng0, [82, 98, 120]), { repeat: [2, 2] }), roughness: 1 }),
+  cabinet: new THREE.MeshStandardMaterial({ color: 0x8c939b, roughness: 0.45, metalness: 0.55 }),
+  chairFabric: new THREE.MeshStandardMaterial({ color: 0x24282f, roughness: 0.85 }),
+  chairMesh: new THREE.MeshStandardMaterial({ color: 0x2e333b, roughness: 0.7, metalness: 0.1, alphaMap: canvasTex(64, 64, (g, w, h) => { g.fillStyle = '#fff'; g.fillRect(0, 0, w, h); g.fillStyle = '#555'; for (let y = 0; y < h; y += 4) for (let x = (y / 4 % 2) * 2; x < w; x += 4) g.fillRect(x, y, 2, 2); }, { srgb: false, repeat: [6, 6] }), transparent: true, side: THREE.DoubleSide, depthWrite: false }),
+  pot: new THREE.MeshStandardMaterial({ color: 0x2b2d31, roughness: 0.5 }),
+  leaf: new THREE.MeshStandardMaterial({ color: 0x2f6b3a, roughness: 0.6, side: THREE.DoubleSide }),
+  skin: new THREE.MeshStandardMaterial({ color: 0xa8714f, roughness: 0.55 }),
+  hair: new THREE.MeshStandardMaterial({ color: 0x15110f, roughness: 0.7 }),
+  shirt: new THREE.MeshStandardMaterial({ color: 0x5b84b8, roughness: 0.85 }),                    // office shirt
+  pants: new THREE.MeshStandardMaterial({ color: 0x2a2d34, roughness: 0.85 }),
+  shoe: new THREE.MeshStandardMaterial({ color: 0x3a2516, roughness: 0.45 }),
+  bulb: new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0xffc27a, emissiveIntensity: 9 }),
+  shadeIn: new THREE.MeshStandardMaterial({ color: 0xfff1d8, emissive: 0xffb257, emissiveIntensity: 1.2, side: THREE.BackSide }),
+  panel: new THREE.MeshStandardMaterial({ color: 0x000000, emissive: 0xe9f0ff, emissiveIntensity: 1.6 }),
+};
+const binderColors = [0x1d4fb8, 0xc0392b, 0x2e7d4f, 0xe0a526, 0x2b2b2b, 0x6b4c9a];
+
+function mesh(geo, mat, x = 0, y = 0, z = 0, parent = scene, { cast = true, receive = true } = {}) {
+  const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z);
+  m.castShadow = cast; m.receiveShadow = receive; parent.add(m); return m;
+}
+const rbox = (w, h, d, r = 0.01) => new RoundedBoxGeometry(w, h, d, 3, Math.min(r, w / 2, h / 2, d / 2) * 0.999);
+function bone(parent, a, b, r, mat, r2 = r) {
+  const d = b.clone().sub(a), len = d.length();
+  const m = mesh(new THREE.CylinderGeometry(r2, r, len, 16), mat, 0, 0, 0, parent);
+  m.position.copy(a).addScaledVector(d, 0.5);
+  m.quaternion.setFromUnitVectors(V(0, 1, 0), d.normalize());
+  return m;
+}
+function roundRect(g, x, y, w, h, r) { g.beginPath(); g.roundRect(x, y, w, h, r); }
+
+// ---------------------------------------------------------------- room
+const ROOM = { x0: -2.4, x1: 3.4, zBack: -2.2, h: 2.8 };
+const DESK = { x: 0.15, z: -1.78, w: 1.5, d: 0.72, h: 0.76 };
+const WIN = { x0: 0.05, x1: 1.9, y0: 0.95, y1: 2.45 };     // big office window, floor 10-ish
+const props = {};
+
+mesh(new THREE.PlaneGeometry(10, 10).rotateX(-Math.PI / 2), M.floor, 0.5, 0, 1, scene, { cast: false });
+mesh(new THREE.PlaneGeometry(10, 10).rotateX(Math.PI / 2), M.ceiling, 0.5, ROOM.h, 1, scene, { cast: false });
+{ // back wall with a window opening, built from 4 slabs so the moon/sun casts a window-shaped pool
+  const t = 0.12, zc = ROOM.zBack - t / 2, W0 = ROOM.x0, W1 = ROOM.x1;
+  const slab = (x0, x1, y0, y1) => mesh(new THREE.BoxGeometry(x1 - x0, y1 - y0, t), M.wall, (x0 + x1) / 2, (y0 + y1) / 2, zc);
+  slab(W0, WIN.x0, 0, ROOM.h); slab(WIN.x1, W1, 0, ROOM.h);
+  slab(WIN.x0, WIN.x1, 0, WIN.y0); slab(WIN.x0, WIN.x1, WIN.y1, ROOM.h);
+  const fw = 0.06, fz = ROOM.zBack + 0.01, cx = (WIN.x0 + WIN.x1) / 2, cy = (WIN.y0 + WIN.y1) / 2, ww = WIN.x1 - WIN.x0, wh = WIN.y1 - WIN.y0;
+  mesh(rbox(ww + fw * 2, fw, 0.1), M.trim, cx, WIN.y0, fz);
+  mesh(rbox(ww + fw * 2, fw, 0.1), M.trim, cx, WIN.y1, fz);
+  mesh(rbox(fw, wh, 0.1), M.trim, WIN.x0, cy, fz);
+  mesh(rbox(fw, wh, 0.1), M.trim, WIN.x1, cy, fz);
+  for (const f of [1 / 3, 2 / 3]) mesh(rbox(0.035, wh, 0.07), M.trim, WIN.x0 + ww * f, cy, fz - 0.01);   // mullions
+  mesh(rbox(ww, 0.035, 0.07), M.trim, cx, WIN.y0 + 0.42, fz - 0.01);                                   // transom
+  mesh(rbox(ww + 0.16, 0.03, 0.2), M.desk, cx, WIN.y0 - 0.02, fz + 0.08);                               // sill
+  // faint glass: picks up the lamp and monitor as reflections
+  mesh(new THREE.PlaneGeometry(ww, wh), new THREE.MeshStandardMaterial({ color: 0x9fb8d0, roughness: 0.04, metalness: 0, transparent: true, opacity: 0.07, depthWrite: false }),
+    cx, cy, ROOM.zBack - 0.02, scene, { cast: false, receive: false });
+  // roller blind, a third down
+  mesh(new THREE.CylinderGeometry(0.04, 0.04, ww + 0.1, 20).rotateZ(Math.PI / 2), M.plasticWhite, cx, WIN.y1 + 0.02, fz + 0.07);
+  mesh(new THREE.BoxGeometry(ww, 0.32, 0.006), new THREE.MeshStandardMaterial({ color: 0xd8d4c8, roughness: 0.95, side: THREE.DoubleSide }), cx, WIN.y1 - 0.15, fz + 0.06, scene, { cast: true });
+  mesh(new THREE.CylinderGeometry(0.008, 0.008, ww, 10).rotateZ(Math.PI / 2), M.metalGrey, cx, WIN.y1 - 0.31, fz + 0.06);
+  // skirting
+  mesh(new THREE.BoxGeometry(W1 - W0, 0.09, 0.02), M.trim, (W0 + W1) / 2, 0.045, ROOM.zBack + 0.01);
+  mesh(new THREE.BoxGeometry(0.02, 0.09, 6), M.trim, ROOM.x0 + 0.01, 0.045, ROOM.zBack + 3);
+  // city outside: one skyline, three skies
+  props.cityTex = { night: canvasTex(SKY_W, SKY_H, drawCity('night')), dusk: canvasTex(SKY_W, SKY_H, drawCity('dusk')), day: canvasTex(SKY_W, SKY_H, drawCity('day')) };
+  const city = new THREE.MeshBasicMaterial({ map: props.cityTex.night, fog: false });
+  props.city = mesh(new THREE.PlaneGeometry(9, 6), city, 0.9, 2.4, ROOM.zBack - 2.6, scene, { cast: false, receive: false });
+}
+mesh(new THREE.BoxGeometry(0.12, ROOM.h, 7), M.wallL, ROOM.x0 - 0.06, ROOM.h / 2, ROOM.zBack + 3.5);
+mesh(new THREE.BoxGeometry(0.12, ROOM.h, 8), M.wallL, ROOM.x1 + 0.06, ROOM.h / 2, ROOM.zBack + 4);  // keeps reverse angles from seeing a void
+
+// ceiling LED panel (practical) + its soft down-light
+const PANEL = V(0.35, ROOM.h - 0.012, -0.85);
+{
+  const g = new THREE.Group(); g.position.copy(PANEL); scene.add(g); props.panelGroup = g;
+  mesh(rbox(1.24, 0.03, 0.64, 0.006), M.alu, 0, 0.0, 0, g, { cast: false });
+  mesh(new THREE.PlaneGeometry(1.18, 0.58).rotateX(Math.PI / 2), M.panel, 0, -0.016, 0, g, { cast: false, receive: false });
+  const s = new THREE.SpotLight(0xe6eeff, 6, 7, 1.25, 1, 2); s.position.set(0, -0.05, 0); g.add(s);
+  s.target.position.set(PANEL.x, 0, PANEL.z); scene.add(s.target);
+  props.panelLight = s;
+}
+
+// whiteboard on the back wall, left of the window
+{
+  const g = new THREE.Group(); g.position.set(-0.98, 1.72, ROOM.zBack + 0.02); scene.add(g); props.whiteboard = g;
+  mesh(rbox(1.08, 0.76, 0.03, 0.008), M.alu, 0, 0, 0, g);
+  mesh(new THREE.PlaneGeometry(1.03, 0.71), new THREE.MeshStandardMaterial({ map: canvasTex(1024, 700, whiteboardArt), roughness: 0.18 }), 0, 0, 0.0155, g, { cast: false });
+  mesh(rbox(0.8, 0.025, 0.07, 0.006), M.alu, 0, -0.39, 0.035, g);                 // marker tray
+  [0x1d4fb8, 0xd23b3b, 0x111111].forEach((c, i) =>
+    mesh(new THREE.CylinderGeometry(0.009, 0.009, 0.12, 12).rotateZ(Math.PI / 2), new THREE.MeshStandardMaterial({ color: c, roughness: 0.4 }), -0.2 + i * 0.16, -0.367, 0.04, g));
+  const r = mulberry32(KIT_SEED + 17), cols = ['#ffe36e', '#ff9ec4', '#9be59b', '#ffe36e', '#8fd3ff'];
+  [[0.12, 0.2], [0.27, 0.22], [0.12, 0.05], [0.27, 0.04], [-0.38, -0.27]].forEach(([x, y], i) => {
+    const n = mesh(new THREE.BoxGeometry(0.075, 0.075, 0.002), new THREE.MeshStandardMaterial({ map: stickyTex(cols[i], 40 + i), roughness: 0.85 }), x, y, 0.018, g, { cast: false });
+    n.rotation.z = (r() - 0.5) * 0.2;
+  });
+}
+
+// cubicle partition: fabric panel on the left of the desk, with sticky notes and a calendar pinned to it
+const PART = { x: -0.72, z0: ROOM.zBack, z1: -0.92, h: 1.32, t: 0.06 };
+{
+  const g = new THREE.Group(); scene.add(g); props.partition = g;
+  const len = PART.z1 - PART.z0, zc = (PART.z0 + PART.z1) / 2;
+  mesh(new THREE.BoxGeometry(PART.t, PART.h - 0.06, len - 0.04), M.partition, PART.x, (PART.h - 0.06) / 2 + 0.03, zc, g);
+  mesh(rbox(PART.t + 0.012, 0.035, len, 0.008), M.alu, PART.x, PART.h - 0.017, zc, g);                 // top cap
+  mesh(rbox(PART.t + 0.012, PART.h, 0.035, 0.008), M.alu, PART.x, PART.h / 2, PART.z1, g);             // end post
+  mesh(new THREE.BoxGeometry(PART.t + 0.012, 0.06, len), M.metalDark, PART.x, 0.03, zc, g);           // kick plate
+  const fx = PART.x + PART.t / 2 + 0.002, r = mulberry32(KIT_SEED + 19);
+  const cols = ['#ffe36e', '#ff9ec4', '#9be59b', '#8fd3ff', '#ffb35c', '#ffe36e', '#ff9ec4'];
+  [[-1.88, 1.16], [-1.77, 1.18], [-1.66, 1.15], [-1.84, 1.04], [-1.72, 1.05], [-1.3, 1.17], [-1.2, 1.12]].forEach(([z, y], i) => {
+    const n = mesh(new THREE.PlaneGeometry(0.08, 0.08), new THREE.MeshStandardMaterial({ map: stickyTex(cols[i], 60 + i), roughness: 0.85 }), fx, y, z, g, { cast: false });
+    n.rotation.y = Math.PI / 2; n.rotateZ((r() - 0.5) * 0.25);
+  });
+  const cal = mesh(new THREE.PlaneGeometry(0.22, 0.28), new THREE.MeshStandardMaterial({ map: canvasTex(256, 320, calendarSheet), roughness: 0.9 }), fx, 1.0, -1.47, g, { cast: false });
+  cal.rotation.y = Math.PI / 2;
+}
+
+// filing cabinet right of the desk, binders + a small plant on top
+const CAB = V(DESK.x + 1.15, 0, DESK.z + 0.02);
+{
+  const g = new THREE.Group(); g.position.copy(CAB); scene.add(g); props.cabinet = g;
+  const ch = 0.92;
+  mesh(rbox(0.44, ch, 0.56, 0.01), M.cabinet, 0, ch / 2, 0, g);
+  for (let i = 0; i < 3; i++) {
+    const y = 0.15 + i * 0.3;
+    mesh(rbox(0.4, 0.27, 0.012, 0.006), M.cabinet, 0, y, 0.283, g);
+    mesh(rbox(0.13, 0.018, 0.025, 0.006), M.alu, 0, y + 0.07, 0.3, g);
+    mesh(new THREE.PlaneGeometry(0.07, 0.035), M.paper, 0, y + 0.02, 0.2905, g, { cast: false });
+  }
+}
+{
+  const g = new THREE.Group(); g.position.set(CAB.x - 0.04, 0.92, CAB.z - 0.06); scene.add(g); props.books = g;
+  let x = -0.18; const r = mulberry32(KIT_SEED + 3);
+  for (let i = 0; i < 6; i++) {
+    const bw = 0.05 + r() * 0.012, b = mesh(rbox(bw, 0.3, 0.26, 0.006), new THREE.MeshStandardMaterial({ color: binderColors[i % binderColors.length], roughness: 0.55 }), x + bw / 2, 0.15, 0, g);
+    mesh(new THREE.PlaneGeometry(0.03, 0.09), M.paper, x + bw / 2, 0.19, 0.1305, g, { cast: false });
+    if (i === 5) b.rotation.z = -0.16;
+    x += bw + 0.004;
+  }
+}
+{
+  const g = new THREE.Group(); g.position.set(CAB.x + 0.13, 0.92, CAB.z + 0.12); scene.add(g); props.plant = g;
+  mesh(new THREE.CylinderGeometry(0.065, 0.05, 0.12, 28), M.pot, 0, 0.06, 0, g);
+  mesh(new THREE.CircleGeometry(0.06, 20).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ color: 0x2a1c12, roughness: 1 }), 0, 0.115, 0, g);
+  const r = mulberry32(KIT_SEED + 9);
+  const leafGeo = new THREE.SphereGeometry(0.04, 14, 8); leafGeo.scale(0.45, 0.07, 1.5); leafGeo.translate(0, 0, 0.05);
+  for (let i = 0; i < 12; i++) {
+    const stemH = 0.08 + r() * 0.2, yaw = r() * Math.PI * 2;
+    const tip = V(Math.cos(yaw) * 0.05 * r(), 0.115 + stemH, Math.sin(yaw) * 0.05 * r());
+    bone(g, V(0, 0.115, 0), tip, 0.003, M.leaf);
+    const l = mesh(leafGeo, M.leaf, tip.x, tip.y, tip.z, g);
+    l.rotation.set(-0.4 - r() * 0.6, yaw, 0, 'YXZ'); l.scale.setScalar(1.1 + r() * 0.7);
+  }
+}
+
+// ---------------------------------------------------------------- desk + props
+const deskTop = DESK.h + 0.025;
+mesh(rbox(DESK.w, 0.05, DESK.d, 0.012), M.desk, DESK.x, DESK.h, DESK.z);
+mesh(new THREE.BoxGeometry(DESK.w - 0.02, 0.012, 0.004), M.deskEdge, DESK.x, DESK.h, DESK.z + DESK.d / 2 + 0.001, scene, { cast: false });
+for (const sx of [-1, 1]) {                                          // T-leg frames
+  const x = DESK.x + sx * (DESK.w / 2 - 0.09);
+  mesh(new THREE.BoxGeometry(0.06, DESK.h - 0.05, 0.06), M.metalGrey, x, (DESK.h - 0.05) / 2 + 0.02, DESK.z);
+  mesh(rbox(0.06, 0.03, DESK.d - 0.06, 0.008), M.metalGrey, x, 0.015, DESK.z);
+  mesh(new THREE.BoxGeometry(0.05, 0.03, DESK.d - 0.1), M.metalGrey, x, DESK.h - 0.04, DESK.z);
+}
+mesh(new THREE.BoxGeometry(DESK.w - 0.24, 0.34, 0.012), M.metalGrey, DESK.x, 0.52, DESK.z - 0.26);   // modesty panel
+{ // drawer pedestal under the right side
+  const g = new THREE.Group(); g.position.set(DESK.x + 0.48, 0, DESK.z - 0.04); scene.add(g);
+  mesh(rbox(0.4, 0.6, 0.52, 0.008), M.pedestal, 0, 0.32, 0, g);
+  for (let i = 0; i < 3; i++) {
+    mesh(new THREE.BoxGeometry(0.38, 0.003, 0.004), M.metalDark, 0, 0.22 + i * 0.17, 0.262, g, { cast: false });
+    mesh(rbox(0.1, 0.012, 0.02, 0.005), M.alu, 0, 0.17 + i * 0.17, 0.27, g);
+  }
+  for (const [x, z] of [[-0.16, -0.2], [0.16, -0.2], [-0.16, 0.2], [0.16, 0.2]]) mesh(new THREE.SphereGeometry(0.018, 10, 8), M.plasticBlack, x, 0.018, z, g);
+}
+
+// monitor on a stand (angled toward the chair): shows screen_text
+const MON = V(DESK.x + 0.22, deskTop, DESK.z - 0.15);
+const monScreen = document.createElement('canvas'); monScreen.width = 1024; monScreen.height = 576;
+const monTex = new THREE.CanvasTexture(monScreen); monTex.colorSpace = THREE.SRGBColorSpace; monTex.anisotropy = 8;
+{
+  const g = new THREE.Group(); g.position.copy(MON); g.rotation.y = -0.14; scene.add(g); props.monitor = g;
+  mesh(rbox(0.25, 0.012, 0.19, 0.005), M.metalGrey, 0, 0.006, 0.0, g);
+  mesh(rbox(0.045, 0.34, 0.025, 0.008), M.metalGrey, 0, 0.18, -0.055, g).rotation.x = -0.05;
+  const body = new THREE.Group(); body.position.set(0, 0.405, -0.03); body.rotation.x = -0.06; g.add(body);
+  mesh(rbox(0.6, 0.355, 0.03, 0.008), M.plasticBlack, 0, 0, 0, body);
+  mesh(rbox(0.3, 0.2, 0.02, 0.01), M.plasticBlack, 0, 0, -0.022, body);
+  mesh(new THREE.PlaneGeometry(0.585, 0.33), new THREE.MeshStandardMaterial({
+    color: 0x000000, emissive: 0xffffff, emissiveMap: monTex, emissiveIntensity: 0.62, roughness: 0.3, metalness: 0 }), 0, 0.006, 0.0152, body, { cast: false });
+  // two sticky notes stuck on the bezel
+  [['#ffe36e', -0.29, -0.13, 0.12], ['#ff9ec4', -0.29, -0.05, -0.08]].forEach(([c, x, y, rz], i) => {
+    const n = mesh(new THREE.PlaneGeometry(0.06, 0.06), new THREE.MeshStandardMaterial({ map: stickyTex(c, 90 + i), roughness: 0.85, side: THREE.DoubleSide }), x, y, 0.0165, body, { cast: false });
+    n.rotation.z = rz;
+  });
+  props.monGlow = new THREE.PointLight(0xc4d6ff, 0.35, 1.8, 2); props.monGlow.position.set(0, 0.0, 0.35); body.add(props.monGlow);
+}
+// Fit screen_text (up to 60 chars) as large as possible in 1..maxLines lines; each extra line caps the size a
+// little lower so short texts stay on one line. Returns { lines, px }.
+function fitText(g, text, maxW, maxPx, weight = 800, maxLines = 2) {
+  g.font = `${weight} 100px ${FONT}`;
+  const words = String(text).split(/\s+/).filter(Boolean);
+  if (!words.length) return { lines: [''], px: maxPx };
+  const wd = s => g.measureText(s).width / 100;
+  const splits = (ws, n) => {                                             // best split of ws into n lines (min widest line)
+    if (n === 1) return { m: wd(ws.join(' ')), lines: [ws.join(' ')] };
+    let best = null;
+    for (let k = 1; k <= ws.length - n + 1; k++) {
+      const head = ws.slice(0, k).join(' '), rest = splits(ws.slice(k), n - 1);
+      const m = Math.max(wd(head), rest.m);
+      if (!best || m < best.m) best = { m, lines: [head, ...rest.lines] };
+    }
+    return best;
+  };
+  let best = null;
+  for (let n = 1; n <= Math.min(maxLines, words.length); n++) {
+    const s = splits(words, n), px = Math.min(maxPx * [1, 0.78, 0.62][n - 1], maxW / s.m);
+    if (!best || px > best.px * 1.15) best = { lines: s.lines, px };      // only add a line if it is clearly bigger
+  }
+  return { lines: best.lines, px: Math.floor(best.px) };
+}
+function drawMonitor(main, sub) {
+  const g = monScreen.getContext('2d'), w = monScreen.width, h = monScreen.height;
+  const bg = g.createLinearGradient(0, 0, w, h); bg.addColorStop(0, '#16213f'); bg.addColorStop(1, '#0b1124');
+  g.fillStyle = bg; g.fillRect(0, 0, w, h);
+  g.fillStyle = '#20283d'; g.fillRect(0, 0, w, 40);                          // title bar
+  ['#ff5f57', '#febc2e', '#28c840'].forEach((c, i) => { g.fillStyle = c; g.beginPath(); g.arc(22 + i * 22, 20, 7, 0, 7); g.fill(); });
+  g.fillStyle = '#c7cfe6'; g.font = `600 20px ${FONT}`; g.textAlign = 'center'; g.fillText('Inbox  -  Work', w / 2, 27);
+  g.fillStyle = '#121a30'; g.fillRect(0, 40, 250, h - 40);                    // message list
+  g.textAlign = 'left';
+  ['Manager', 'Finance', 'HR', 'Team', 'IT Desk', 'Calendar'].forEach((s, i) => {
+    const y = 52 + i * 84;
+    if (i === 0) { g.fillStyle = '#2a4b9a'; g.fillRect(0, y - 8, 250, 80); }
+    g.fillStyle = '#ffffff'; g.font = `700 22px ${FONT}`; g.fillText(s, 20, y + 22);
+    g.fillStyle = i === 0 ? '#c9d6ff' : '#7f8aa8'; g.fillRect(20, y + 36, 170 - (i * 23) % 60, 9); g.fillRect(20, y + 52, 120 + (i * 37) % 70, 9);
+  });
+  const x0 = 290, mw = w - x0 - 40;
+  g.fillStyle = '#8e9bc0'; g.font = `500 24px ${FONT}`; g.fillText('From: Manager   |   Today 21:12', x0, 86);
+  const { lines, px } = fitText(g, main, mw, 128);
+  g.fillStyle = '#ffffff'; g.font = `800 ${px}px ${FONT}`; g.textBaseline = 'alphabetic';
+  lines.forEach((l, i) => g.fillText(l, x0, 120 + px * 0.95 + i * px * 1.08));
+  const yS = 120 + px * 0.95 + (lines.length - 1) * px * 1.08 + 56;
+  if (sub) { g.fillStyle = '#ffb020'; g.font = `700 34px ${FONT}`; g.fillText(sub, x0, yS, mw); }
+  g.fillStyle = '#56628a';
+  for (let i = 0; i < 4; i++) g.fillRect(x0, yS + 40 + i * 26, mw * [0.92, 0.85, 0.95, 0.5][i], 11);
+  g.fillStyle = '#ffb020'; roundRect(g, x0, h - 70, 150, 46, 12); g.fill();
+  g.fillStyle = '#1a1a1a'; g.font = `700 24px ${FONT}`; g.fillText('Reply', x0 + 44, h - 39);
+  monTex.needsUpdate = true;
+}
+
+// keyboard + mouse (right of the phone, where the right hand types)
+{
+  const g = new THREE.Group(); g.position.set(DESK.x + 0.36, deskTop, DESK.z + 0.19); g.rotation.y = -0.06; scene.add(g); props.keyboard = g;
+  mesh(rbox(0.38, 0.016, 0.13, 0.006), M.kbBody, 0, 0.008, 0, g);
+  const keys = new THREE.InstancedMesh(new RoundedBoxGeometry(0.019, 0.008, 0.019, 2, 0.003), M.keycap, 15 * 5);
+  const mtx = new THREE.Matrix4(); let n = 0;
+  for (let row = 0; row < 5; row++) for (let col = 0; col < 15; col++) {
+    mtx.makeTranslation(-0.17 + col * 0.0243, 0.019, -0.048 + row * 0.024); keys.setMatrixAt(n++, mtx);
+  }
+  keys.castShadow = true; keys.receiveShadow = true; g.add(keys);
+  mesh(new THREE.BoxGeometry(0.2, 0.008, 0.02), M.keycap, -0.01, 0.019, 0.07, g);   // space bar
+  const mouse = new THREE.Group(); mouse.position.set(0.31, 0, 0.0); g.add(mouse);
+  mesh(new THREE.BoxGeometry(0.2, 0.003, 0.17), M.plasticBlack, 0, 0.0015, 0, mouse, { cast: false });
+  mesh(new THREE.SphereGeometry(0.03, 20, 14).scale(0.9, 0.5, 1.45), M.kbBody, 0, 0.012, 0, mouse);
+}
+
+// hero prop: phone on a stand, facing the chair
+const PHONE = V(DESK.x + 0.02, deskTop, DESK.z + 0.18);
+const phoneScreen = document.createElement('canvas'); phoneScreen.width = 360; phoneScreen.height = 760;
+const phoneTex = new THREE.CanvasTexture(phoneScreen); phoneTex.colorSpace = THREE.SRGBColorSpace; phoneTex.anisotropy = 8;
+{
+  const g = new THREE.Group(); g.position.copy(PHONE); scene.add(g); props.phone = g;
+  mesh(rbox(0.1, 0.012, 0.07, 0.004), M.alu, 0, 0.006, 0, g);
+  mesh(rbox(0.012, 0.07, 0.012, 0.004), M.alu, 0, 0.04, -0.02, g).rotation.x = -0.35;
+  const body = new THREE.Group(); body.position.set(0, 0.092, 0.0); body.rotation.x = -0.32; g.add(body);
+  mesh(rbox(0.078, 0.16, 0.009, 0.008), M.plasticBlack, 0, 0, 0, body);
+  mesh(new THREE.PlaneGeometry(0.071, 0.15), new THREE.MeshStandardMaterial({
+    color: 0x000000, emissive: 0xffffff, emissiveMap: phoneTex, emissiveIntensity: 0.55, roughness: 0.55, metalness: 0 }), 0, 0, 0.0047, body, { cast: false });
+  props.phoneGlow = new THREE.PointLight(0x9ec3ff, 0.12, 0.9, 2); props.phoneGlow.position.set(0, -0.02, 0.22); body.add(props.phoneGlow);
+  props.phoneBody = body;
+}
+// screen_text is "main" or "main | notification": the part after the first " | " becomes a notification card,
+// no second part means no card at all. No date is ever drawn (it goes stale).
+function splitScreen(text) {
+  const s = String(text ?? ''), k = s.indexOf(' | ');
+  return k < 0 ? { main: s.trim(), note: '' } : { main: s.slice(0, k).trim(), note: s.slice(k + 3).trim() };
+}
+function wrapLines(g, text, maxW, maxLines) {
+  const lines = []; let cur = '';
+  for (const wd of String(text).split(/\s+/).filter(Boolean)) {
+    const t = cur ? cur + ' ' + wd : wd;
+    if (!cur || g.measureText(t).width <= maxW) cur = t; else { lines.push(cur); cur = wd; }
+  }
+  if (cur) lines.push(cur);
+  if (lines.length > maxLines) {
+    lines.length = maxLines; let l = lines[maxLines - 1];
+    while (l.length > 1 && g.measureText(l + '\u2026').width > maxW) l = l.slice(0, -1);
+    lines[maxLines - 1] = l.trim() + '\u2026';
+  }
+  return lines;
+}
+// Notification card at y: "Title: body" (title up to 24 chars) or just the text. Returns the card height.
+function drawNote(g, w, y, note, iconColor) {
+  const k = note.indexOf(': '), hasTitle = k > 0 && k <= 24, title = hasTitle ? note.slice(0, k) : '', body = hasTitle ? note.slice(k + 2) : note;
+  g.textAlign = 'left'; g.textBaseline = 'alphabetic';
+  g.font = hasTitle ? `400 24px ${FONT}` : `600 26px ${FONT}`;
+  const lines = wrapLines(g, body, w - 140, hasTitle ? 2 : 3), step = hasTitle ? 28 : 30, y0 = hasTitle ? 78 : 44;
+  const ch = Math.max(120, y0 + (lines.length - 1) * step + 34);
+  g.fillStyle = 'rgba(255,255,255,0.92)'; roundRect(g, 22, y, w - 44, ch, 22); g.fill();
+  g.fillStyle = iconColor; roundRect(g, 40, y + 22, 52, 52, 12); g.fill();
+  if (hasTitle) { g.fillStyle = '#111'; g.font = `700 26px ${FONT}`; g.fillText(title, 108, y + 42, w - 140); }
+  g.fillStyle = hasTitle ? '#333' : '#111'; g.font = hasTitle ? `400 24px ${FONT}` : `600 26px ${FONT}`;
+  lines.forEach((l, i) => g.fillText(l, 108, y + y0 + i * step, w - 140));
+  return ch;
+}
+function drawPhone(main, sub, note) {
+  const g = phoneScreen.getContext('2d'), w = phoneScreen.width, h = phoneScreen.height;
+  const bg = g.createLinearGradient(0, 0, 0, h); bg.addColorStop(0, '#24407e'); bg.addColorStop(1, '#0b1330');
+  g.fillStyle = bg; g.fillRect(0, 0, w, h);
+  g.fillStyle = '#ffffff'; g.textAlign = 'center'; g.textBaseline = 'alphabetic';
+  const { lines, px } = fitText(g, main, w - 36, 100, 700, 3);
+  g.font = `700 ${px}px ${FONT}`;
+  lines.forEach((l, i) => g.fillText(l, w / 2, 130 + px * 0.8 + i * px * 1.05));
+  let yc = 130 + px * 0.8 + (lines.length - 1) * px * 1.05 + 40;
+  if (sub) {
+    const yS = yc + 6; yc = yS + 40;
+    g.font = `500 28px ${FONT}`; g.fillStyle = '#c4d2ff'; g.fillText(sub, w / 2, yS, w - 30);
+  }
+  if (note) drawNote(g, w, Math.max(330, yc), note, '#2a6df4');
+  g.fillStyle = 'rgba(255,255,255,0.5)'; roundRect(g, w / 2 - 60, h - 30, 120, 8, 4); g.fill();
+  phoneTex.needsUpdate = true;
+}
+
+// mug, water bottle, legal pad + pen, paper tray
+{
+  const g = new THREE.Group(); g.position.set(DESK.x - 0.27, deskTop, DESK.z + 0.13); scene.add(g); props.mug = g;
+  const pts = [V(0, 0, 0), V(0.036, 0, 0), V(0.04, 0.004, 0), V(0.041, 0.095, 0), V(0.037, 0.097, 0), V(0.034, 0.012, 0), V(0.0, 0.012, 0)].map(p => new THREE.Vector2(p.x, p.y));
+  mesh(new THREE.LatheGeometry(pts, 40), M.ceramic, 0, 0, 0, g);
+  mesh(new THREE.CylinderGeometry(0.0415, 0.0415, 0.018, 40, 1, true), M.mugBand, 0, 0.06, 0, g);
+  mesh(new THREE.TorusGeometry(0.024, 0.006, 12, 24, Math.PI * 1.2), M.ceramic, 0.042, 0.052, 0, g).rotation.z = -Math.PI * 0.6;
+  mesh(new THREE.CircleGeometry(0.034, 32).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ color: 0x2b170c, roughness: 0.15 }), 0, 0.08, 0, g, { cast: false });
+}
+{
+  const g = new THREE.Group(); g.position.set(DESK.x - 0.42, deskTop, DESK.z + 0.02); scene.add(g); props.bottle = g;
+  const pts = [[0, 0], [0.032, 0], [0.034, 0.006], [0.034, 0.2], [0.03, 0.215], [0.022, 0.225], [0.022, 0.235], [0, 0.235]].map(([x, y]) => new THREE.Vector2(x, y));
+  mesh(new THREE.LatheGeometry(pts, 36), M.bottle, 0, 0, 0, g);
+  mesh(new THREE.CylinderGeometry(0.024, 0.024, 0.035, 24), M.plasticBlack, 0, 0.25, 0, g);
+  mesh(new THREE.TorusGeometry(0.014, 0.004, 8, 20), M.plasticBlack, 0, 0.275, 0, g);
+}
+{
+  const g = new THREE.Group(); g.position.set(DESK.x - 0.2, deskTop, DESK.z + 0.25); g.rotation.y = 0.14; scene.add(g); props.notebook = g;
+  mesh(new THREE.BoxGeometry(0.2, 0.01, 0.28), new THREE.MeshStandardMaterial({ map: canvasTex(256, 360, legalPad), color: 0x9a9a9a, roughness: 0.85 }), 0, 0.005, 0, g);
+  mesh(new THREE.CylinderGeometry(0.004, 0.004, 0.14, 12).rotateZ(Math.PI / 2), M.plasticBlack, 0.02, 0.014, 0.05, g).rotation.y = 0.5;
+}
+{
+  const g = new THREE.Group(); g.position.set(DESK.x - 0.3, deskTop, DESK.z - 0.18); g.rotation.y = 0.1; scene.add(g); props.tray = g;
+  for (let k = 0; k < 2; k++) {
+    mesh(rbox(0.25, 0.008, 0.33, 0.003), M.plasticBlack, 0, 0.004 + k * 0.07, 0, g);
+    for (const sx of [-1, 1]) mesh(new THREE.BoxGeometry(0.006, 0.06, 0.33), M.plasticBlack, sx * 0.122, 0.035 + k * 0.07, 0, g);
+    mesh(new THREE.BoxGeometry(0.21, 0.012 + k * 0.01, 0.29), M.paperDim, 0, 0.016 + k * 0.07, 0.005, g);   // dimmer: sits right under the lamp
+  }
+}
+
+// desk lamp (jointed LED arm, aluminium) + its lights
+const lampAim = V(DESK.x - 0.04, deskTop, DESK.z + 0.12);
+const LAMP_I = 1.3;   // template 2.0: the office desk is lighter than the template's wood
+{
+  const g = new THREE.Group(); g.position.set(DESK.x - 0.6, deskTop, DESK.z - 0.2); scene.add(g); props.lamp = g;
+  mesh(new THREE.CylinderGeometry(0.07, 0.08, 0.025, 32), M.plasticWhite, 0, 0.0125, 0, g);
+  const j0 = V(0, 0.03, 0), j1 = V(0.04, 0.42, -0.03), j2 = V(0.3, 0.52, 0.12);
+  bone(g, j0, j1, 0.009, M.alu); bone(g, j1, j2, 0.009, M.alu);
+  mesh(new THREE.SphereGeometry(0.016, 16, 12), M.metalDark, j1.x, j1.y, j1.z, g);
+  mesh(new THREE.SphereGeometry(0.014, 16, 12), M.metalDark, j2.x, j2.y, j2.z, g);
+  const head = new THREE.Group(); head.position.copy(j2); g.add(head);
+  const aimLocal = lampAim.clone().sub(g.position).sub(j2).normalize();
+  head.quaternion.setFromUnitVectors(V(0, -1, 0), aimLocal);
+  const shade = new THREE.ConeGeometry(0.08, 0.13, 40, 1, true); shade.translate(0, -0.03, 0);
+  mesh(shade, M.plasticWhite, 0, 0, 0, head);
+  mesh(shade.clone(), M.shadeIn, 0, 0, 0, head, { cast: false });
+  props.bulb = mesh(new THREE.SphereGeometry(0.026, 20, 14), M.bulb, 0, -0.06, 0, head, { cast: false, receive: false });
+  const spot = new THREE.SpotLight(0xffc68a, LAMP_I, 6, 0.85, 0.7, 2);
+  spot.position.set(0, -0.07, 0); head.add(spot);
+  spot.target.position.copy(lampAim); scene.add(spot.target);
+  spot.castShadow = true; spot.shadow.mapSize.set(1024, 1024); spot.shadow.bias = -0.0004; spot.shadow.normalBias = 0.01;
+  spot.shadow.camera.near = 0.05; spot.shadow.camera.far = 5; spot.shadow.radius = 4;
+  props.lampSpot = spot;
+  const bounce = new THREE.PointLight(0xffb070, 0.7, 4.5, 2); bounce.position.set(DESK.x - 0.1, 1.15, DESK.z + 0.35); scene.add(bounce);
+  props.lampBounce = bounce;
+}
+
+// office chair: five-star base on casters, gas lift, seat, mesh back, armrests
+const CHAIR = V(DESK.x, 0, DESK.z + 0.95);
+{
+  const g = new THREE.Group(); g.position.copy(CHAIR); scene.add(g); props.chair = g;
+  for (let i = 0; i < 5; i++) {
+    const a = i / 5 * Math.PI * 2 + 0.3, arm = new THREE.Group(); arm.rotation.y = a; g.add(arm);
+    mesh(rbox(0.3, 0.035, 0.045, 0.01), M.metalDark, 0.15, 0.075, 0, arm).rotation.z = 0.12;
+    mesh(new THREE.CylinderGeometry(0.025, 0.025, 0.03, 16).rotateX(Math.PI / 2), M.plasticBlack, 0.29, 0.028, 0, arm);
+    mesh(new THREE.CylinderGeometry(0.008, 0.008, 0.03, 8), M.metalDark, 0.29, 0.052, 0, arm);
+  }
+  mesh(new THREE.CylinderGeometry(0.035, 0.04, 0.06, 20), M.metalDark, 0, 0.09, 0, g);
+  mesh(new THREE.CylinderGeometry(0.022, 0.022, 0.3, 16), M.alu, 0, 0.26, 0, g);
+  mesh(rbox(0.22, 0.04, 0.22, 0.01), M.metalDark, 0, 0.41, 0, g);
+  mesh(rbox(0.5, 0.07, 0.48, 0.03), M.chairFabric, 0, 0.45, 0, g);
+  mesh(rbox(0.06, 0.04, 0.3, 0.01), M.metalDark, 0, 0.44, 0.22, g);                 // spine
+  mesh(rbox(0.05, 0.3, 0.03, 0.01), M.metalDark, 0, 0.6, 0.3, g).rotation.x = -0.12;
+  for (const sx of [-1, 1]) mesh(rbox(0.03, 0.44, 0.035, 0.01), M.metalDark, sx * 0.225, 0.8, 0.315, g).rotation.x = -0.1;   // mid-back frame
+  mesh(rbox(0.45, 0.4, 0.012, 0.005), M.chairMesh, 0, 0.8, 0.315, g, { cast: false }).rotation.x = -0.1;
+  mesh(rbox(0.48, 0.04, 0.045, 0.015), M.metalDark, 0, 1.01, 0.34, g);             // top rail
+  mesh(rbox(0.48, 0.04, 0.045, 0.015), M.metalDark, 0, 0.6, 0.3, g);               // bottom rail
+  for (const sx of [-1, 1]) {
+    mesh(rbox(0.03, 0.2, 0.04, 0.01), M.metalDark, sx * 0.27, 0.55, 0.02, g);
+    mesh(rbox(0.065, 0.028, 0.26, 0.012), M.plasticBlack, sx * 0.27, 0.66, -0.0, g);
+  }
+}
+
+// ---------------------------------------------------------------- jointed figure (seated, facing the desk)
+const fig = new THREE.Group(); fig.position.copy(CHAIR); scene.add(fig); props.figure = fig;
+const FJ = {};             // joint positions in figure space, recomputed per frame
+const figParts = {};
+function figBone(name, r1, r2, mat) {
+  const m = mesh(new THREE.CylinderGeometry(r2, r1, 1, 20), mat, 0, 0, 0, fig); figParts[name] = m; return m;
+}
+function figBall(name, r, mat) { const m = mesh(new THREE.SphereGeometry(r, 20, 14), mat, 0, 0, 0, fig); figParts[name] = m; return m; }
+function placeBone(m, a, b) {
+  const d = b.clone().sub(a), len = d.length();
+  m.position.copy(a).addScaledVector(d, 0.5);
+  m.quaternion.setFromUnitVectors(V(0, 1, 0), d.multiplyScalar(1 / len));
+  m.scale.set(1, len, 1);
+}
+{
+  const torso = new THREE.CapsuleGeometry(0.15, 0.26, 8, 20); torso.scale(1.2, 1, 0.78);
+  figParts.torso = mesh(torso, M.shirt, 0, 0, 0, fig);
+  figParts.hips = mesh(new THREE.CapsuleGeometry(0.135, 0.12, 8, 20).rotateZ(Math.PI / 2).scale(1, 1, 0.9), M.pants, 0, 0, 0, fig);
+  for (const s of ['L', 'R']) {
+    figBone('thigh' + s, 0.068, 0.058, M.pants); figBone('shin' + s, 0.052, 0.042, M.pants);
+    figBall('knee' + s, 0.058, M.pants);
+    figParts['shoe' + s] = mesh(rbox(0.09, 0.06, 0.25, 0.025), M.shoe, 0, 0, 0, fig);
+    figBall('shoulder' + s, 0.06, M.shirt); figBone('upper' + s, 0.052, 0.045, M.shirt);
+    figBall('elbow' + s, 0.045, M.shirt); figBone('fore' + s, 0.042, 0.034, M.shirt);
+    figParts['hand' + s] = mesh(new THREE.SphereGeometry(0.038, 16, 12).scale(0.8, 0.45, 1.25), M.skin, 0, 0, 0, fig);
+  }
+  figBone('neck', 0.042, 0.038, M.skin);
+  const head = new THREE.Group(); fig.add(head); figParts.head = head;
+  const skull = mesh(new THREE.SphereGeometry(0.1, 32, 24), M.skin, 0, 0, 0, head); skull.scale.set(0.9, 1.08, 0.98);
+  const hair = mesh(new THREE.SphereGeometry(0.106, 32, 16, 0, Math.PI * 2, 0, Math.PI * 0.55), M.hair, 0, 0.012, 0.008, head);
+  hair.scale.set(0.93, 1.06, 1.02);
+  mesh(new THREE.SphereGeometry(0.02, 12, 8).scale(0.7, 1, 1.2), M.skin, 0, -0.01, -0.1, head);         // nose
+  for (const sx of [-1, 1]) mesh(new THREE.SphereGeometry(0.022, 12, 8).scale(0.5, 1, 0.8), M.skin, sx * 0.092, 0, 0, head);
+  figParts.headMeshes = head;
+}
+function poseFigure(t, seed) {
+  const r = mulberry32(seed);
+  const ph1 = r() * 6.28, ph2 = r() * 6.28;
+  const breathe = Math.sin(t * 1.6 + ph1) * 0.006;
+  const tap = Math.max(0, Math.sin(t * 5.0 + ph2)) ** 4 * 0.014;
+  // joints (figure space; -z is toward the desk). Left hand by the phone, right hand on the keyboard.
+  FJ.pelvis = V(0, 0.55, 0.02);
+  FJ.chest = V(0, 0.98 + breathe, -0.1);
+  FJ.neck0 = V(0, 1.1 + breathe, -0.14);
+  FJ.head = V(0, 1.22 + breathe, -0.18);
+  for (const [s, sx] of [['L', -1], ['R', 1]]) {
+    FJ['hip' + s] = V(sx * 0.1, 0.52, 0.0);
+    FJ['knee' + s] = V(sx * 0.12, 0.54, -0.42);
+    FJ['ankle' + s] = V(sx * 0.13, 0.08, -0.5);
+    FJ['shoulder' + s] = V(sx * 0.2, 1.03 + breathe, -0.11);
+    FJ['elbow' + s] = V(sx * 0.27, 0.86, -0.36);
+  }
+  FJ.wristL = V(-0.17, 0.815, -0.62);
+  FJ.wristR = V(0.23, 0.83 + tap, -0.7);
+  placeBone(figParts.torso, FJ.pelvis.clone().add(V(0, 0.08, 0)), FJ.chest);
+  figParts.torso.scale.set(1, 1, 1);
+  figParts.torso.position.copy(FJ.pelvis).lerp(FJ.chest, 0.55);
+  figParts.hips.position.copy(FJ.pelvis);
+  for (const s of ['L', 'R']) {
+    placeBone(figParts['thigh' + s], FJ['hip' + s], FJ['knee' + s]);
+    placeBone(figParts['shin' + s], FJ['knee' + s], FJ['ankle' + s]);
+    figParts['knee' + s].position.copy(FJ['knee' + s]);
+    figParts['shoe' + s].position.copy(FJ['ankle' + s]).add(V(0, -0.05, -0.05));
+    figParts['shoulder' + s].position.copy(FJ['shoulder' + s]);
+    placeBone(figParts['upper' + s], FJ['shoulder' + s], FJ['elbow' + s]);
+    figParts['elbow' + s].position.copy(FJ['elbow' + s]);
+    placeBone(figParts['fore' + s], FJ['elbow' + s], FJ['wrist' + s]);
+    const hand = figParts['hand' + s];
+    hand.position.copy(FJ['wrist' + s]).add(V(0, -0.005, -0.04));
+    hand.rotation.set(0, (s === 'L' ? 1 : -1) * 0.35, 0);
+  }
+  placeBone(figParts.neck, FJ.neck0, FJ.head.clone().add(V(0, -0.06, 0)));
+  const head = figParts.head;
+  head.position.copy(FJ.head);
+  head.rotation.set(-0.42 + Math.sin(t * 0.9 + ph2) * 0.04, 0.08 + Math.sin(t * 0.6 + ph1) * 0.1, Math.sin(t * 0.5) * 0.03, 'YXZ');
+}
+
+// ---------------------------------------------------------------- lights (time of day)
+const hemi = new THREE.HemisphereLight(0x8aa2ff, 0x2a1d14, 0.25); scene.add(hemi);
+const moon = new THREE.DirectionalLight(0x9db4ff, 1.2);
+moon.position.set(1.8, 4.2, ROOM.zBack - 3.5); moon.target.position.set(0.6, 0, 0.2); scene.add(moon, moon.target);
+moon.castShadow = true; moon.shadow.mapSize.set(1024, 1024);
+Object.assign(moon.shadow.camera, { left: -3, right: 3, top: 3, bottom: -3, near: 0.5, far: 14 });
+moon.shadow.bias = -0.0005; moon.shadow.normalBias = 0.02;
+const fill = new THREE.PointLight(0xc8d4ff, 0.6, 3.5, 2); scene.add(fill);   // fill: between camera and subject
+// panel = ceiling LED multiplier (after-hours office: dimmed at night); city = which sky texture + its brightness
+const TOD = {
+  night: { fog: [0x0a1022, 0.07], bg: 0x05070f, hemi: 0.28, moon: 1.2, moonColor: 0x9db4ff, lamp: 1, fill: 0.6, exposure: 1.05, env: 0.1, city: 1.3, sky: 'night', panel: 0.45 },
+  dusk:  { fog: [0x2a1e2c, 0.05], bg: 0x1a1420, hemi: 0.6, moon: 2.6, moonColor: 0xffa070, lamp: 0.8, fill: 0.4, exposure: 1.0, env: 0.2, city: 1.1, sky: 'dusk', panel: 0.7 },
+  golden_hour: { fog: [0x3a2a24, 0.045], bg: 0x2a1e1c, hemi: 0.8, moon: 3.6, moonColor: 0xffb060, lamp: 0.6, fill: 0.35, exposure: 1.0, env: 0.28, city: 1.35, sky: 'dusk', panel: 0.8 },
+  day:   { fog: [0x9fb0c8, 0.03], bg: 0x9fb0c8, hemi: 1.4, moon: 5.0, moonColor: 0xfff2dc, lamp: 0.25, fill: 0.25, exposure: 0.95, env: 0.45, city: 1.15, sky: 'day', panel: 1.0 },
+};
+function applyTimeOfDay(name) {
+  const p = TOD[name] || TOD.night;
+  scene.fog = new THREE.FogExp2(p.fog[0], p.fog[1]);
+  scene.background = new THREE.Color(p.bg);
+  hemi.intensity = p.hemi; moon.intensity = p.moon; moon.color.set(p.moonColor);
+  props.lampSpot.intensity = LAMP_I * p.lamp; props.lampBounce.intensity = 0.7 * p.lamp;
+  M.bulb.emissiveIntensity = 9 * Math.max(0.3, p.lamp); M.shadeIn.emissiveIntensity = 1.2 * p.lamp;
+  props.panelLight.intensity = 6 * p.panel; M.panel.emissiveIntensity = 0.6 + 1.0 * p.panel;
+  fill.userData.base = p.fill; renderer.toneMappingExposure = p.exposure;
+  scene.environmentIntensity = p.env;
+  props.city.material.map = props.cityTex[p.sky]; props.city.material.color.setScalar(p.city); props.city.material.needsUpdate = true;
+}
+
+// ---------------------------------------------------------------- post: bloom, grade (vignette, grain), headline overlay
+const composer = new EffectComposer(renderer);
+composer.setPixelRatio(1); composer.setSize(W, H);
+composer.addPass(new RenderPass(scene, camera));
+const bloom = new UnrealBloomPass(new THREE.Vector2(W, H), 0.55, 0.55, 0.92);
+composer.addPass(bloom);
+composer.addPass(new OutputPass());
+const textCanvas = document.createElement('canvas');
+const textTex = new THREE.CanvasTexture(textCanvas); textTex.colorSpace = THREE.NoColorSpace;
+const grade = new ShaderPass({
+  uniforms: { tDiffuse: { value: null }, tText: { value: textTex }, uSeed: { value: 0 }, uRes: { value: new THREE.Vector2(W, H) },
+              uVig: { value: 0.42 }, uGrain: { value: 0.05 } },
+  vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }',
+  fragmentShader: `
+    uniform sampler2D tDiffuse, tText; uniform float uSeed, uVig, uGrain; uniform vec2 uRes; varying vec2 vUv;
+    float hash(vec2 p){ vec3 p3 = fract(vec3(p.xyx) * .1031); p3 += dot(p3, p3.yzx + 33.33); return fract((p3.x + p3.y) * p3.z); }
+    void main(){
+      vec3 c = texture2D(tDiffuse, vUv).rgb;
+      vec2 q = (vUv - 0.5) * vec2(uRes.x / uRes.y, 1.0) * 1.55;
+      c *= mix(1.0 - uVig, 1.0, smoothstep(0.95, 0.25, length(q)));
+      float l = dot(c, vec3(0.299, 0.587, 0.114));
+      float n = hash(vUv * uRes + uSeed * 17.0) + hash(vUv * uRes * 0.5 + uSeed * 3.1) - 1.0;
+      c += n * uGrain * (1.0 - 0.65 * l);
+      vec4 tx = texture2D(tText, vUv);
+      c = mix(c, tx.rgb, tx.a);
+      gl_FragColor = vec4(clamp(c, 0.0, 1.0), 1.0);
+    }`,
+});
+grade.uniforms.tText.value = textTex;   // ShaderPass clones uniforms; bind the live texture
+composer.addPass(grade);
+
+// Headline: centred in the 17–24 % zone. *word* = amber highlight. Captions zone (76–82 %) stays clear.
+function drawText(headline) {
+  if (textCanvas.width !== W || textCanvas.height !== H) {
+    textCanvas.width = W; textCanvas.height = H; textTex.dispose();
+  }
+  const g = textCanvas.getContext('2d'); g.clearRect(0, 0, W, H);
+  if (GUIDES) {
+    g.strokeStyle = 'rgba(0,255,200,0.6)'; g.lineWidth = 2; g.setLineDash([10, 8]);
+    for (const f of [0.17, 0.24, 0.76, 0.82]) { g.beginPath(); g.moveTo(0, f * H); g.lineTo(W, f * H); g.stroke(); }
+    g.setLineDash([]);
+  }
+  if (headline) {
+    const zTop = 0.17 * H, zBot = 0.24 * H, zH = zBot - zTop, maxW = 0.86 * W;
+    const tokens = headline.split(/\s+/).filter(Boolean).map(w => ({ hi: false, text: w.replace(/\*/g, '') }));
+    // highlight spans: *two words* -> both highlighted
+    let open = false;
+    headline.split(/\s+/).filter(Boolean).forEach((w, i) => { const st = w.startsWith('*'), en = /.\*[.,!?;:)]*$/.test(w); tokens[i].hi = open || st; if (st) open = true; if (en) open = false; });
+    const measure = (line, px) => { g.font = `800 ${px}px ${FONT}`; return g.measureText(line.map(t => t.text).join(' ')).width; };
+    let lines = [tokens], px = Math.min(zH * 0.72, maxW / (measure(tokens, 100) / 100));
+    if (px < 0.03 * H && tokens.length > 1) {
+      let best = null;
+      for (let k = 1; k < tokens.length; k++) {
+        const a = tokens.slice(0, k), b = tokens.slice(k), wmax = Math.max(measure(a, 100), measure(b, 100));
+        if (!best || wmax < best.w) best = { w: wmax, lines: [a, b] };
+      }
+      lines = best.lines; px = Math.min(zH * 0.46, maxW / (best.w / 100));
+    }
+    px = Math.floor(px);
+    g.font = `800 ${px}px ${FONT}`; g.textBaseline = 'middle';
+    const lh = px * 1.08, blockH = lh * lines.length, y0 = zTop + (zH - blockH) / 2 + lh / 2;
+    const wMax = Math.max(...lines.map(l => measure(l, px)));
+    g.font = `800 ${px}px ${FONT}`;
+    // soft navy plate so the headline reads on any background
+    g.fillStyle = 'rgba(8,14,36,0.62)';
+    g.beginPath(); g.roundRect((W - wMax) / 2 - px * 0.4, zTop - px * 0.05, wMax + px * 0.8, zH + px * 0.1, px * 0.25); g.fill();
+    lines.forEach((line, li) => {
+      let x = (W - measure(line, px)) / 2; const y = y0 + li * lh;
+      g.font = `800 ${px}px ${FONT}`;
+      line.forEach((tk, i) => {
+        const s = tk.text + (i < line.length - 1 ? ' ' : '');
+        g.fillStyle = tk.hi ? '#ffb020' : '#ffffff';
+        g.shadowColor = 'rgba(0,0,0,0.55)'; g.shadowBlur = px * 0.18; g.shadowOffsetY = px * 0.04;
+        g.fillText(s, x, y); x += g.measureText(s).width;
+      });
+    });
+    g.shadowColor = 'transparent';
+  }
+  textTex.needsUpdate = true;
+}
+
+// ---------------------------------------------------------------- cameras
+// Each preset returns { pos, target, fov, up? } for normalised time u (0..1) of the shot.
+const P = PHONE.clone().add(V(0, 0.09, 0));                 // hero-prop focus (phone screen)
+const HEAD = CHAIR.clone().add(V(0, 1.22, -0.18));
+const PUSH_A = V(DESK.x + 1.5, 1.35, CHAIR.z + 2.0);
+const PUSH_B = V(DESK.x + 0.65, 1.3, CHAIR.z - 0.29);
+const PRESETS = {
+  wide:     u => ({ pos: V(DESK.x + 1.75 - u * 0.12, 1.55, DESK.z + 3.35), target: V(DESK.x - 0.15, 0.86, DESK.z + 0.25), fov: 56 }),   // aimed lower than _template: shoes clear the caption zone
+  // overhead: higher (2.74, just under the ceiling), wider (fov 72) and centred 0.28 m nearer the chair than _template, so
+  // the seated figure sits inside 24-76 %, lamp + monitor are fully in frame and the monitor's text sits above the headline zone
+  overhead: u => ({ pos: V(P.x + 0.03, 2.74, P.z + 0.48 + u * 0.05), target: V(P.x + 0.01, deskTop, P.z + 0.48), fov: 72, up: V(0, 0, -1) }),
+  pov:      u => ({ pos: HEAD.clone().add(V(0.0, 0.0, -0.04 - u * 0.02)), target: P.clone().add(V(0, -0.04, 0.02)), fov: 46, hideHead: true }),
+  // closeup: fov 40 (template 32), aimed 1 cm below the screen centre, so the whole phone + glowing base sits inside 24-76 %
+  closeup:  u => ({ pos: P.clone().add(V(0.12 - u * 0.03, 0.11, 0.5)), target: P.clone().add(V(0, -0.011, 0)), fov: 40 }),
+  low:      u => ({ pos: V(DESK.x + 1.8, 0.22, CHAIR.z + 1.92), target: V(DESK.x - 0.05, 0.63 + u * 0.03, CHAIR.z - 0.27), fov: 58 }),
+  tracking: u => ({ pos: V(DESK.x + lerp(1.65, 0.55, u), 1.2, CHAIR.z + 2.8), target: V(DESK.x + lerp(0.12, -0.12, u), 0.68, P.z + 0.4), fov: 48 }),
+  pushin:   u => { const e = ease(u); return { pos: PUSH_A.clone().lerp(PUSH_B, e).add(V(Math.sin(Math.PI * e) * 1.3, Math.sin(Math.PI * e) * 0.6, 0)), target: V(lerp(DESK.x + 0.1, P.x, e), lerp(0.7, P.y + 0.02, e), lerp(P.z + 0.35, P.z, e)), fov: lerp(50, 29, e) }; },
+};
+function handheld(t, seed, amp) {
+  const r = mulberry32(seed), out = [];
+  for (let k = 0; k < 6; k++) {
+    let v = 0;
+    for (const f of [0.31, 0.73, 1.37]) v += Math.sin(t * Math.PI * 2 * f * (0.8 + r() * 0.4) + r() * 6.28) / 3;
+    out.push(v * amp);
+  }
+  return out;   // dx, dy, dz, pitch, yaw, roll
+}
+
+// ---------------------------------------------------------------- contract
+let SHOT = null, SEED = KIT_SEED;
+function resize(w, h) {
+  if (w === W && h === H) return;
+  W = w; H = h;
+  renderer.setSize(W, H); composer.setSize(W, H); bloom.setSize(W, H);
+  grade.uniforms.uRes.value.set(W, H);
+  camera.aspect = W / H; camera.updateProjectionMatrix();
+}
+// kit_params validation: unknown time_of_day / prop names / camera_offset keys are console.error
+// (the runner turns any console.error into exit 1). Never ignore them silently.
+const PROP_IDS = ['figure', 'monitor', 'phone', 'mug', 'bottle', 'lamp', 'notebook', 'keyboard', 'books', 'plant', 'cabinet', 'whiteboard', 'partition', 'panel'];
+const PROP_ALIASES = { laptop: 'monitor' };     // template id still accepted, so a shot list written for _template renders here
+const KP_KEYS = ['time_of_day', 'props', 'props_on', 'props_off', 'screen_text', 'screen_sub', 'camera', 'camera_offset', 'seed', 'notes'];
+const OFFSET_KEYS = ['dolly', 'height', 'pan', 'fov_delta'];
+const DEFAULT_SCREEN = ['Deadline: 9 AM', 'Q4 report, 3 slides left'];
+function kitError(msg) { console.error(`[kit ${window.KIT?.name || 'office'}] ${msg}`); }
+window.setup = function setup(shot, opts = {}) {
+  if (opts.width && opts.height) resize(opts.width | 0, opts.height | 0);
+  SHOT = shot || {};
+  const kp = SHOT.kit_params || {};
+  for (const k of Object.keys(kp)) if (!KP_KEYS.includes(k)) console.warn(`[kit] shot ${SHOT.id}: unknown kit_params key "${k}" ignored`);
+  SEED = (kp.seed ?? KIT_SEED) + (SHOT.id || 0) * 7919;
+  const tod = kp.time_of_day ?? 'night';
+  if (!TOD[tod]) kitError(`shot ${SHOT.id}: unknown time_of_day "${tod}" (valid: ${Object.keys(TOD).join(', ')})`);
+  applyTimeOfDay(tod);
+  const on = Object.fromEntries(PROP_IDS.map(k => [k, true]));
+  const setProps = (src, val) => {
+    for (const [k0, v] of src) {
+      const k = PROP_ALIASES[k0] || k0;
+      if (!PROP_IDS.includes(k)) kitError(`shot ${SHOT.id}: unknown prop "${k0}" (valid: ${PROP_IDS.join(', ')}, alias laptop)`); else on[k] = val ?? !!v;
+    }
+  };
+  if (kp.props) setProps(Object.entries(kp.props), null);
+  if (kp.props_on) setProps(kp.props_on.map(k => [k]), true);
+  if (kp.props_off) setProps(kp.props_off.map(k => [k]), false);
+  for (const k of PROP_IDS) {
+    if (k === 'panel') { props.panelGroup.visible = on.panel; continue; }
+    props[k].visible = on[k];
+  }
+  if (!on.cabinet) props.books.visible = props.plant.visible = false;    // they stand on it
+  props.tray.visible = on.notebook;
+  if (!on.lamp) { props.lampSpot.intensity = 0; props.lampBounce.intensity = 0; }
+  for (const k of Object.keys(kp.camera_offset || {})) if (!OFFSET_KEYS.includes(k)) kitError(`shot ${SHOT.id}: unknown camera_offset key "${k}" (valid: ${OFFSET_KEYS.join(', ')})`);
+  const scr = splitScreen(kp.screen_text), main = scr.main || DEFAULT_SCREEN[0];
+  const sub = kp.screen_sub || (scr.main ? '' : DEFAULT_SCREEN[1]);       // no date: it goes stale
+  drawPhone(main, sub, scr.note); drawMonitor(main, sub);
+  drawText(SHOT.headline || null);
+  const preset = PRESETS[SHOT.camera] ? SHOT.camera : 'wide';
+  if (SHOT.camera && !PRESETS[SHOT.camera]) console.warn(`[kit] shot ${SHOT.id}: unknown camera "${SHOT.camera}", using wide`);
+  SHOT._preset = preset;
+  window.renderAt(0);
+  return { preset, width: W, height: H };
+};
+// camera_offset: a relative nudge applied on top of the preset pose every frame, so the move is kept.
+//   dolly     metres along the view line; + = closer to the subject, - = further back (min 0.12 m from target)
+//   height    metres added to the camera's world y; the target stays, so the camera tilts to keep the subject
+//   pan       degrees; rotates the aim around the camera's vertical axis; + = aim further right, - = left
+//   fov_delta degrees added to fov (+ = wider, - = tighter); result clamped to 12..100
+function applyOffset(pose, off) {
+  if (!off) return pose;
+  const pos = pose.pos.clone(), target = pose.target.clone();
+  const dolly = +off.dolly || 0, height = +off.height || 0, pan = +off.pan || 0, fd = +off.fov_delta || 0;
+  if (dolly) {
+    const d = target.clone().sub(pos), len = d.length();
+    pos.addScaledVector(d.normalize(), Math.min(dolly, len - 0.12));
+  }
+  if (height) pos.y += height;
+  if (pan) {
+    const d = target.clone().sub(pos);
+    d.applyAxisAngle(pose.up ? pose.up.clone().normalize() : V(0, 1, 0), -pan * Math.PI / 180);
+    target.copy(pos).add(d);
+  }
+  return { ...pose, pos, target, fov: clamp(pose.fov + fd, 12, 100) };
+}
+window.renderAt = function renderAt(t) {
+  if (!SHOT) window.setup({ id: 0, camera: 'wide', seconds: 3 });
+  const dur = Math.max(0.001, SHOT.seconds || 3), u = clamp(t / dur, 0, 1);
+  poseFigure(t, SEED);
+  const kp = SHOT.kit_params || {};
+  let pose = kp.camera ? {
+    pos: V(...kp.camera.pos), target: V(...kp.camera.target), fov: kp.camera.fov || 50, up: kp.camera.up ? V(...kp.camera.up) : null,
+  } : PRESETS[SHOT._preset](u);
+  pose = applyOffset(pose, kp.camera_offset);
+  figParts.headMeshes.visible = !pose.hideHead;
+  figParts.neck.visible = !pose.hideHead;
+  camera.up.copy(pose.up || V(0, 1, 0));
+  camera.fov = pose.fov; camera.aspect = W / H; camera.updateProjectionMatrix();
+  const dist = pose.pos.distanceTo(pose.target);
+  const amp = clamp(dist * 0.006, 0.0015, 0.012);
+  const [dx, dy, dz, rx, ry, rz] = handheld(t, SEED + 101, 1);
+  camera.position.copy(pose.pos).add(V(dx * amp, dy * amp, dz * amp));
+  camera.lookAt(pose.target);
+  camera.rotateX(rx * 0.0035); camera.rotateY(ry * 0.0035); camera.rotateZ(rz * 0.004);
+  // fill light sits ~35 % of the way from camera to subject
+  fill.position.copy(pose.pos).lerp(pose.target, 0.35).add(V(0, 0.15, 0));
+  fill.intensity = (fill.userData.base ?? 0.6) * clamp(dist / 1.5, 0.35, 2.2);
+  grade.uniforms.uSeed.value = (Math.round(t * 1000) % 9973) + (SEED % 997);
+  composer.render();
+};
+// QC helper: screen-space box of the visible figure for the last renderAt, as frame fractions
+// (y0 = top, 0..1). null when the figure is hidden or off-screen. Used to keep the subject out of
+// the headline (17-24 %) and caption (76-82 %) zones.
+window.figureScreenBox = function figureScreenBox() {
+  if (!props.figure.visible) return null;
+  camera.updateMatrixWorld(); fig.updateMatrixWorld(true);
+  let x0 = 1, x1 = 0, y0 = 1, y1 = 0, any = false;
+  const c = new THREE.Vector3(), cv = new THREE.Vector3();
+  fig.traverse(o => {
+    if (!o.isMesh || !o.visible || (o.parent && !o.parent.visible)) return;
+    const pa = o.geometry.attributes.position;
+    for (let i = 0; i < pa.count; i++) {                        // project real vertices (an AABB overstates rotated limbs)
+      c.fromBufferAttribute(pa, i).applyMatrix4(o.matrixWorld);
+      cv.copy(c).applyMatrix4(camera.matrixWorldInverse);
+      if (cv.z > -camera.near) continue;                         // behind the camera
+      c.project(camera);
+      const sx = (c.x + 1) / 2, sy = (1 - c.y) / 2;
+      if (sx < 0 || sx > 1 || sy < 0 || sy > 1) continue;        // off-frame
+      any = true; x0 = Math.min(x0, sx); x1 = Math.max(x1, sx); y0 = Math.min(y0, sy); y1 = Math.max(y1, sy);
+    }
+  });
+  if (!any) return null;
+  const r = v => +clamp(v, 0, 1).toFixed(3);
+  return { x0: r(x0), x1: r(x1), y0: r(y0), y1: r(y1) };
+};
+// QC helper: UNCLIPPED screen box of a prop (frame fractions, y from the top) for the last renderAt.
+// Values below 0 or above 1 mean the prop is cropped by the frame edge. null if hidden or behind the camera.
+window.propScreenBox = function propScreenBox(id) {
+  const obj = props[PROP_ALIASES[id] || id];
+  if (!obj || !obj.isObject3D || !obj.visible) return null;
+  camera.updateMatrixWorld(); obj.updateMatrixWorld(true);
+  let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
+  const c = new THREE.Vector3(), cv = new THREE.Vector3();
+  obj.traverse(o => {
+    if (!o.isMesh || !o.visible) return;
+    const pa = o.geometry.attributes.position;
+    for (let i = 0; i < pa.count; i++) {
+      c.fromBufferAttribute(pa, i).applyMatrix4(o.matrixWorld);
+      cv.copy(c).applyMatrix4(camera.matrixWorldInverse);
+      if (cv.z > -camera.near) continue;
+      c.project(camera);
+      const sx = (c.x + 1) / 2, sy = (1 - c.y) / 2;
+      x0 = Math.min(x0, sx); x1 = Math.max(x1, sx); y0 = Math.min(y0, sy); y1 = Math.max(y1, sy);
+    }
+  });
+  if (!isFinite(x0)) return null;
+  const r = v => +v.toFixed(3);
+  return { x0: r(x0), x1: r(x1), y0: r(y0), y1: r(y1) };
+};
+window.KIT = { name: 'office', presets: Object.keys(PRESETS), timeOfDay: Object.keys(TOD), props: PROP_IDS, propAliases: PROP_ALIASES,
+  // preset pose at normalised time u (no handheld, no offset): {pos, target, fov} as plain arrays
+  presetPose: (name, u = 0, offset = null) => { const p = applyOffset(PRESETS[name](u), offset), r = v => +v.toFixed(3);
+    return { pos: p.pos.toArray().map(r), target: p.target.toArray().map(r), fov: r(p.fov) }; } };
+
+try {
+  window.setup({ id: 0, camera: qs.get('camera') || 'wide', seconds: 3, headline: qs.get('headline') });
+  window.__kitReady({ ok: true, renderer: renderer.getContext().getParameter(renderer.getContext().VERSION) });
+} catch (e) { window.__kitFail(e); throw e; }
+</script>
+</body>
+</html>

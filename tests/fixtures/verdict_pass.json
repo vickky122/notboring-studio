@@ -1,0 +1,8 @@
+{
+  "shot_id": 8,
+  "verdict": "pass",
+  "scores": {"matches_voice_line": 5, "subject_visible": 4, "composition": 4, "realism": 4},
+  "problems": [],
+  "fix_note": "",
+  "attempt": 1
+}

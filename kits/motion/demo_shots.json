@@ -1,0 +1,118 @@
+{
+  "film": {
+    "title": "kits/motion demo: kinetic, countup, steps",
+    "aspect": "9:16",
+    "target_seconds": 22,
+    "tier": "draft"
+  },
+  "shots": [
+    {
+      "id": 1,
+      "line_id": 1,
+      "engine": "motion",
+      "location": "free",
+      "camera": "pushin",
+      "start": 0,
+      "seconds": 3.6,
+      "subject": "the question 'Where did my money go?' in big type",
+      "prompt": "layout: kinetic; words pop in one by one",
+      "kit_params": {
+        "time_of_day": null,
+        "props_on": null,
+        "props_off": null,
+        "screen_text": "You paid. It says *pending*. Where did your money go?",
+        "notes": "layout: kinetic"
+      },
+      "ref_image": null,
+      "headline": "UPI *pending*?"
+    },
+    {
+      "id": 2,
+      "line_id": 2,
+      "engine": "motion",
+      "location": "free",
+      "camera": "closeup",
+      "start": 3.6,
+      "seconds": 4.2,
+      "subject": "a big number counting up to 470 crore",
+      "prompt": "layout: countup; the number climbs fast then settles",
+      "kit_params": {
+        "time_of_day": null,
+        "props_on": null,
+        "props_off": null,
+        "screen_text": "₹470 crore stuck every day",
+        "notes": "layout: countup"
+      },
+      "ref_image": null,
+      "headline": "Stuck, not *lost*"
+    },
+    {
+      "id": 3,
+      "line_id": 3,
+      "engine": "motion",
+      "location": "free",
+      "camera": "wide",
+      "start": 7.8,
+      "seconds": 4.5,
+      "subject": "a payment message hopping App to NPCI to Bank to Shop",
+      "prompt": "layout: steps; packet travels the chain and loops",
+      "kit_params": {
+        "time_of_day": null,
+        "props_on": null,
+        "props_off": null,
+        "screen_text": "App -> NPCI -> Bank -> Shop",
+        "notes": "layout: steps"
+      },
+      "ref_image": null,
+      "headline": "Your money's *route*"
+    },
+    {
+      "id": 4,
+      "line_id": 4,
+      "engine": "motion",
+      "location": "free",
+      "camera": "pushin",
+      "start": 12.3,
+      "seconds": 3.0,
+      "subject": "a refund timer counting up to 2 s",
+      "prompt": "layout: countup; \"2 s to send the message\"",
+      "kit_params": null,
+      "ref_image": null,
+      "headline": null
+    },
+    {
+      "id": 5,
+      "line_id": 5,
+      "engine": "motion",
+      "location": "free",
+      "camera": "pushin",
+      "start": 15.3,
+      "seconds": 3.2,
+      "subject": "punchline card: Not lost. Just waiting to be matched.",
+      "prompt": "Kinetic type layout; subject centred between the headline band (17-24%) and captions (76-82%): silent end card, punchline in two lines, AI-generated label bottom-left",
+      "kit_params": null,
+      "ref_image": null,
+      "headline": null
+    },
+    {
+      "id": 6,
+      "line_id": 6,
+      "engine": "motion",
+      "location": "free",
+      "camera": "closeup",
+      "start": 18.5,
+      "seconds": 3.0,
+      "subject": "a range: 2-5 days for a refund",
+      "prompt": "layout: countup; range card",
+      "kit_params": {
+        "time_of_day": null,
+        "props_on": null,
+        "props_off": null,
+        "screen_text": "2-5 days for the refund",
+        "notes": "layout: countup"
+      },
+      "ref_image": null,
+      "headline": "Refund *window*"
+    }
+  ]
+}

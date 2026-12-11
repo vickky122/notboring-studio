@@ -1,0 +1,189 @@
+{
+ "script": {
+  "title": "No Cap, No Sleep: Part 3, The Envelope",
+  "language": "en",
+  "genre": "cinematic-story",
+  "target_seconds": 30,
+  "lines": [
+   {
+    "id": 1,
+    "text": "All demos done. Now the scary part: waiting.",
+    "beat": "meme",
+    "scene_break": false,
+    "headline": "Demos: *done*"
+   },
+   {
+    "id": 2,
+    "text": "Judges whisper. Pens scribble. Ever heard silence this loud?",
+    "beat": "sting",
+    "scene_break": false,
+    "headline": "The loudest *silence*"
+   },
+   {
+    "id": 3,
+    "text": "The wall screen: results in 5 minutes. Everyone refreshes nothing.",
+    "beat": "explain",
+    "scene_break": true,
+    "headline": "Results in *5 min*"
+   },
+   {
+    "id": 4,
+    "text": "The coder checks the time every 3 seconds.",
+    "beat": "explain",
+    "scene_break": false,
+    "headline": "Time checks: *every 3 s*"
+   },
+   {
+    "id": 5,
+    "text": "The optimist says: easy. Nobody turns around this time.",
+    "beat": "explain",
+    "scene_break": false,
+    "headline": "Easy? *Nobody* turns"
+   },
+   {
+    "id": 6,
+    "text": "Drum roll. Somebody dims the lights.",
+    "beat": "open_loop_2",
+    "scene_break": true,
+    "headline": "Drum *roll*"
+   },
+   {
+    "id": 7,
+    "text": "The host walks up with an envelope.",
+    "beat": "payoff",
+    "scene_break": true,
+    "headline": "1 *envelope*"
+   },
+   {
+    "id": 8,
+    "text": "Your guess? Comment below. And the winner is...",
+    "beat": "cta",
+    "scene_break": false,
+    "headline": "And the winner is*...*"
+   }
+  ],
+  "punchline_card": "The envelope is still closed."
+ },
+ "shots": [
+  {
+   "line_id": 1,
+   "kit": "hackathon",
+   "camera": "wide",
+   "headline": "Demos: *done*",
+   "weight": 1,
+   "subject": "figures: the presenter beside the big screen reading All demos done, 3 judges from behind, audience silhouettes",
+   "kit_params": {
+    "screen_text": "All demos done",
+    "notes": "scene: stage; judges: Judge | Judge | Judge"
+   }
+  },
+  {
+   "line_id": 2,
+   "kit": "hackathon",
+   "camera": "tracking",
+   "headline": "The loudest *silence*",
+   "weight": 1,
+   "subject": "lateral move behind the 3 judges writing on their scorecards, the presenter and big screen beyond; no names, no scores",
+   "kit_params": {
+    "screen_text": "Please wait",
+    "notes": "scene: stage; judges: Judge | Judge | Judge; pens: moving"
+   }
+  },
+  {
+   "line_id": 3,
+   "kit": "hackathon",
+   "camera": "pushin",
+   "headline": "Results in *5 min*",
+   "weight": 1,
+   "subject": "the countdown wall screen counting down from 00:05:00 under the label Results in, the team at the front desk below it",
+   "kit_params": {
+    "screen_text": "00:05:00",
+    "screen_sub": "Results in",
+    "props_off": [
+     "sleeper"
+    ],
+    "notes": "scene: floor_day; clock: 17:00"
+   }
+  },
+  {
+   "line_id": 3,
+   "kit": "hackathon",
+   "camera": "wide",
+   "headline": "Results in *5 min*",
+   "weight": 1,
+   "subject": "the whole floor by day, the wall screen reading 00:05:00 under Results in, the team at the front desk",
+   "kit_params": {
+    "screen_text": "00:05:00",
+    "screen_sub": "Results in",
+    "props_off": [
+     "sleeper"
+    ],
+    "notes": "scene: floor_day; clock: 17:00"
+   }
+  },
+  {
+   "line_id": 4,
+   "kit": "motion",
+   "camera": "wide",
+   "headline": "Time checks: *every 3 s*",
+   "weight": 1,
+   "subject": "card: the same time checked again",
+   "prompt": "layout: kinetic",
+   "kit_params": {
+    "screen_text": "17:02. Still *17:02*."
+   }
+  },
+  {
+   "line_id": 5,
+   "kit": "hackathon",
+   "camera": "tracking",
+   "headline": "Easy? *Nobody* turns",
+   "weight": 1,
+   "subject": "the three figures: the optimist standing with a yellow mug, the coder and the designer at the front desk, heads down",
+   "kit_params": {
+    "screen_text": "00:03:00",
+    "screen_sub": "Results in",
+    "props_off": [
+     "sleeper"
+    ],
+    "notes": "scene: floor_day; clock: 17:03"
+   }
+  },
+  {
+   "line_id": 6,
+   "kit": "motion",
+   "camera": "wide",
+   "headline": "Drum *roll*",
+   "weight": 1,
+   "subject": "card: drum roll",
+   "prompt": "layout: kinetic",
+   "kit_params": {
+    "screen_text": "Drum *roll*..."
+   }
+  },
+  {
+   "line_id": 7,
+   "kit": "hackathon",
+   "camera": "low",
+   "headline": "1 *envelope*",
+   "weight": 1,
+   "subject": "low angle past the right-hand judge to the host beside the big screen reading Results",
+   "kit_params": {
+    "screen_text": "Results",
+    "notes": "scene: stage; judges: Judge | Judge | Judge"
+   }
+  },
+  {
+   "line_id": 8,
+   "kit": "hackathon",
+   "camera": "wide",
+   "headline": "And the winner is*...*",
+   "weight": 1,
+   "subject": "the whole stage: the host beside the big screen reading And the winner is..., 3 judges from behind, audience silhouettes; no name on screen",
+   "kit_params": {
+    "screen_text": "And the winner is...",
+    "notes": "scene: stage; judges: Judge | Judge | Judge"
+   }
+  }
+ ]
+}

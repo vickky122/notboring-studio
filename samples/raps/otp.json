@@ -1,0 +1,270 @@
+{
+ "out": "raps/otp",
+ "bpm": 96,
+ "swing": 0.12,
+ "intro_bars": 1,
+ "stop_tail": [
+  3
+ ],
+ "crash": [
+  4,
+  6
+ ],
+ "outro_beats": 2,
+ "title": "🔢 OTP [y:30 second] ka khel",
+ "intro": "Net band, phir bhi OTP? 🤯",
+ "intro_icon": "📷",
+ "icons": [
+  "📷",
+  "⏱️",
+  "📴",
+  "⏳",
+  "🤫",
+  "🏦",
+  "🤫",
+  "🏦"
+ ],
+ "accent": "#3db8ff",
+ "bars": [
+  [
+   {
+    "at": 0,
+    "len": 4,
+    "say": "[direct] पहले क्यूआर",
+    "cap": "Pehle QR",
+    "dbl": false
+   },
+   {
+    "at": 4,
+    "len": 4,
+    "say": "[direct] स्कैन किया",
+    "cap": "scan kiya",
+    "dbl": false
+   },
+   {
+    "at": 8,
+    "len": 4,
+    "say": "[direct] राज़ मिला",
+    "cap": "raaz mila",
+    "dbl": false
+   },
+   {
+    "at": 12,
+    "len": 4,
+    "say": "[direct] दोनों के पास",
+    "cap": "dono ke PAAS",
+    "dbl": true
+   }
+  ],
+  [
+   {
+    "at": 0,
+    "len": 4,
+    "say": "[direct] राज़ और टाइम",
+    "cap": "Raaz aur time",
+    "dbl": false
+   },
+   {
+    "at": 4,
+    "len": 4,
+    "say": "[direct] मिक्स होकर",
+    "cap": "mix hokar",
+    "dbl": false
+   },
+   {
+    "at": 8,
+    "len": 4,
+    "say": "[direct] बनता कोड",
+    "cap": "banta code",
+    "dbl": false
+   },
+   {
+    "at": 12,
+    "len": 4,
+    "say": "[direct] एकदम ख़ास",
+    "cap": "ekdam KHAAS",
+    "dbl": true
+   }
+  ],
+  [
+   {
+    "at": 0,
+    "len": 4,
+    "say": "[direct] नेट बंद भी",
+    "cap": "Net band bhi",
+    "dbl": false
+   },
+   {
+    "at": 4,
+    "len": 4,
+    "say": "[direct] चलता है",
+    "cap": "chalta hai",
+    "dbl": false
+   },
+   {
+    "at": 8,
+    "len": 4,
+    "say": "[direct] घड़ी देखके",
+    "cap": "ghadi dekhke",
+    "dbl": false
+   },
+   {
+    "at": 12,
+    "len": 4,
+    "say": "[direct] कोड तैयार",
+    "cap": "code TAIYAAR",
+    "dbl": true
+   }
+  ],
+  [
+   {
+    "at": 0,
+    "len": 4,
+    "say": "[playful] तीस सेकंड में",
+    "cap": "Tees second mein",
+    "dbl": false
+   },
+   {
+    "at": 4,
+    "len": 4,
+    "say": "[playful] बदले नंबर",
+    "cap": "badle number",
+    "dbl": false
+   },
+   {
+    "at": 8,
+    "len": 4,
+    "say": "[playful] पुराना कोड",
+    "cap": "purana code",
+    "dbl": false
+   },
+   {
+    "at": 12,
+    "len": 4,
+    "say": "[playful] है बेकार",
+    "cap": "hai BEKAAR",
+    "dbl": true
+   }
+  ],
+  [
+   {
+    "at": 0,
+    "len": 4,
+    "say": "[excited] ओटीपी",
+    "cap": "OTP!",
+    "dbl": false
+   },
+   {
+    "at": 4,
+    "len": 4,
+    "say": "[excited] ओटीपी",
+    "cap": "OTP!",
+    "dbl": false
+   },
+   {
+    "at": 8,
+    "len": 4,
+    "say": "[excited] किसी को मत",
+    "cap": "kisi ko mat",
+    "dbl": false
+   },
+   {
+    "at": 12,
+    "len": 4,
+    "say": "[excited] बताना यार",
+    "cap": "batana YAAR",
+    "dbl": true
+   }
+  ],
+  [
+   {
+    "at": 0,
+    "len": 4,
+    "say": "[excited] बैंक भी नहीं",
+    "cap": "Bank bhi nahin",
+    "dbl": false
+   },
+   {
+    "at": 4,
+    "len": 4,
+    "say": "[excited] माँगता कभी",
+    "cap": "maangta kabhi",
+    "dbl": false
+   },
+   {
+    "at": 8,
+    "len": 4,
+    "say": "[excited] सिर्फ़ तू ही",
+    "cap": "sirf tu hi",
+    "dbl": false
+   },
+   {
+    "at": 12,
+    "len": 4,
+    "say": "[excited] राज़दार",
+    "cap": "RAAZDAAR",
+    "dbl": true
+   }
+  ],
+  [
+   {
+    "at": 0,
+    "len": 4,
+    "say": "[excited] ओटीपी",
+    "cap": "OTP!",
+    "dbl": false
+   },
+   {
+    "at": 4,
+    "len": 4,
+    "say": "[excited] ओटीपी",
+    "cap": "OTP!",
+    "dbl": false
+   },
+   {
+    "at": 8,
+    "len": 4,
+    "say": "[excited] किसी को मत",
+    "cap": "kisi ko mat",
+    "dbl": false
+   },
+   {
+    "at": 12,
+    "len": 4,
+    "say": "[excited] बताना यार",
+    "cap": "batana YAAR",
+    "dbl": true
+   }
+  ],
+  [
+   {
+    "at": 0,
+    "len": 4,
+    "say": "[excited] बैंक भी नहीं",
+    "cap": "Bank bhi nahin",
+    "dbl": false
+   },
+   {
+    "at": 4,
+    "len": 4,
+    "say": "[excited] माँगता कभी",
+    "cap": "maangta kabhi",
+    "dbl": false
+   },
+   {
+    "at": 8,
+    "len": 4,
+    "say": "[excited] सिर्फ़ तू ही",
+    "cap": "sirf tu hi",
+    "dbl": false
+   },
+   {
+    "at": 12,
+    "len": 4,
+    "say": "[excited] राज़दार",
+    "cap": "RAAZDAAR",
+    "dbl": true
+   }
+  ]
+ ]
+}

@@ -1,0 +1,93 @@
+{
+  "title": "The 1% battery night",
+  "language": "en",
+  "genre": "cinematic-story",
+  "target_seconds": 60,
+  "lines": [
+    {
+      "id": 1,
+      "beat": "meme",
+      "scene_break": false,
+      "headline": "1% battery",
+      "text": "My phone hit 1% the moment my cab driver called."
+    },
+    {
+      "id": 2,
+      "beat": "sting",
+      "scene_break": false,
+      "headline": null,
+      "text": "Obviously. Has your phone ever betrayed you like that?"
+    },
+    {
+      "id": 3,
+      "beat": "open_loop",
+      "scene_break": true,
+      "headline": "11:40 PM",
+      "text": "11:40 PM, outside a closed metro station, charger sitting at home."
+    },
+    {
+      "id": 4,
+      "beat": "explain",
+      "scene_break": false,
+      "headline": null,
+      "text": "The driver couldn't find me, and the navigation kept spinning, spinning, spinning."
+    },
+    {
+      "id": 5,
+      "beat": "explain",
+      "scene_break": true,
+      "headline": "Low power mode",
+      "text": "Low power mode, brightness minimum, every application closed."
+    },
+    {
+      "id": 6,
+      "beat": "gag",
+      "scene_break": false,
+      "headline": null,
+      "text": "I even lifted my phone towards a streetlight, as if it ran on sunshine."
+    },
+    {
+      "id": 7,
+      "beat": "open_loop_2",
+      "scene_break": true,
+      "headline": "Phone dies",
+      "text": "Another call. I swiped to answer... and the screen went completely black."
+    },
+    {
+      "id": 8,
+      "beat": "explain",
+      "scene_break": false,
+      "headline": null,
+      "text": "No phone. No map. No cab. Just an extremely quiet road at midnight."
+    },
+    {
+      "id": 9,
+      "beat": "explain",
+      "scene_break": true,
+      "headline": "Chai stall",
+      "text": "Then, unbelievably, a tiny chai stall, still open, one bulb, one ancient extension board."
+    },
+    {
+      "id": 10,
+      "beat": "payoff",
+      "scene_break": false,
+      "headline": "Saved by chai",
+      "text": "The uncle charged my phone for 10 minutes, and served me the greatest chai of my entire life."
+    },
+    {
+      "id": 11,
+      "beat": "payoff",
+      "scene_break": true,
+      "headline": "Cab found",
+      "text": "At 4%, I called the driver back. He was parked directly behind the stall."
+    },
+    {
+      "id": 12,
+      "beat": "cta",
+      "scene_break": false,
+      "headline": "Your story?",
+      "text": "Tell me your worst 1% battery moment in the comments."
+    }
+  ],
+  "punchline_card": null
+}

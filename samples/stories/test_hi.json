@@ -1,0 +1,93 @@
+{
+  "title": "1% बैटरी वाली रात",
+  "language": "hi",
+  "genre": "cinematic-story",
+  "target_seconds": 60,
+  "lines": [
+    {
+      "id": 1,
+      "beat": "meme",
+      "scene_break": false,
+      "headline": "1% बैटरी",
+      "text": "कैब वाले का फ़ोन आया, और ठीक उसी पल मेरी बैटरी 1% पर आ गई।"
+    },
+    {
+      "id": 2,
+      "beat": "sting",
+      "scene_break": false,
+      "headline": null,
+      "text": "क्या आपके फ़ोन ने भी कभी ऐसे धोखा दिया है?"
+    },
+    {
+      "id": 3,
+      "beat": "open_loop",
+      "scene_break": true,
+      "headline": "रात 11:40",
+      "text": "रात के 11:40 बजे थे, मैं बंद मेट्रो स्टेशन के बाहर था, और चार्जर घर पर।"
+    },
+    {
+      "id": 4,
+      "beat": "explain",
+      "scene_break": false,
+      "headline": null,
+      "text": "ड्राइवर मुझे ढूंढ नहीं पा रहा था, और मैप बस घूमता रहा।"
+    },
+    {
+      "id": 5,
+      "beat": "explain",
+      "scene_break": true,
+      "headline": "लो पावर मोड",
+      "text": "मैंने लो पावर मोड चालू किया, ब्राइटनेस कम की, सारे ऐप बंद किए।"
+    },
+    {
+      "id": 6,
+      "beat": "gag",
+      "scene_break": false,
+      "headline": null,
+      "text": "फिर फ़ोन को स्ट्रीट लाइट की तरफ़ उठा दिया, जैसे वो धूप से चलता हो।"
+    },
+    {
+      "id": 7,
+      "beat": "open_loop_2",
+      "scene_break": true,
+      "headline": "फ़ोन बंद",
+      "text": "एक और कॉल आई, मैंने स्वाइप किया, और स्क्रीन काली हो गई।"
+    },
+    {
+      "id": 8,
+      "beat": "explain",
+      "scene_break": false,
+      "headline": null,
+      "text": "ना फ़ोन, ना मैप, ना कैब, और आधी रात की सुनसान सड़क।"
+    },
+    {
+      "id": 9,
+      "beat": "explain",
+      "scene_break": true,
+      "headline": "चाय की टपरी",
+      "text": "तभी दिखी एक छोटी सी चाय की टपरी, एक बल्ब और पुराना एक्सटेंशन बोर्ड।"
+    },
+    {
+      "id": 10,
+      "beat": "payoff",
+      "scene_break": false,
+      "headline": "चाय ने बचाया",
+      "text": "चाचा ने 10 मिनट फ़ोन चार्ज किया, और ज़िंदगी की सबसे अच्छी चाय पिलाई।"
+    },
+    {
+      "id": 11,
+      "beat": "payoff",
+      "scene_break": true,
+      "headline": "कैब मिल गई",
+      "text": "4% पर ड्राइवर को फ़ोन किया, वो टपरी के ठीक पीछे खड़ा था।"
+    },
+    {
+      "id": 12,
+      "beat": "cta",
+      "scene_break": false,
+      "headline": "आपकी कहानी?",
+      "text": "अपना सबसे बुरा 1% बैटरी वाला पल कमेंट में बताइए।"
+    }
+  ],
+  "punchline_card": null
+}

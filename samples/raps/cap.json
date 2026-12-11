@@ -1,0 +1,269 @@
+{
+ "out": "raps/cap",
+ "bpm": 96,
+ "swing": 0.12,
+ "intro_bars": 1,
+ "stop_tail": [
+  3
+ ],
+ "crash": [
+  4
+ ],
+ "outro_beats": 2,
+ "title": "⚖️ [y:CAP theorem] rap",
+ "intro": "Teen mein se do? 🤔",
+ "intro_icon": "✅",
+ "icons": [
+  "✅",
+  "🟢",
+  "✂️",
+  "🤷",
+  "3️⃣",
+  "🏦",
+  "💳",
+  "❤️"
+ ],
+ "accent": "#ff5a4d",
+ "bars": [
+  [
+   {
+    "at": 0,
+    "len": 4,
+    "say": "[direct] सी मतलब",
+    "cap": "C matlab",
+    "dbl": false
+   },
+   {
+    "at": 4,
+    "len": 4,
+    "say": "[direct] कंसिस्टेंसी",
+    "cap": "Consistency",
+    "dbl": false
+   },
+   {
+    "at": 8,
+    "len": 4,
+    "say": "[direct] हर रीड पे",
+    "cap": "har read pe",
+    "dbl": false
+   },
+   {
+    "at": 12,
+    "len": 4,
+    "say": "[excited] ताज़ा अख़बार",
+    "cap": "taaza AKHBAAR",
+    "dbl": true
+   }
+  ],
+  [
+   {
+    "at": 0,
+    "len": 4,
+    "say": "[direct] ए मतलब",
+    "cap": "A matlab",
+    "dbl": false
+   },
+   {
+    "at": 4,
+    "len": 4,
+    "say": "[direct] अवेलेबल",
+    "cap": "Available",
+    "dbl": false
+   },
+   {
+    "at": 8,
+    "len": 4,
+    "say": "[direct] जवाब मिले",
+    "cap": "jawaab mile",
+    "dbl": false
+   },
+   {
+    "at": 12,
+    "len": 4,
+    "say": "[excited] लगातार",
+    "cap": "LAGAATAAR",
+    "dbl": true
+   }
+  ],
+  [
+   {
+    "at": 0,
+    "len": 4,
+    "say": "[curious] पी मतलब",
+    "cap": "P matlab",
+    "dbl": false
+   },
+   {
+    "at": 4,
+    "len": 4,
+    "say": "[curious] पार्टीशन",
+    "cap": "Partition",
+    "dbl": false
+   },
+   {
+    "at": 8,
+    "len": 4,
+    "say": "[direct] बीच में टूटा",
+    "cap": "beech mein toota",
+    "dbl": false
+   },
+   {
+    "at": 12,
+    "len": 4,
+    "say": "[direct] नेटवर्क तार",
+    "cap": "network TAAR",
+    "dbl": true
+   }
+  ],
+  [
+   {
+    "at": 0,
+    "len": 4,
+    "say": "[direct] तार टूटे तो",
+    "cap": "Taar toote toh",
+    "dbl": false
+   },
+   {
+    "at": 4,
+    "len": 4,
+    "say": "[direct] दो में से एक",
+    "cap": "do mein se ek",
+    "dbl": false
+   },
+   {
+    "at": 8,
+    "len": 4,
+    "say": "[sarcastic] सी या ए",
+    "cap": "C ya A",
+    "dbl": false
+   },
+   {
+    "at": 12,
+    "len": 4,
+    "say": "[sarcastic] चुनो सरकार!",
+    "cap": "chuno SARKAAR!",
+    "dbl": true
+   }
+  ],
+  [
+   {
+    "at": 0,
+    "len": 3,
+    "say": "[excited] तीन में दो",
+    "cap": "Teen mein do",
+    "dbl": false
+   },
+   {
+    "at": 4,
+    "len": 3,
+    "say": "[excited] तीन में दो",
+    "cap": "teen mein do",
+    "dbl": false
+   },
+   {
+    "at": 8,
+    "len": 4,
+    "say": "[playful] तीनों एक साथ",
+    "cap": "teeno ek saath?",
+    "dbl": false
+   },
+   {
+    "at": 12,
+    "len": 3,
+    "say": "[playful] ना यार!",
+    "cap": "na YAAR!",
+    "dbl": true
+   }
+  ],
+  [
+   {
+    "at": 0,
+    "len": 4,
+    "say": "[excited] बैंक बोले सी",
+    "cap": "Bank bole C",
+    "dbl": false
+   },
+   {
+    "at": 4,
+    "len": 4,
+    "say": "[excited] लाइक्स बोले ए",
+    "cap": "likes bole A",
+    "dbl": false
+   },
+   {
+    "at": 8,
+    "len": 4,
+    "say": "[excited] पी तो पक्का",
+    "cap": "P toh pakka",
+    "dbl": false
+   },
+   {
+    "at": 12,
+    "len": 3,
+    "say": "[excited] हर बार!",
+    "cap": "har BAAR!",
+    "dbl": true
+   }
+  ],
+  [
+   {
+    "at": 0,
+    "len": 4,
+    "say": "[direct] यूपीआई",
+    "cap": "UPI",
+    "dbl": false
+   },
+   {
+    "at": 4,
+    "len": 4,
+    "say": "[direct] रुक जाए पर",
+    "cap": "ruk jaaye par",
+    "dbl": false
+   },
+   {
+    "at": 8,
+    "len": 4,
+    "say": "[direct] गलत बैलेंस",
+    "cap": "galat balance",
+    "dbl": false
+   },
+   {
+    "at": 12,
+    "len": 4,
+    "say": "[direct] से इनकार",
+    "cap": "se INKAAR",
+    "dbl": true
+   }
+  ],
+  [
+   {
+    "at": 0,
+    "len": 4,
+    "say": "[playful] लाइक्स पुराने",
+    "cap": "Likes puraane",
+    "dbl": false
+   },
+   {
+    "at": 4,
+    "len": 4,
+    "say": "[playful] पर फ़ीड चले",
+    "cap": "par feed chale",
+    "dbl": false
+   },
+   {
+    "at": 8,
+    "len": 4,
+    "say": "[excited] ऐप खुला",
+    "cap": "app khula",
+    "dbl": false
+   },
+   {
+    "at": 12,
+    "len": 4,
+    "say": "[excited] हर त्योहार!",
+    "cap": "har TYOHAAR!",
+    "dbl": true
+   }
+  ]
+ ]
+}

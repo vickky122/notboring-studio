@@ -1,0 +1,5 @@
+{
+  "draft":    { "voice": "kokoro",     "engines": ["3d", "motion"],                               "resolution": [720, 1280],  "fps": 24, "cap_inr": 0,   "min_score": 3, "needs_approval": false },
+  "standard": { "voice": "kokoro",     "engines": ["3d", "motion", "open_clip"],                  "resolution": [1080, 1920], "fps": 30, "cap_inr": 150, "min_score": 4, "needs_approval": false },
+  "hero":     { "voice": "elevenlabs", "engines": ["3d", "motion", "open_clip", "premium_clip"], "resolution": [1080, 1920], "fps": 30, "cap_inr": 500, "min_score": 4, "avg_score": 4.5, "needs_approval": true }
+}

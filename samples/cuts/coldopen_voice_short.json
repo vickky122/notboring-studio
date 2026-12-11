@@ -1,0 +1,2 @@
+{"name": "coldopen_voice_short", "dip_to_black": false,
+ "segments": [{"source": "jobs/sb_coldopen_knock"}, {"source": "jobs/sb_hackfilm_p1_en_myvoice"}, {"source": "jobs/sb_coldopen_reveal"}]}

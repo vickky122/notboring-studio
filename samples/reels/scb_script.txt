@@ -1,0 +1,13 @@
+[sarcastic] Bank का app खोला — "Service temporarily unavailable."<break time="0.3s" /> [excited] Server crash नहीं हुआ... bank ने खुद अपना shutter गिरा दिया।
+[intrigued] Standard Chartered — 5 December से internet और mobile banking बंद। India, Singapore, Hong Kong, Pakistan, Kenya, Botswana। 24 घंटे से ज़्यादा।
+[direct] ये outage नहीं था — ये फ़ैसला था। [curious] पर कोई bank खुद अपनी दुकान क्यों बंद करेगा? और last में — तुम्हारे पैसे का क्या हुआ।
+[matter-of-fact] Bank का official जवाब: "additional cybersecurity controls" लगा रहे हैं। बस इतना।
+Bloomberg के sources के मुताबिक, उससे पहले cyberattack की कोशिशें हुई थीं। कोई अंदर घुसा या नहीं — ये साफ़ नहीं।
+[intrigued] अब system design। शक हो, तो दो रास्ते हैं। दरवाज़ा खुला रखो — fail open। या ताला मार दो — fail closed।
+[sarcastic] Society में चोर की ख़बर आई, guard ने gate ही बंद कर दिया।<break time="0.3s" /> चोर बाहर... और Sharma जी भी बाहर, सब्ज़ी का थैला लेकर।
+[matter-of-fact] Outlook वाली reel में servers fail open हुए थे — काम चलता रहे। Bank उल्टा करता है। Mail late हो सकता है, पैसा ग़लत हाथ में नहीं जा सकता।
+[direct] इसे कहते हैं kill switch — एक button, जो पूरा channel बंद कर दे। और ये पहले से बना होता है, उस दिन नहीं बनता।
+[curious] तो पैसा निकला कैसे? Branch, phone banking, call centre — सब चालू थे। इसे कहते हैं fallback। App बंद हुआ, bank नहीं।
+[intrigued] और वापसी? एक साथ नहीं। पहले mobile app लौटा; 7 December तक India में internet banking बंद ही थी। Bank के शब्द — "paced and coordinated"।
+[sarcastic] यानी gate धीरे-धीरे खुला — पहले घरवाले, फिर रिश्तेदार।
+[direct] Engineers के लिए: login और payment पे fail closed, feed और search पे fail open। [playful] अब बताओ — तुम्हारा bank app आख़िरी बार कब धोखा दे गया? Comment करो, और ये reel उस दोस्त को भेजो जो हर बार बोलता है "server down था"।

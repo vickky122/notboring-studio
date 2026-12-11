@@ -1,0 +1,26 @@
+{
+  "film": { "title": "Office kit QC: seven camera presets", "aspect": "9:16", "target_seconds": 21, "tier": "draft" },
+  "shots": [
+    { "id": 1, "line_id": 1, "engine": "3d", "location": "office", "camera": "wide", "start": 0, "seconds": 3,
+      "subject": "person at an office desk at night", "prompt": "establishing wide",
+      "kit_params": { "time_of_day": "night", "props_on": null, "props_off": null, "screen_text": "Deadline: 9 AM", "notes": null }, "ref_image": null, "headline": "9 PM. Still at the *office*." },
+    { "id": 2, "line_id": 2, "engine": "3d", "location": "office", "camera": "overhead", "start": 3, "seconds": 3,
+      "subject": "desk, hands, phone and mug from above", "prompt": "top-down on the desk",
+      "kit_params": { "time_of_day": "night", "props_on": null, "props_off": null, "screen_text": "Deadline: 9 AM", "notes": null }, "ref_image": null, "headline": null },
+    { "id": 3, "line_id": 3, "engine": "3d", "location": "office", "camera": "pov", "start": 6, "seconds": 3,
+      "subject": "the phone from the person's eyes", "prompt": "POV down at the phone",
+      "kit_params": { "time_of_day": "night", "props_on": null, "props_off": null, "screen_text": "Inbox: 214 unread", "notes": null }, "ref_image": null, "headline": "*214* unread emails" },
+    { "id": 4, "line_id": 4, "engine": "3d", "location": "office", "camera": "closeup", "start": 9, "seconds": 3,
+      "subject": "the phone on its stand", "prompt": "close-up of the hero prop",
+      "kit_params": { "time_of_day": "night", "props_on": null, "props_off": null, "screen_text": "Deadline: 9 AM", "notes": null }, "ref_image": null, "headline": null },
+    { "id": 5, "line_id": 5, "engine": "3d", "location": "office", "camera": "low", "start": 12, "seconds": 3,
+      "subject": "the person at the desk from floor level", "prompt": "low angle at dusk",
+      "kit_params": { "time_of_day": "dusk", "props_on": null, "props_off": null, "screen_text": "Meeting moved to 8 AM", "notes": null }, "ref_image": null, "headline": "Why is it *always* due tomorrow?" },
+    { "id": 6, "line_id": 6, "engine": "3d", "location": "office", "camera": "tracking", "start": 15, "seconds": 3,
+      "subject": "desk, person and monitor in a side truck", "prompt": "lateral tracking move by day",
+      "kit_params": { "time_of_day": "day", "props_on": null, "props_off": null, "screen_text": "Q4 report: 3 slides left", "notes": null }, "ref_image": null, "headline": null },
+    { "id": 7, "line_id": 7, "engine": "3d", "location": "office", "camera": "pushin", "start": 18, "seconds": 3,
+      "subject": "push in over the shoulder onto the phone", "prompt": "slow push-in at golden hour",
+      "kit_params": { "time_of_day": "golden_hour", "props_on": null, "props_off": null, "screen_text": "Deadline: 9 AM", "notes": null }, "ref_image": null, "headline": "The deck is *not* the problem" }
+  ]
+}

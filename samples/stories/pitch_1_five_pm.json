@@ -1,0 +1,100 @@
+{
+ "title": "The 5 PM Reel",
+ "language": "en",
+ "genre": "cinematic-story",
+ "target_seconds": 60,
+ "lines": [
+  {
+   "id": 1,
+   "text": "Launch day. The app goes live at six. The reel is due at five.",
+   "beat": "meme",
+   "scene_break": false,
+   "headline": "Reel due: 5 PM"
+  },
+  {
+   "id": 2,
+   "text": "The agency quote lands. Fifty thousand rupees. Two weeks.",
+   "beat": "sting",
+   "scene_break": false,
+   "headline": "₹50,000. 2 weeks."
+  },
+  {
+   "id": 3,
+   "text": "Seven hours. No crew. No budget.",
+   "beat": "sting",
+   "scene_break": false,
+   "headline": null
+  },
+  {
+   "id": 4,
+   "text": "So he walks to the chai stall and types one line into his phone.",
+   "beat": "open_loop",
+   "scene_break": true,
+   "headline": "One line."
+  },
+  {
+   "id": 5,
+   "text": "A launch film for an app that knows where every install came from.",
+   "beat": "explain",
+   "scene_break": false,
+   "headline": null
+  },
+  {
+   "id": 6,
+   "text": "Upstairs, no editor opens. Five AI agents start work.",
+   "beat": "explain",
+   "scene_break": true,
+   "headline": "No editor. Five agents."
+  },
+  {
+   "id": 7,
+   "text": "A Writer, a Voice, a Director, a Critic, and an Editor.",
+   "beat": "explain",
+   "scene_break": false,
+   "headline": null
+  },
+  {
+   "id": 8,
+   "text": "The Critic hates the first shot. Phone too small. Sent back.",
+   "beat": "gag",
+   "scene_break": false,
+   "headline": "REJECTED"
+  },
+  {
+   "id": 9,
+   "text": "4:57 PM. His phone buzzes. Your film is ready.",
+   "beat": "open_loop_2",
+   "scene_break": true,
+   "headline": "4:57 PM"
+  },
+  {
+   "id": 10,
+   "text": "Voice, captions, a story. Zero rupees.",
+   "beat": "payoff",
+   "scene_break": false,
+   "headline": "₹0"
+  },
+  {
+   "id": 11,
+   "text": "Here is the twist. You are watching one of those films.",
+   "beat": "payoff",
+   "scene_break": true,
+   "headline": null
+  },
+  {
+   "id": 12,
+   "text": "The same agents shot, voiced and cut it this morning.",
+   "beat": "payoff",
+   "scene_break": false,
+   "headline": "Made this morning"
+  },
+  {
+   "id": 13,
+   "text": "Your turn, judges. Give us one line. Watch it become a film.",
+   "beat": "cta",
+   "scene_break": true,
+   "headline": "Your line. Live."
+  }
+ ],
+ "punchline_card": "Prompt in. Film out."
+}

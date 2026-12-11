@@ -1,0 +1,22 @@
+{
+  "title": "The Trip That Finally Left the Group Chat",
+  "language": "en",
+  "genre": "cinematic-story",
+  "target_seconds": 60,
+  "lines": [
+    {"id": 1, "text": "Every friend group has a mountain trip that lives and dies in the group chat.", "beat": "meme", "scene_break": false, "headline": "Stuck in the group chat"},
+    {"id": 2, "text": "Ours died 6 times in 4 years. This is the one that made it.", "beat": "sting", "scene_break": false, "headline": "6 failed plans"},
+    {"id": 3, "text": "Which trip is still stuck in your chat? Tell me below.", "beat": "sting", "scene_break": false, "headline": null},
+    {"id": 4, "text": "It nearly failed again, 9 hours before the train.", "beat": "open_loop", "scene_break": true, "headline": "9 hours to go"},
+    {"id": 5, "text": "Two friends dropped out. The waiting list said 14.", "beat": "explain", "scene_break": false, "headline": "Waiting list 14"},
+    {"id": 6, "text": "So I stopped planning, packed one bag, and went to the station anyway.", "beat": "gag", "scene_break": false, "headline": null},
+    {"id": 7, "text": "At 11 PM, the departure board flipped. Our tickets were confirmed.", "beat": "open_loop_2", "scene_break": true, "headline": "Confirmed"},
+    {"id": 8, "text": "One by one, all 5 friends walked onto the platform.", "beat": "payoff", "scene_break": false, "headline": "All 5 came"},
+    {"id": 9, "text": "By morning the windows were white. Snow on the pines, steam from a tea stall.", "beat": "payoff", "scene_break": true, "headline": "First snow"},
+    {"id": 10, "text": "We trekked 3 hours up to a viewpoint above the valley.", "beat": "payoff", "scene_break": false, "headline": null},
+    {"id": 11, "text": "At the top, nobody took a photo for a full minute. We just stood there.", "beat": "payoff", "scene_break": false, "headline": null},
+    {"id": 12, "text": "That night, by the bonfire, we finally deleted the poll.", "beat": "payoff", "scene_break": true, "headline": "Poll deleted"},
+    {"id": 13, "text": "A trip does not need a perfect plan. It needs one person at the station. Be that person.", "beat": "cta", "scene_break": true, "headline": "Be that person"}
+  ],
+  "punchline_card": "Book the ticket."
+}

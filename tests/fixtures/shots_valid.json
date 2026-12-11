@@ -1,0 +1,374 @@
+{
+  "film": {
+    "title": "Where your UPI money goes when it says pending",
+    "aspect": "9:16",
+    "target_seconds": 60,
+    "tier": "draft"
+  },
+  "shots": [
+    {
+      "id": 1,
+      "line_id": 1,
+      "engine": "3d",
+      "location": "street",
+      "camera": "closeup",
+      "start": 0.0,
+      "seconds": 2.51,
+      "subject": "a phone's UPI success tick flashing past a buzzing family WhatsApp group on a second phone",
+      "prompt": "3d kit shot: two phones side by side on a chai stall counter; practical bulb above, fill light between camera and phones",
+      "kit_params": {
+        "time_of_day": "night",
+        "props_on": [
+          "phone",
+          "phone_2",
+          "street_lamp"
+        ],
+        "props_off": null,
+        "screen_text": "Paid ✓",
+        "notes": "two phones side by side on a chai stall counter; practical bulb above, fill light between camera and phones"
+      },
+      "ref_image": null,
+      "headline": "Faster than gossip"
+    },
+    {
+      "id": 2,
+      "line_id": 2,
+      "engine": "3d",
+      "location": "shop",
+      "camera": "pov",
+      "start": 2.51,
+      "seconds": 2.73,
+      "subject": "a phone held over a kirana counter showing 'Payment pending'",
+      "prompt": "3d kit shot: warm practical tube light over the counter",
+      "kit_params": {
+        "time_of_day": "night",
+        "props_on": [
+          "phone",
+          "shop_counter",
+          "qr_standee"
+        ],
+        "props_off": null,
+        "screen_text": "Payment pending",
+        "notes": "warm practical tube light over the counter"
+      },
+      "ref_image": null,
+      "headline": "Payment pending"
+    },
+    {
+      "id": 3,
+      "line_id": 2,
+      "engine": "3d",
+      "location": "shop",
+      "camera": "low",
+      "start": 5.24,
+      "seconds": 2.72,
+      "subject": "the shopkeeper behind the counter, arms folded, staring at the phone",
+      "prompt": "3d kit shot: low angle from counter height; shopkeeper waist-up, rim light from the shelf",
+      "kit_params": {
+        "time_of_day": "night",
+        "props_on": [
+          "shopkeeper",
+          "shop_counter",
+          "qr_standee",
+          "phone"
+        ],
+        "props_off": null,
+        "screen_text": null,
+        "notes": "low angle from counter height; shopkeeper waist-up, rim light from the shelf"
+      },
+      "ref_image": null,
+      "headline": null
+    },
+    {
+      "id": 4,
+      "line_id": 3,
+      "engine": "motion",
+      "location": "free",
+      "camera": "pushin",
+      "start": 7.96,
+      "seconds": 4.36,
+      "subject": "comment bubble with 'Has this happened to you?' and a reply cursor",
+      "prompt": "Kinetic type layout; subject centred between the headline band (17-24%) and captions (76-82%): big comment bubble, typing cursor blinking, reply count ticking up",
+      "kit_params": null,
+      "ref_image": null,
+      "headline": null
+    },
+    {
+      "id": 5,
+      "line_id": 4,
+      "engine": "3d",
+      "location": "living_room",
+      "camera": "overhead",
+      "start": 12.32,
+      "seconds": 4.33,
+      "subject": "a phone face-up on a sofa cushion with an empty wallet beside it",
+      "prompt": "3d kit shot: overhead; table lamp practical, soft fog; nothing stuck inside the phone",
+      "kit_params": {
+        "time_of_day": "dusk",
+        "props_on": [
+          "phone",
+          "wallet",
+          "sofa"
+        ],
+        "props_off": null,
+        "screen_text": "₹0 stuck here?",
+        "notes": "overhead; table lamp practical, soft fog; nothing stuck inside the phone"
+      },
+      "ref_image": null,
+      "headline": null
+    },
+    {
+      "id": 6,
+      "line_id": 5,
+      "engine": "motion",
+      "location": "free",
+      "camera": "closeup",
+      "start": 16.65,
+      "seconds": 4.73,
+      "subject": "a thumb tapping Pay and a sealed envelope leaving the phone",
+      "prompt": "Kinetic type layout; subject centred between the headline band (17-24%) and captions (76-82%): Pay button press, sealed envelope icon flies up and out of frame; no rupee notes",
+      "kit_params": null,
+      "ref_image": null,
+      "headline": "A message, not money"
+    },
+    {
+      "id": 7,
+      "line_id": 6,
+      "engine": "3d",
+      "location": "control_room",
+      "camera": "wide",
+      "start": 21.38,
+      "seconds": 4.7,
+      "subject": "NPCI switch as a glowing central rack with generic UPI app phones wired into it",
+      "prompt": "3d kit shot: wide, rack centred; blue practicals and bloom; generic app icons only, no brand logos",
+      "kit_params": {
+        "time_of_day": "night",
+        "props_on": [
+          "server_rack",
+          "cable_bundle",
+          "phone_wall"
+        ],
+        "props_off": null,
+        "screen_text": null,
+        "notes": "wide, rack centred; blue practicals and bloom; generic app icons only, no brand logos"
+      },
+      "ref_image": null,
+      "headline": "NPCI switch"
+    },
+    {
+      "id": 8,
+      "line_id": 7,
+      "engine": "3d",
+      "location": "living_room",
+      "camera": "closeup",
+      "start": 26.08,
+      "seconds": 2.74,
+      "subject": "a phone showing a chat's 'last seen' next to a bank stopwatch already stopped",
+      "prompt": "3d kit shot: gag shot: stopwatch reads 0.3 s; phone screen glow is the key light, fill from camera side",
+      "kit_params": {
+        "time_of_day": "night",
+        "props_on": [
+          "phone",
+          "stopwatch"
+        ],
+        "props_off": [
+          "sofa"
+        ],
+        "screen_text": "last seen 2 min ago",
+        "notes": "gag shot: stopwatch reads 0.3 s; phone screen glow is the key light, fill from camera side"
+      },
+      "ref_image": null,
+      "headline": null
+    },
+    {
+      "id": 9,
+      "line_id": 7,
+      "engine": "motion",
+      "location": "free",
+      "camera": "pushin",
+      "start": 28.82,
+      "seconds": 2.73,
+      "subject": "balance check tick stamped on a bank ledger card",
+      "prompt": "Kinetic type layout; subject centred between the headline band (17-24%) and captions (76-82%): ledger card slides in, green tick stamps on it with a small bounce",
+      "kit_params": null,
+      "ref_image": null,
+      "headline": null
+    },
+    {
+      "id": 10,
+      "line_id": 8,
+      "engine": "3d",
+      "location": "office",
+      "camera": "closeup",
+      "start": 31.55,
+      "seconds": 4.7,
+      "subject": "your bank's ledger counter ticking down by the amount",
+      "prompt": "3d kit shot: bank back office monitor; window light plus desk lamp practical",
+      "kit_params": {
+        "time_of_day": "day",
+        "props_on": [
+          "ledger_screen",
+          "desk"
+        ],
+        "props_off": null,
+        "screen_text": "- ₹240",
+        "notes": "bank back office monitor; window light plus desk lamp practical"
+      },
+      "ref_image": null,
+      "headline": "Debit, then credit"
+    },
+    {
+      "id": 11,
+      "line_id": 9,
+      "engine": "3d",
+      "location": "shop",
+      "camera": "pushin",
+      "start": 36.25,
+      "seconds": 4.73,
+      "subject": "the shop's phone lighting up with 'Received' and a 2.0 s counter",
+      "prompt": "3d kit shot: push in on the phone on the counter; 4-hop counter overlay comes from the headline, not in-scene",
+      "kit_params": {
+        "time_of_day": "night",
+        "props_on": [
+          "phone",
+          "shop_counter",
+          "qr_standee"
+        ],
+        "props_off": [
+          "shopkeeper"
+        ],
+        "screen_text": "Received ₹240",
+        "notes": "push in on the phone on the counter; 4-hop counter overlay comes from the headline, not in-scene"
+      },
+      "ref_image": null,
+      "headline": "4 hops, 2 seconds"
+    },
+    {
+      "id": 12,
+      "line_id": 10,
+      "engine": "3d",
+      "location": "street",
+      "camera": "wide",
+      "start": 40.98,
+      "seconds": 2.73,
+      "subject": "a person on a busy street staring at a phone stuck on a pending hourglass",
+      "prompt": "3d kit shot: street wide; headlights off-frame; haze and practical shop signs behind",
+      "kit_params": {
+        "time_of_day": "dusk",
+        "props_on": [
+          "phone",
+          "street_lamp",
+          "person"
+        ],
+        "props_off": null,
+        "screen_text": "Pending…",
+        "notes": "street wide; headlights off-frame; haze and practical shop signs behind"
+      },
+      "ref_image": null,
+      "headline": null
+    },
+    {
+      "id": 13,
+      "line_id": 10,
+      "engine": "motion",
+      "location": "free",
+      "camera": "closeup",
+      "start": 43.71,
+      "seconds": 2.74,
+      "subject": "a looping hourglass over a rupee symbol with a question mark",
+      "prompt": "Kinetic type layout; subject centred between the headline band (17-24%) and captions (76-82%): hourglass flips twice, question mark pops beside the rupee",
+      "kit_params": null,
+      "ref_image": null,
+      "headline": null
+    },
+    {
+      "id": 14,
+      "line_id": 11,
+      "engine": "3d",
+      "location": "office",
+      "camera": "overhead",
+      "start": 46.45,
+      "seconds": 2.85,
+      "subject": "a reconciliation desk stamping a failed debit slip REVERSED",
+      "prompt": "3d kit shot: overhead on the desk; stamp comes down on the slip; desk lamp practical",
+      "kit_params": {
+        "time_of_day": "day",
+        "props_on": [
+          "desk",
+          "stamp",
+          "debit_slip"
+        ],
+        "props_off": null,
+        "screen_text": null,
+        "notes": "overhead on the desk; stamp comes down on the slip; desk lamp practical"
+      },
+      "ref_image": null,
+      "headline": "Reconciliation"
+    },
+    {
+      "id": 15,
+      "line_id": 12,
+      "engine": "motion",
+      "location": "free",
+      "camera": "wide",
+      "start": 49.3,
+      "seconds": 3.11,
+      "subject": "two calendars: 1 day for people, 5 days for shops",
+      "prompt": "Kinetic type layout; subject centred between the headline band (17-24%) and captions (76-82%): two flip calendars side by side, left flips 1 page labelled people, right flips 5 pages labelled shops",
+      "kit_params": null,
+      "ref_image": null,
+      "headline": "1 day or 5 days"
+    },
+    {
+      "id": 16,
+      "line_id": 12,
+      "engine": "motion",
+      "location": "free",
+      "camera": "closeup",
+      "start": 52.41,
+      "seconds": 3.11,
+      "subject": "an RBI rule card with '1 day' and '5 days' highlighted",
+      "prompt": "Kinetic type layout; subject centred between the headline band (17-24%) and captions (76-82%): rule card slides up, the two numbers highlight in sequence",
+      "kit_params": null,
+      "ref_image": null,
+      "headline": null
+    },
+    {
+      "id": 17,
+      "line_id": 13,
+      "engine": "3d",
+      "location": "living_room",
+      "camera": "pov",
+      "start": 55.52,
+      "seconds": 4.44,
+      "subject": "a phone with the comment box open and the question typed in",
+      "prompt": "3d kit shot: POV over the thumb; lamp practical behind, phone glow on the hand",
+      "kit_params": {
+        "time_of_day": "night",
+        "props_on": [
+          "phone",
+          "sofa"
+        ],
+        "props_off": null,
+        "screen_text": "How long did yours take?",
+        "notes": "POV over the thumb; lamp practical behind, phone glow on the hand"
+      },
+      "ref_image": null,
+      "headline": null
+    },
+    {
+      "id": 18,
+      "line_id": 13,
+      "engine": "motion",
+      "location": "free",
+      "camera": "pushin",
+      "start": 59.96,
+      "seconds": 2.5,
+      "subject": "punchline card: Not lost. Just waiting to be matched.",
+      "prompt": "Kinetic type layout; subject centred between the headline band (17-24%) and captions (76-82%): silent end card, punchline in two lines, AI-generated label bottom-left",
+      "kit_params": null,
+      "ref_image": null,
+      "headline": null
+    }
+  ]
+}

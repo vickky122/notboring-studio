@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>No Cap Studios: one prompt in, one film out</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="phase-idle">
+<header class="top">
+  <div class="brand">
+    <div class="logo">NO CAP <span>STUDIOS</span></div>
+    <div class="chip">NO CAP STUDIOS</div>
+  </div>
+  <div class="meters">
+    <button id="mv-open" class="mv-open" type="button" hidden aria-expanded="false" aria-controls="mv-panel" title="Record your voice and narrate films in it">
+      <svg viewBox="0 0 24 24" width="1.05em" height="1.05em" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 10v4M8 6v12M12 3v18M16 7v10M20 10v4"/></svg>
+      <span id="mv-open-label">My voice</span>
+    </button>
+    <div class="meter"><span class="meter-label">Elapsed</span><span class="meter-value" id="elapsed">0:00</span></div>
+    <div class="meter"><span class="meter-label">Cost so far</span><span class="meter-value money" id="cost">₹0.00</span></div>
+    <div class="meter small" title="What these Claude calls would cost on the pay-per-token API. Not billed: the studio runs on a flat-rate login."><span class="meter-label">API-equivalent</span><span class="meter-value dim" id="api-cost">₹0.00</span></div>
+    <div class="meter small"><span class="meter-label">Agency (est.)</span><span class="meter-value dim">~<s>₹50,000 · 2 weeks</s></span></div>
+  </div>
+</header>
+
+<div id="fallback-banner" class="banner prerendered" role="status" hidden>PRE-RENDERED EARLIER TODAY: this film was made before the demo, not live</div>
+<div id="fallbacks" class="banner warn" hidden></div>
+<div id="mock-banner" class="banner mock" hidden>REPLAY OF A RECORDED RUN (mock events)</div>
+
+<form id="prompt-form" class="prompt-bar" autocomplete="off">
+  <button id="mic" class="mic" type="button" hidden aria-label="Speak the film idea" aria-pressed="false" title="Speak the film idea (English, India)">
+    <svg viewBox="0 0 24 24" width="1.2em" height="1.2em" aria-hidden="true" fill="currentColor"><path d="M12 15a3.5 3.5 0 0 0 3.5-3.5v-6a3.5 3.5 0 0 0-7 0v6A3.5 3.5 0 0 0 12 15zm6-3.5a1 1 0 0 0-2 0 4 4 0 0 1-8 0 1 1 0 0 0-2 0 6 6 0 0 0 5 5.9V20H9a1 1 0 0 0 0 2h6a1 1 0 0 0 0-2h-2v-2.6a6 6 0 0 0 5-5.9z"/></svg>
+    <span class="mic-label" hidden>Listening…</span>
+  </button>
+  <input id="prompt" name="prompt" type="text" maxlength="2000"
+         placeholder="Give us a one-line film idea…" aria-label="Film idea">
+  <label id="mv-toggle" class="mv-toggle" hidden title="Narrate this film in your own enrolled voice">
+    <input id="mv-narrate" type="checkbox">
+    <span class="switch" aria-hidden="true"></span>
+    <span class="mv-toggle-text">Narrate in my voice</span>
+  </label>
+  <select id="tier" name="tier" aria-label="Tier">
+    <option value="draft" selected>Draft · free</option>
+    <option value="standard">Standard · ≤ ₹150</option>
+    <option value="hero">Hero · ≤ ₹500</option>
+  </select>
+  <select id="shape" name="shape" aria-label="Screen shape" title="Films are made 9:16. Other shapes are exported when the film is done (blurred sides).">
+    <option value="9:16" selected>9:16 · phone</option>
+    <option value="16:9">16:9 · laptop</option>
+    <option value="1:1">1:1 · square</option>
+    <option value="4:5">4:5 · feed</option>
+    <option value="3:4">3:4</option>
+  </select>
+  <button id="go" type="submit">Make the film
+    <svg viewBox="0 0 24 24" width="0.9em" height="0.9em" aria-hidden="true" fill="currentColor"><path d="M7 4.5v15a1 1 0 0 0 1.5.86l13-7.5a1 1 0 0 0 0-1.72l-13-7.5A1 1 0 0 0 7 4.5z"/></svg>
+  </button>
+</form>
+
+<nav class="pipeline" aria-label="The crew">
+  <ol id="steps" class="steps"></ol>
+</nav>
+
+<div class="ticker">
+  <span class="live-dot" aria-hidden="true"></span>
+  <div id="status-line" class="status-line">Waiting for a prompt</div>
+  <button id="lib-open" class="mv-open ticker-btn" type="button" aria-expanded="false" aria-controls="lib-panel" title="Finished films and cuts on this machine">
+    <svg viewBox="0 0 24 24" width="1.05em" height="1.05em" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="M8 4v16M16 4v16M3 9h5M3 15h5M16 9h5M16 15h5"/></svg>
+    <span>Library</span>
+  </button>
+  <button id="ed-open" class="mv-open ticker-btn" type="button" hidden aria-expanded="false" aria-controls="ed-panel" title="Cut your own clips and studio films into one video">
+    <svg viewBox="0 0 24 24" width="1.05em" height="1.05em" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M8.6 7.6L21 19M8.6 16.4L21 5"/></svg>
+    <span>Editor</span>
+  </button>
+  <button id="present-btn" class="mv-open ticker-btn" type="button" title="Play the film on the stage full screen (key P)">
+    <svg viewBox="0 0 24 24" width="1.05em" height="1.05em" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>
+    <span>Present</span> <kbd>P</kbd>
+  </button>
+  <button id="cancel-btn" class="cancel-btn" type="button" hidden title="Stop this film">Cancel</button>
+  <button id="cut-btn" class="cut-btn" type="button" hidden title="Stop the live film and play the film made earlier today (key F)">Show pre-rendered film <kbd>F</kbd></button>
+</div>
+
+<main class="grid">
+  <div class="left-col">
+    <section class="panel script-panel">
+      <h2><span>Script</span> <span id="script-meta" class="meta"></span></h2>
+      <div id="film-title" class="film-title"></div>
+      <ol id="script" class="script"><li class="empty">The Writer's lines appear here</li></ol>
+    </section>
+
+    <section class="panel shots-panel">
+      <h2><span>Shots</span> <span id="shots-meta" class="meta"></span></h2>
+      <ul id="shots" class="shots"><li class="empty">The Director's shot list appears here</li></ul>
+    </section>
+  </div>
+
+  <section class="film-panel" aria-label="Final film">
+    <div class="player">
+      <div class="stage-idle" aria-hidden="true">
+        <svg viewBox="0 0 120 120" class="leader" fill="none" stroke="currentColor"><circle cx="60" cy="60" r="46" stroke-width="2"/><circle cx="60" cy="60" r="34" stroke-width="1.5" opacity=".6"/><path d="M60 6v108M6 60h108" stroke-width="1" opacity=".45"/><path class="leader-hand" d="M60 60V16" stroke-width="3" stroke-linecap="round"/></svg>
+        <div class="stage-tagline">One prompt in.<br>One finished film out.</div>
+      </div>
+      <img id="stage-live" class="stage-live" alt="" hidden>
+      <div class="scan" aria-hidden="true"></div>
+      <video id="video" controls playsinline preload="metadata" hidden></video>
+      <div id="video-empty" class="video-empty">The finished film plays here</div>
+      <div id="stage-chip" class="stage-chip" hidden></div>
+      <div class="ai-label">AI-GENERATED</div>
+      <div id="prerendered-tag" class="prerendered-tag" hidden>PRE-RENDERED EARLIER TODAY<br>not live</div>
+      <div id="present-hint" class="present-hint" aria-hidden="true"><kbd>Space</kbd> play / pause <span>·</span> <kbd>P</kbd> or <kbd>Esc</kbd> back to the studio</div>
+    </div>
+  </section>
+
+  <section class="panel critic-panel no-verdicts">
+    <h2><span>The Critic</span> <span id="critic-meta" class="meta">checks every shot before the render</span></h2>
+    <div class="counters">
+      <div class="counter rej"><b id="n-rejects">0</b><span>rejected</span></div>
+      <div class="counter fix"><b id="n-fixed">0</b><span>fixed</span></div>
+      <div class="counter ok"><b id="n-passes">0</b><span>passed</span></div>
+      <div class="counter flag"><b id="n-flagged">0</b><span>flagged</span></div>
+    </div>
+    <div id="story" class="story">
+      <div class="empty">When the Critic rejects a shot, the rejected frame and the fixed frame appear here.</div>
+    </div>
+    <div id="last-verdict" class="last-verdict"></div>
+  </section>
+
+<aside id="lib-panel" class="mv-panel lib-panel" hidden aria-label="Library">
+  <div class="mv-head">
+    <h2>Library <span id="lib-count" class="meta"></span></h2>
+    <button id="lib-close" class="mv-close" type="button" aria-label="Close the Library">
+      <svg viewBox="0 0 24 24" width="1em" height="1em" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+    </button>
+  </div>
+  <div id="lib-msg" class="mv-msg" role="status" hidden></div>
+  <ul id="lib-list" class="lib-list"></ul>
+</aside>
+
+<aside id="ed-panel" class="mv-panel ed-panel" hidden aria-label="Editor">
+  <div class="mv-head">
+    <h2>Editor <span class="meta">bring clips in, put them in order, cut</span></h2>
+    <button id="ed-close" class="mv-close" type="button" aria-label="Close the Editor">
+      <svg viewBox="0 0 24 24" width="1em" height="1em" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+    </button>
+  </div>
+  <div class="ed-cols">
+    <section class="ed-col">
+      <div class="ed-colhead">
+        <span class="mv-label">Sources</span>
+        <button id="ed-add" class="mv-btn" type="button">+ Add clip</button>
+        <input id="ed-file" type="file" accept=".mov,.mp4,.m4v,.webm,video/*" hidden>
+      </div>
+      <ul id="ed-sources" class="ed-sources"></ul>
+    </section>
+    <section class="ed-col">
+      <div class="ed-colhead"><span class="mv-label">Timeline</span><span id="ed-total" class="meta"></span></div>
+      <ol id="ed-timeline" class="ed-timeline"></ol>
+      <div class="ed-ask">
+        <input id="ed-ask" class="mv-field" type="text" maxlength="1000" placeholder="Tell the editor what to do: open with my clip, then the film…" aria-label="Tell the editor what to do">
+        <button id="ed-ask-go" class="mv-btn" type="button">Fill the timeline</button>
+      </div>
+      <div class="ed-make">
+        <input id="ed-name" class="mv-field" type="text" maxlength="40" aria-label="Name of the cut" placeholder="name of the cut">
+        <button id="ed-make" class="mv-btn primary" type="button">Make the cut</button>
+      </div>
+      <div id="ed-progress" class="ed-progress" hidden><span class="led"></span><span id="ed-progress-text">Cutting…</span><div class="mv-bar"><i></i></div></div>
+      <div id="ed-msg" class="mv-msg" role="status" hidden></div>
+    </section>
+  </div>
+  <p class="mv-note">
+    <svg viewBox="0 0 24 24" width="1.1em" height="1.1em" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>
+    <span>Your clips stay on this Mac. Real footage is marked; AI films keep their AI-generated label.</span>
+  </p>
+</aside>
+</main>
+<p id="film-note" class="ai-note">Every film carries an <b>AI-generated</b> label. No real person's face is generated. Voice cloning only with the speaker's recorded consent.</p>
+<p id="shape-out" class="ai-note shape-out" hidden></p>
+
+<aside id="mv-panel" class="mv-panel" hidden aria-label="My voice">
+  <div class="mv-head">
+    <h2>My voice</h2>
+    <button id="mv-close" class="mv-close" type="button" aria-label="Close the My voice panel">
+      <svg viewBox="0 0 24 24" width="1em" height="1em" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+    </button>
+  </div>
+  <div id="mv-status" class="mv-status"></div>
+  <div id="mv-body" class="mv-body"></div>
+  <div id="mv-msg" class="mv-msg" role="status" hidden></div>
+  <p class="mv-note">
+    <svg viewBox="0 0 24 24" width="1.1em" height="1.1em" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>
+    <span>Recorded on this Mac's microphone; nothing is uploaded.</span>
+  </p>
+</aside>
+
+<script src="app.js"></script>
+</body>
+</html>

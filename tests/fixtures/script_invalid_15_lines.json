@@ -1,0 +1,114 @@
+{
+  "title": "Where your UPI money goes when it says pending",
+  "language": "en",
+  "genre": "3d-explainer",
+  "target_seconds": 60,
+  "lines": [
+    {
+      "id": 1,
+      "beat": "meme",
+      "scene_break": false,
+      "headline": "Faster than gossip",
+      "text": "UPI travels faster than gossip."
+    },
+    {
+      "id": 2,
+      "beat": "sting",
+      "scene_break": true,
+      "headline": "Payment pending",
+      "text": "Until the day it says payment pending, and the shopkeeper just stares at you."
+    },
+    {
+      "id": 3,
+      "beat": "sting",
+      "scene_break": false,
+      "headline": null,
+      "text": "Has that happened to you? Tell me in the comments."
+    },
+    {
+      "id": 4,
+      "beat": "open_loop",
+      "scene_break": true,
+      "headline": null,
+      "text": "Here's the twist: your money was never stuck in your phone."
+    },
+    {
+      "id": 5,
+      "beat": "explain",
+      "scene_break": false,
+      "headline": "A message, not money",
+      "text": "When you tap Pay, your app sends a message, not money."
+    },
+    {
+      "id": 6,
+      "beat": "explain",
+      "scene_break": true,
+      "headline": "NPCI switch",
+      "text": "That message goes to NPCI, the switch every UPI app talks to."
+    },
+    {
+      "id": 7,
+      "beat": "gag",
+      "scene_break": false,
+      "headline": null,
+      "text": "Your bank checks your balance faster than you check your crush's last seen."
+    },
+    {
+      "id": 8,
+      "beat": "explain",
+      "scene_break": true,
+      "headline": "Debit, then credit",
+      "text": "It debits you first, then NPCI tells the shop's bank to credit."
+    },
+    {
+      "id": 9,
+      "beat": "explain",
+      "scene_break": false,
+      "headline": "4 hops, 2 seconds",
+      "text": "4 hops, about 2 seconds, and the shop's phone says received."
+    },
+    {
+      "id": 10,
+      "beat": "open_loop_2",
+      "scene_break": true,
+      "headline": null,
+      "text": "So when it stays pending, who sends your money back, and how fast?"
+    },
+    {
+      "id": 11,
+      "beat": "payoff",
+      "scene_break": true,
+      "headline": "Reconciliation",
+      "text": "Reconciliation. Every failed debit gets reversed automatically."
+    },
+    {
+      "id": 12,
+      "beat": "payoff",
+      "scene_break": false,
+      "headline": "1 day or 5 days",
+      "text": "RBI rule: back in 1 day between people, 5 days when you paid a shop."
+    },
+    {
+      "id": 13,
+      "beat": "cta",
+      "scene_break": true,
+      "headline": null,
+      "text": "How long did your stuck payment take to come back? Comment below."
+    },
+    {
+      "id": 14,
+      "beat": "explain",
+      "scene_break": false,
+      "headline": null,
+      "text": "Banks settle with each other later, in batches, many times a day."
+    },
+    {
+      "id": 15,
+      "beat": "explain",
+      "scene_break": false,
+      "headline": null,
+      "text": "That is why a refund can take longer than the payment did."
+    }
+  ],
+  "punchline_card": "Your money was never stuck. Only the message was."
+}

@@ -1,0 +1,16 @@
+{
+  "shot_id": 7,
+  "verdict": "reject",
+  "scores": {
+    "matches_voice_line": 3,
+    "subject_visible": 1,
+    "composition": 2,
+    "realism": 3
+  },
+  "problems": [
+    "text_collision",
+    "cropped_subject"
+  ],
+  "fix_note": "",
+  "attempt": 1
+}

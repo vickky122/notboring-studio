@@ -1,0 +1,100 @@
+{
+ "title": "Five of Us, No Faces",
+ "language": "en",
+ "genre": "cinematic-story",
+ "target_seconds": 60,
+ "lines": [
+  {
+   "id": 1,
+   "text": "Five of us made the film you just watched. None of us has a face.",
+   "beat": "meme",
+   "scene_break": false,
+   "headline": "Five of us. No faces."
+  },
+  {
+   "id": 2,
+   "text": "And one of us is paid to say no.",
+   "beat": "sting",
+   "scene_break": false,
+   "headline": "Paid to say no."
+  },
+  {
+   "id": 3,
+   "text": "The Writer puts the hook in the first two seconds. A thumb gives you no more.",
+   "beat": "open_loop",
+   "scene_break": true,
+   "headline": "2 seconds"
+  },
+  {
+   "id": 4,
+   "text": "The Voice speaks first, and every picture is cut to it.",
+   "beat": "explain",
+   "scene_break": false,
+   "headline": "Voice first"
+  },
+  {
+   "id": 5,
+   "text": "The Director picks a set for each shot. A desk, a chai stall, a number card.",
+   "beat": "explain",
+   "scene_break": true,
+   "headline": null
+  },
+  {
+   "id": 6,
+   "text": "Real 3D sets. No stock footage. No actors.",
+   "beat": "explain",
+   "scene_break": false,
+   "headline": "No actors"
+  },
+  {
+   "id": 7,
+   "text": "Then the Critic studies the frames, like a creative head.",
+   "beat": "open_loop_2",
+   "scene_break": true,
+   "headline": "The Critic"
+  },
+  {
+   "id": 8,
+   "text": "In that last film, it rejected 5 shots, each with a reason.",
+   "beat": "payoff",
+   "scene_break": false,
+   "headline": "5 shots rejected"
+  },
+  {
+   "id": 9,
+   "text": "Phone too small. Fix it. Render again.",
+   "beat": "payoff",
+   "scene_break": false,
+   "headline": "Fix. Render again."
+  },
+  {
+   "id": 10,
+   "text": "If a shot still fails, it gets flagged, not hidden.",
+   "beat": "payoff",
+   "scene_break": true,
+   "headline": "Flagged, not hidden"
+  },
+  {
+   "id": 11,
+   "text": "The Editor adds captions and an AI label to every film.",
+   "beat": "payoff",
+   "scene_break": false,
+   "headline": "AI-generated. Always."
+  },
+  {
+   "id": 12,
+   "text": "Cost of this crew on this laptop: zero rupees.",
+   "beat": "payoff",
+   "scene_break": true,
+   "headline": "₹0 per film"
+  },
+  {
+   "id": 13,
+   "text": "Right now, we are making your film. Go watch the Critic.",
+   "beat": "cta",
+   "scene_break": true,
+   "headline": "Live: the Critic"
+  }
+ ],
+ "punchline_card": null
+}

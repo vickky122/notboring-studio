@@ -1,0 +1,100 @@
+{
+  "title": "1%",
+  "language": "en",
+  "genre": "cinematic-story",
+  "target_seconds": 60,
+  "lines": [
+    {
+      "id": 1,
+      "text": "She had 1% battery. He needed every bit of it.",
+      "beat": "meme",
+      "scene_break": false,
+      "headline": "1% battery"
+    },
+    {
+      "id": 2,
+      "text": "\"Madam, 2 lakh rupees is leaving your account. Read me the OTP before your phone dies.\"",
+      "beat": "sting",
+      "scene_break": true,
+      "headline": "Bank Security calling"
+    },
+    {
+      "id": 3,
+      "text": "Would you read it out? He's counting on it. Tell me below.",
+      "beat": "sting",
+      "scene_break": false,
+      "headline": null
+    },
+    {
+      "id": 4,
+      "text": "Midnight, a chai stall, her thumb over the keypad.",
+      "beat": "open_loop",
+      "scene_break": true,
+      "headline": null
+    },
+    {
+      "id": 5,
+      "text": "On his screen, a fake debit ticked up to scare her. Call 300 today, and he sounded tired.",
+      "beat": "explain",
+      "scene_break": true,
+      "headline": "FAKE DEBIT"
+    },
+    {
+      "id": 6,
+      "text": "She typed a 4. Then a 7. Then she stopped.",
+      "beat": "explain",
+      "scene_break": true,
+      "headline": null
+    },
+    {
+      "id": 7,
+      "text": "The call dropped at zero. He smiled and dialed the next number.",
+      "beat": "open_loop_2",
+      "scene_break": true,
+      "headline": "0%"
+    },
+    {
+      "id": 8,
+      "text": "Then his phone buzzed. A message, from her: Battery full.",
+      "beat": "payoff",
+      "scene_break": true,
+      "headline": null
+    },
+    {
+      "id": 9,
+      "text": "The 1% was a wallpaper. She had been recording since hello.",
+      "beat": "payoff",
+      "scene_break": true,
+      "headline": null
+    },
+    {
+      "id": 10,
+      "text": "Six minutes of his voice and number, headed to the cybercrime police.",
+      "beat": "payoff",
+      "scene_break": false,
+      "headline": "6 minutes"
+    },
+    {
+      "id": 11,
+      "text": "Next morning, his chair was empty.",
+      "beat": "payoff",
+      "scene_break": true,
+      "headline": null
+    },
+    {
+      "id": 12,
+      "text": "He sold urgency 300 times. She sold it back, once.",
+      "beat": "payoff",
+      "scene_break": false,
+      "headline": null
+    },
+    {
+      "id": 13,
+      "text": "Ever been rushed for an OTP? What did you do?",
+      "beat": "cta",
+      "scene_break": true,
+      "headline": "Ever rushed for an OTP?"
+    }
+  ],
+  "punchline_card": "Never share your OTP. Not even at 1%."
+}

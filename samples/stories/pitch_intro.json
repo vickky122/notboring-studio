@@ -1,0 +1,22 @@
+{
+  "title": "The Pitch That Made Itself",
+  "language": "en",
+  "genre": "cinematic-story",
+  "target_seconds": 60,
+  "lines": [
+    {"id":1,"text":"I'm the only human here. The other five never ask for a raise.","beat":"meme","scene_break":false,"headline":"Team: 1 human, *5 AIs*"},
+    {"id":2,"text":"One agency explainer: up to fifty thousand rupees, two weeks.","beat":"sting","scene_break":true,"headline":"Plus *2 weeks* of waiting"},
+    {"id":3,"text":"Then the phone buzzes: \"make the logo bigger.\"","beat":"sting","scene_break":false,"headline":"The *client* has notes"},
+    {"id":4,"text":"Small brands can't afford that, so they post nothing, or post ugly.","beat":"open_loop","scene_break":true,"headline":"No budget, *no film*"},
+    {"id":5,"text":"So we built a studio. One line in, five AI agents, one film out.","beat":"explain","scene_break":true,"headline":"Runs on *one laptop*"},
+    {"id":6,"text":"The Writer writes. The Voice records first, so picture follows sound.","beat":"explain","scene_break":true,"headline":"Shots are timed to the *voice*"},
+    {"id":7,"text":"The Director picks sets and cameras. We have an office and a chai stall.","beat":"explain","scene_break":true,"headline":"2 sets, *7 cameras*"},
+    {"id":8,"text":"Then the Critic, who has no feelings and one job: say no.","beat":"gag","scene_break":true,"headline":"Every shot gets *judged*"},
+    {"id":9,"text":"It checks real frames. The phone shot? \"Phone too small.\" Rejected. Reshoot.","beat":"explain","scene_break":false,"headline":"Rejected, then *reshot*"},
+    {"id":10,"text":"The Editor mixes voice, burns in captions, stamps it AI-generated.","beat":"explain","scene_break":true,"headline":"Agent 5: the *final cut*"},
+    {"id":11,"text":"Idea to finished film: 2 minutes. Cost on this laptop: zero rupees.","beat":"payoff","scene_break":true,"headline":"Cost on this laptop: *₹0*"},
+    {"id":12,"text":"I wrote this script. Everything you saw and heard, the crew made.","beat":"payoff","scene_break":true,"headline":"Only the script is *human*"},
+    {"id":13,"text":"Now give me a topic, and watch them do it live.","beat":"cta","scene_break":true,"headline":"Your topic, *live*"}
+  ],
+  "punchline_card": "Now, live."
+}

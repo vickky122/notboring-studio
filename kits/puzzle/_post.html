@@ -1,0 +1,87 @@
+// ------------------------------------------------------------------ post
+const composer = new EffectComposer(renderer);
+composer.setPixelRatio(1); composer.setSize(W, H);
+const RP = new RenderPass(scene, camera); composer.addPass(RP);
+const ocam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0.1, 200); scene.add(ocam);
+const bloom = new UnrealBloomPass(new THREE.Vector2(W, H), 0.3, 0.4, 0.96); composer.addPass(bloom);
+composer.addPass(new OutputPass());
+const grade = new ShaderPass({
+  uniforms: { tDiffuse: { value: null }, uSeed: { value: 0 }, uRes: { value: new THREE.Vector2(W, H) }, uVig: { value: 0.4 }, uGrain: { value: 0.045 } },
+  vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }',
+  fragmentShader: `uniform sampler2D tDiffuse; uniform float uSeed, uVig, uGrain; uniform vec2 uRes; varying vec2 vUv;
+    float hash(vec2 p){ vec3 p3 = fract(vec3(p.xyx) * .1031); p3 += dot(p3, p3.yzx + 33.33); return fract((p3.x + p3.y) * p3.z); }
+    void main(){ vec3 c = texture2D(tDiffuse, vUv).rgb; vec2 q = (vUv - 0.5) * vec2(uRes.x / uRes.y, 1.0) * 1.55;
+      c *= mix(1.0 - uVig, 1.0, smoothstep(0.95, 0.25, length(q)));
+      float l = dot(c, vec3(0.299, 0.587, 0.114));
+      float n = hash(vUv * uRes + uSeed * 17.0) + hash(vUv * uRes * 0.5 + uSeed * 3.1) - 1.0;
+      c += n * uGrain * (1.0 - 0.65 * l); gl_FragColor = vec4(clamp(c, 0.0, 1.0), 1.0); }`,
+});
+composer.addPass(grade);
+
+// ------------------------------------------------------------------ overlay text: "[y:word]" = yellow, r red, b blue, g green
+const esc = s => String(s).replace(/[&<>]/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[ch]));
+const markup = s => esc(s || '').replace(/\[([yrbg]):([^\]]+)\]/g, '<span class="c$1">$2</span>').replace(/\n/g, '<br>');
+function handheld(t, seed) {
+  const r = mulberry32(seed), out = [];
+  for (let k = 0; k < 6; k++) { let v = 0; for (const f of [0.31, 0.73, 1.37]) v += Math.sin(t * Math.PI * 2 * f * (0.8 + r() * 0.4) + r() * 6.28) / 3; out.push(v); }
+  return out;
+}
+let SHOT = null, SET = null, SEED = 1;
+window.setup = function setup(shot, opts = {}) {
+  if (opts.width && opts.height && (opts.width !== W || opts.height !== H)) {
+    W = opts.width | 0; H = opts.height | 0; renderer.setSize(W, H); composer.setSize(W, H); bloom.setSize(W, H);
+    grade.uniforms.uRes.value.set(W, H); camera.aspect = W / H; sizeOverlay();
+  }
+  SHOT = shot || {}; const kp = SHOT.kit_params || {};
+  if (!SETS[kp.set]) console.error(`[kit puzzle] shot ${SHOT.id}: unknown set "${kp.set}" (valid: ${Object.keys(SETS).join(', ')})`);
+  SET = SETS[kp.set] || SETS.room;
+  if (kp.view && !SET.views[kp.view]) console.error(`[kit puzzle] shot ${SHOT.id}: unknown view "${kp.view}" for set ${kp.set} (valid: ${Object.keys(SET.views).join(', ')})`);
+  for (const s of Object.values(SETS)) s.g.visible = s === SET;
+  scene.fog = SET.fog[1] ? new THREE.FogExp2(SET.fog[0], SET.fog[1]) : null;
+  scene.background = new THREE.Color(SET.bg);
+  renderer.toneMappingExposure = SET.exposure; scene.environmentIntensity = SET.env; bloom.strength = SET.bloomK;
+  SEED = 1337 + (SHOT.id || 0) * 7919;
+  document.getElementById('head').innerHTML = markup(SHOT.headline);
+  document.getElementById('cap').innerHTML = markup(SHOT.caption);
+  ov.style.display = kp.bare || kp.cover ? 'none' : 'block'; cv.style.display = kp.cover ? 'block' : 'none';
+  if (kp.cover) { document.getElementById('cvk').innerHTML = markup(kp.cover.kicker); document.getElementById('cvt').innerHTML = markup(kp.cover.title);
+    document.getElementById('cvs').innerHTML = markup(kp.cover.sub); document.getElementById('cvc').innerHTML = (kp.cover.chips || []).map(c => `<span>${esc(c)}</span>`).join(''); }
+  window.renderAt(0);
+  return { set: kp.set, width: W, height: H };
+};
+window.renderAt = function renderAt(t) {
+  if (!SHOT) window.setup({ id: 0, seconds: 3, kit_params: { set: 'room' } });
+  const kp = SHOT.kit_params || {}, dur = Math.max(0.001, SHOT.seconds || 3), u = clamp(t / dur, 0, 1);
+  SET.update(t + (kp.toff || 0), u, kp);
+  if (kp.lyrics) {         // karaoke: the bar's phrases, the one being said in yellow, the ones to come dim
+    document.getElementById('cap').innerHTML = kp.lyrics.map(l => {
+      const st = t >= l.end ? 'color:#fff' : t >= l.t ? 'color:#ffc21a;font-size:1.12em' : 'color:#ffffff55';
+      return `<span style="${st}">${esc(l.text)}</span>`; }).join(' ');
+  }
+  const v = SET.views[kp.view] || Object.values(SET.views)[0], a = v.a, b = v.b, e = u;
+  const pos = V(lerp(a[0], b[0], e), lerp(a[1], b[1], e), lerp(a[2], b[2], e)), tg = V(lerp(a[3], b[3], e), lerp(a[4], b[4], e), lerp(a[5], b[5], e));
+  if (SET.ortho) {                                   // 2.5D: isometric orthographic camera, a[6] = frustum height
+    if (SET.follow != null) { const dy = SET.follow + 0.25 - tg.y; pos.y += dy; tg.y += dy; }   // camera rides with a falling egg
+    const fh = lerp(a[6], b[6], ease(e)) + (kp.fov || 0), fw = fh * W / H;
+    Object.assign(ocam, { left: -fw / 2, right: fw / 2, top: fh / 2, bottom: -fh / 2 }); ocam.updateProjectionMatrix();
+    ocam.position.copy(pos); ocam.up.set(0, 1, 0); ocam.lookAt(tg); RP.camera = ocam;
+    grade.uniforms.uSeed.value = (Math.round(t * 1000) % 9973) + (SEED % 997); drawOverlay(t, kp); composer.render(); return;
+  }
+  RP.camera = camera;
+  camera.fov = lerp(a[6], b[6], e) + (kp.fov || 0); camera.aspect = W / H; camera.updateProjectionMatrix();
+  const dist = pos.distanceTo(tg), amp = clamp(dist * 0.005, 0.0015, 0.02), hh = handheld(t, SEED + 101);
+  camera.position.copy(pos).add(V(hh[0] * amp, hh[1] * amp, hh[2] * amp)); camera.up.set(0, 1, 0); camera.lookAt(tg);
+  camera.rotateX(hh[3] * 0.003); camera.rotateY(hh[4] * 0.003); camera.rotateZ(hh[5] * 0.0035);
+  grade.uniforms.uSeed.value = (Math.round(t * 1000) % 9973) + (SEED % 997);
+  drawOverlay(t, kp);
+  composer.render();
+};
+window.__SETS = SETS;
+window.KIT = { name: 'puzzle', sets: Object.fromEntries(Object.entries(SETS).map(([k, s]) => [k, Object.keys(s.views)])) };
+try {
+  window.setup({ id: 0, seconds: 3, kit_params: { set: qs.get('set') || 'room', view: qs.get('view') || undefined } });
+  window.__kitReady({ ok: true });
+} catch (e) { window.__kitFail(e); throw e; }
+</script>
+</body>
+</html>

@@ -1,0 +1,93 @@
+{
+  "title": "Ctrl+Z",
+  "language": "en",
+  "genre": "cinematic-story",
+  "target_seconds": 60,
+  "lines": [
+    {
+      "id": 1,
+      "text": "Every deadline night feels endless. Mine actually was.",
+      "beat": "meme",
+      "scene_break": false,
+      "headline": "The night that never ended"
+    },
+    {
+      "id": 2,
+      "text": "11:59 PM. I hit send. One word comes back: Rejected.",
+      "beat": "sting",
+      "scene_break": false,
+      "headline": "Rejected."
+    },
+    {
+      "id": 3,
+      "text": "I blink, and it's 9 PM again. Would you take a redo? Tell me below.",
+      "beat": "sting",
+      "scene_break": false,
+      "headline": null
+    },
+    {
+      "id": 4,
+      "text": "I got 48 of them. And one thing never changed.",
+      "beat": "open_loop",
+      "scene_break": true,
+      "headline": "48 loops"
+    },
+    {
+      "id": 5,
+      "text": "Loop 2, I fixed the fonts. Loop 9, new slides. Loop 31, perfect. Still rejected.",
+      "beat": "explain",
+      "scene_break": false,
+      "headline": "Loop 31"
+    },
+    {
+      "id": 6,
+      "text": "Then I noticed. 10:14 PM, a call from Dad. Every loop, I swiped it away.",
+      "beat": "open_loop_2",
+      "scene_break": true,
+      "headline": "10:14 PM. Dad."
+    },
+    {
+      "id": 7,
+      "text": "Loop 48. 10:14. I picked up.",
+      "beat": "payoff",
+      "scene_break": true,
+      "headline": null
+    },
+    {
+      "id": 8,
+      "text": "Nothing was wrong. He was pulling down his shutter, and wanted to hear my voice first.",
+      "beat": "payoff",
+      "scene_break": true,
+      "headline": null
+    },
+    {
+      "id": 9,
+      "text": "\"Have you eaten?\" he asked. That was the whole call. I said yes, over cold coffee.",
+      "beat": "payoff",
+      "scene_break": false,
+      "headline": null
+    },
+    {
+      "id": 10,
+      "text": "At 11:59, I hit send. Rejected, again. Then the clock turned 12:00.",
+      "beat": "payoff",
+      "scene_break": true,
+      "headline": "12:00 AM"
+    },
+    {
+      "id": 11,
+      "text": "The loop was never about the deck. It was about the call I kept declining.",
+      "beat": "payoff",
+      "scene_break": false,
+      "headline": null
+    },
+    {
+      "id": 12,
+      "text": "So whose call are you sending to voicemail tonight?",
+      "beat": "cta",
+      "scene_break": true,
+      "headline": "Whose call?"
+    }
+  ],
+  "punchline_card": "Call him back."
+}

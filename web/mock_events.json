@@ -1,0 +1,1168 @@
+{
+ "_comment": "Mock SSE replay for web/ ?mock=1, recorded from a real STUB_AGENTS=1 run (T-031). Each entry: at_ms after start, event = one `step` event (docs/decisions.md SSE contract, T-029 extension, T-033 kinds). Frames: web/mock/*.jpg; the video is not bundled.",
+ "film": {
+  "id": "mock-upi",
+  "prompt": "Explain where my UPI money goes when it says payment pending",
+  "tier": "draft"
+ },
+ "events": [
+  {
+   "at_ms": 9,
+   "event": {
+    "film_id": "mock-upi",
+    "step": "writer",
+    "status": "running",
+    "seconds": 0.0,
+    "cost_inr": 0.0,
+    "data": {
+     "film_cost_inr": 0.0
+    }
+   }
+  },
+  {
+   "at_ms": 9,
+   "event": {
+    "film_id": "mock-upi",
+    "step": "writer",
+    "status": "done",
+    "seconds": 0.002,
+    "cost_inr": 0.0,
+    "data": {
+     "script": {
+      "title": "Where your UPI money goes when it says pending",
+      "language": "en",
+      "genre": "3d-explainer",
+      "target_seconds": 35.0,
+      "punchline_card": "Not lost. Just waiting to be matched.",
+      "lines": [
+       {
+        "id": 1,
+        "beat": "meme",
+        "scene_break": false,
+        "headline": "Faster than gossip",
+        "text": "UPI travels faster than gossip."
+       },
+       {
+        "id": 2,
+        "beat": "sting",
+        "scene_break": true,
+        "headline": "Payment pending",
+        "text": "Until the day it says payment pending, and the shopkeeper just stares at you."
+       },
+       {
+        "id": 3,
+        "beat": "sting",
+        "scene_break": false,
+        "headline": null,
+        "text": "Has that happened to you? Tell me in the comments."
+       },
+       {
+        "id": 4,
+        "beat": "open_loop",
+        "scene_break": true,
+        "headline": null,
+        "text": "The twist: your money isn't lost. It's waiting to be matched."
+       },
+       {
+        "id": 5,
+        "beat": "open_loop_2",
+        "scene_break": true,
+        "headline": null,
+        "text": "So when it stays pending, who sends your money back, and how fast?"
+       },
+       {
+        "id": 6,
+        "beat": "payoff",
+        "scene_break": true,
+        "headline": "Reconciliation",
+        "text": "Reconciliation. Every failed debit gets reversed automatically."
+       },
+       {
+        "id": 7,
+        "beat": "payoff",
+        "scene_break": false,
+        "headline": "1 day or 5 days",
+        "text": "RBI rule: back in 1 day between people, 5 days when you paid a shop."
+       },
+       {
+        "id": 8,
+        "beat": "cta",
+        "scene_break": true,
+        "headline": null,
+        "text": "How long did your stuck payment take to come back? Comment below."
+       }
+      ]
+     },
+     "fallback": null,
+     "stub": true,
+     "film_cost_inr": 0.0
+    }
+   }
+  },
+  {
+   "at_ms": 9,
+   "event": {
+    "film_id": "mock-upi",
+    "step": "voice",
+    "status": "running",
+    "seconds": 0.0,
+    "cost_inr": 0.0,
+    "data": {
+     "film_cost_inr": 0.0
+    }
+   }
+  },
+  {
+   "at_ms": 647,
+   "event": {
+    "film_id": "mock-upi",
+    "step": "voice",
+    "status": "done",
+    "seconds": 0.708,
+    "cost_inr": 0.0,
+    "data": {
+     "voice": {
+      "provider": "kokoro",
+      "total_seconds": 30.588,
+      "lines": [
+       {
+        "line_id": 1,
+        "start": 0.0,
+        "seconds": 2.02,
+        "audio_url": "/jobs/mock-upi/audio/line_01.wav"
+       },
+       {
+        "line_id": 2,
+        "start": 2.62,
+        "seconds": 3.816,
+        "audio_url": "/jobs/mock-upi/audio/line_02.wav"
+       },
+       {
+        "line_id": 3,
+        "start": 6.696,
+        "seconds": 2.459,
+        "audio_url": "/jobs/mock-upi/audio/line_03.wav"
+       },
+       {
+        "line_id": 4,
+        "start": 9.755,
+        "seconds": 3.27,
+        "audio_url": "/jobs/mock-upi/audio/line_04.wav"
+       },
+       {
+        "line_id": 5,
+        "start": 13.625,
+        "seconds": 3.404,
+        "audio_url": "/jobs/mock-upi/audio/line_05.wav"
+       },
+       {
+        "line_id": 6,
+        "start": 17.629,
+        "seconds": 4.097,
+        "audio_url": "/jobs/mock-upi/audio/line_06.wav"
+       },
+       {
+        "line_id": 7,
+        "start": 21.986,
+        "seconds": 4.643,
+        "audio_url": "/jobs/mock-upi/audio/line_07.wav"
+       },
+       {
+        "line_id": 8,
+        "start": 27.229,
+        "seconds": 3.359,
+        "audio_url": "/jobs/mock-upi/audio/line_08.wav"
+       }
+      ],
+      "voice_url": "/jobs/mock-upi/voice.wav",
+      "shorten_rounds": 0,
+      "line_fallbacks": [],
+      "fallback": null
+     },
+     "film_cost_inr": 0.0
+    }
+   }
+  },
+  {
+   "at_ms": 647,
+   "event": {
+    "film_id": "mock-upi",
+    "step": "director",
+    "status": "running",
+    "seconds": 0.0,
+    "cost_inr": 0.0,
+    "data": {
+     "film_cost_inr": 0.0
+    }
+   }
+  },
+  {
+   "at_ms": 652,
+   "event": {
+    "film_id": "mock-upi",
+    "step": "director",
+    "status": "done",
+    "seconds": 0.005,
+    "cost_inr": 0.0,
+    "data": {
+     "shots": [
+      {
+       "id": 1,
+       "line_id": 1,
+       "engine": "3d",
+       "location": "office",
+       "camera": "closeup",
+       "start": 0.0,
+       "seconds": 2.5,
+       "subject": "a phone's UPI success tick flashing past a buzzing family WhatsApp group on a second phone",
+       "headline": "Faster than gossip"
+      },
+      {
+       "id": 2,
+       "line_id": 2,
+       "engine": "3d",
+       "location": "shop",
+       "camera": "pov",
+       "start": 2.5,
+       "seconds": 4.07,
+       "subject": "a phone held over a kirana counter showing 'Payment pending'",
+       "headline": "Payment pending"
+      },
+      {
+       "id": 3,
+       "line_id": 3,
+       "engine": "motion",
+       "location": "free",
+       "camera": "pushin",
+       "start": 6.57,
+       "seconds": 2.88,
+       "subject": "comment bubble with 'Has this happened to you?' and a reply cursor",
+       "headline": null
+      },
+      {
+       "id": 4,
+       "line_id": 4,
+       "engine": "3d",
+       "location": "office",
+       "camera": "overhead",
+       "start": 9.45,
+       "seconds": 3.87,
+       "subject": "a phone face-up on a sofa cushion with an empty wallet beside it",
+       "headline": null
+      },
+      {
+       "id": 5,
+       "line_id": 5,
+       "engine": "motion",
+       "location": "free",
+       "camera": "closeup",
+       "start": 13.32,
+       "seconds": 4.01,
+       "subject": "a thumb tapping Pay and a sealed envelope leaving the phone",
+       "headline": "A message, not money"
+      },
+      {
+       "id": 6,
+       "line_id": 6,
+       "engine": "3d",
+       "location": "office",
+       "camera": "wide",
+       "start": 17.33,
+       "seconds": 4.53,
+       "subject": "NPCI switch as a glowing central rack with generic UPI app phones wired into it",
+       "headline": "NPCI switch"
+      },
+      {
+       "id": 7,
+       "line_id": 7,
+       "engine": "3d",
+       "location": "office",
+       "camera": "closeup",
+       "start": 21.86,
+       "seconds": 2.53,
+       "subject": "a phone showing a chat's 'last seen' next to a bank stopwatch already stopped",
+       "headline": null
+      },
+      {
+       "id": 8,
+       "line_id": 7,
+       "engine": "motion",
+       "location": "free",
+       "camera": "pushin",
+       "start": 24.39,
+       "seconds": 2.54,
+       "subject": "balance check tick stamped on a bank ledger card",
+       "headline": null
+      },
+      {
+       "id": 9,
+       "line_id": 8,
+       "engine": "3d",
+       "location": "office",
+       "camera": "closeup",
+       "start": 26.93,
+       "seconds": 3.66,
+       "subject": "your bank's ledger counter ticking down by the amount",
+       "headline": "Debit, then credit"
+      }
+     ],
+     "fallback": null,
+     "kit_fit": [
+      "shot 1: office has no prop 'phone_2', dropped from props_on",
+      "shot 1: office has no prop 'street_lamp', dropped from props_on",
+      "shot 2: shop has no prop 'shop_counter', dropped from props_on",
+      "shot 2: shop has no prop 'qr_standee', dropped from props_on",
+      "shot 4: office has no prop 'wallet', dropped from props_on",
+      "shot 4: office has no prop 'sofa', dropped from props_on",
+      "shot 6: office has no prop 'server_rack', dropped from props_on",
+      "shot 6: office has no prop 'cable_bundle', dropped from props_on",
+      "shot 6: office has no prop 'phone_wall', dropped from props_on",
+      "shot 7: office has no prop 'stopwatch', dropped from props_on",
+      "shot 7: office has no prop 'sofa', dropped from props_off",
+      "shot 9: office has no prop 'ledger_screen', dropped from props_on",
+      "shot 9: office has no prop 'desk', dropped from props_on"
+     ],
+     "film_cost_inr": 0.0
+    }
+   }
+  },
+  {
+   "at_ms": 653,
+   "event": {
+    "film_id": "mock-upi",
+    "step": "scenes",
+    "status": "running",
+    "seconds": 0.0,
+    "cost_inr": 0.0,
+    "data": {
+     "shots": 9,
+     "film_cost_inr": 0.0
+    }
+   }
+  },
+  {
+   "at_ms": 655,
+   "event": {
+    "film_id": "mock-upi",
+    "step": "critic",
+    "status": "running",
+    "seconds": 0.0,
+    "cost_inr": 0.0,
+    "data": {
+     "shots": 9,
+     "max_retries": 2,
+     "tier": "draft",
+     "seeded_flaw_shot": 1,
+     "seeded_flaw_reason": null,
+     "film_cost_inr": 0.0
+    }
+   }
+  },
+  {
+   "at_ms": 9112,
+   "event": {
+    "film_id": "mock-upi",
+    "step": "scenes",
+    "status": "done",
+    "seconds": 8.46,
+    "cost_inr": 0.0,
+    "data": {
+     "shots": 9,
+     "film_cost_inr": 0.0
+    }
+   }
+  },
+  {
+   "at_ms": 9112,
+   "event": {
+    "film_id": "mock-upi",
+    "step": "critic",
+    "status": "progress",
+    "seconds": 0.0,
+    "cost_inr": 0.0,
+    "data": {
+     "kind": "verdict",
+     "event_id": "1:a1",
+     "shot": {
+      "id": 1,
+      "attempt": 1,
+      "engine": "3d",
+      "thumb_url": "mock/shot_01_a1.jpg",
+      "fix_note": "show phone: the phone the line is about is missing from the shot"
+     },
+     "verdict": {
+      "shot_id": 1,
+      "verdict": "reject",
+      "attempt": 1,
+      "problems": [
+       "wrong_subject"
+      ],
+      "fix_note": "show phone: the phone the line is about is missing from the shot",
+      "scores": {
+       "matches_voice_line": 2,
+       "subject_visible": 1,
+       "composition": 4,
+       "realism": 4
+      },
+      "frame_url": "mock/shot_01_a1.jpg",
+      "before_url": null,
+      "sheet_url": null,
+      "flagged": false,
+      "final": false,
+      "kind": "verdict"
+     },
+     "qc": {
+      "problems": [
+       "wrong_subject"
+      ],
+      "notes": [
+       "the phone is not on screen in any frame"
+      ]
+     },
+     "change": {
+      "param": "kit_params.props_off",
+      "before": [
+       "phone"
+      ],
+      "after": null,
+      "prop": "phone",
+      "source": "fix_note",
+      "fix_note": "show phone: the phone the line is about is missing from the shot"
+     },
+     "reasons": [
+      "score under the draft bar (3): matches_voice_line=2, subject_visible=1",
+      "numeric QC: the phone is not on screen in any frame"
+     ],
+     "seeded_flaw": "seeded flaw (demo mode): phone hidden on attempt 1",
+     "critic_fallback": null,
+     "render_error": null,
+     "fallback": null,
+     "film_cost_inr": 0.0
+    }
+   }
+  },
+  {
+   "at_ms": 9113,
+   "event": {
+    "film_id": "mock-upi",
+    "step": "critic",
+    "status": "progress",
+    "seconds": 0.0,
+    "cost_inr": 0.0,
+    "data": {
+     "kind": "verdict",
+     "event_id": "2:a1",
+     "shot": {
+      "id": 2,
+      "attempt": 1,
+      "engine": "3d",
+      "thumb_url": "mock/shot_02_a1.jpg",
+      "fix_note": null
+     },
+     "verdict": {
+      "shot_id": 2,
+      "verdict": "pass",
+      "attempt": 1,
+      "problems": [],
+      "fix_note": "",
+      "scores": {
+       "matches_voice_line": 5,
+       "subject_visible": 5,
+       "composition": 4,
+       "realism": 5
+      },
+      "frame_url": "mock/shot_02_a1.jpg",
+      "before_url": null,
+      "sheet_url": null,
+      "flagged": false,
+      "final": true,
+      "kind": "verdict"
+     },
+     "qc": {
+      "problems": [],
+      "notes": []
+     },
+     "change": null,
+     "reasons": [],
+     "seeded_flaw": null,
+     "critic_fallback": null,
+     "render_error": null,
+     "fallback": null,
+     "film_cost_inr": 0.0
+    }
+   }
+  },
+  {
+   "at_ms": 9113,
+   "event": {
+    "film_id": "mock-upi",
+    "step": "critic",
+    "status": "progress",
+    "seconds": 0.0,
+    "cost_inr": 0.0,
+    "data": {
+     "kind": "verdict",
+     "event_id": "3:a1",
+     "shot": {
+      "id": 3,
+      "attempt": 1,
+      "engine": "motion",
+      "thumb_url": "mock/shot_03_a1.jpg",
+      "fix_note": null
+     },
+     "verdict": {
+      "shot_id": 3,
+      "verdict": "pass",
+      "attempt": 1,
+      "problems": [],
+      "fix_note": "",
+      "scores": {
+       "matches_voice_line": 5,
+       "subject_visible": 5,
+       "composition": 4,
+       "realism": 5
+      },
+      "frame_url": "mock/shot_03_a1.jpg",
+      "before_url": null,
+      "sheet_url": null,
+      "flagged": false,
+      "final": true,
+      "kind": "verdict"
+     },
+     "qc": {
+      "problems": [],
+      "notes": []
+     },
+     "change": null,
+     "reasons": [],
+     "seeded_flaw": null,
+     "critic_fallback": null,
+     "render_error": null,
+     "fallback": null,
+     "film_cost_inr": 0.0
+    }
+   }
+  },
+  {
+   "at_ms": 9114,
+   "event": {
+    "film_id": "mock-upi",
+    "step": "critic",
+    "status": "progress",
+    "seconds": 0.0,
+    "cost_inr": 0.0,
+    "data": {
+     "kind": "verdict",
+     "event_id": "4:a1",
+     "shot": {
+      "id": 4,
+      "attempt": 1,
+      "engine": "3d",
+      "thumb_url": "mock/shot_04_a1.jpg",
+      "fix_note": null
+     },
+     "verdict": {
+      "shot_id": 4,
+      "verdict": "pass",
+      "attempt": 1,
+      "problems": [],
+      "fix_note": "",
+      "scores": {
+       "matches_voice_line": 5,
+       "subject_visible": 5,
+       "composition": 4,
+       "realism": 5
+      },
+      "frame_url": "mock/shot_04_a1.jpg",
+      "before_url": null,
+      "sheet_url": null,
+      "flagged": false,
+      "final": true,
+      "kind": "verdict"
+     },
+     "qc": {
+      "problems": [],
+      "notes": []
+     },
+     "change": null,
+     "reasons": [],
+     "seeded_flaw": null,
+     "critic_fallback": null,
+     "render_error": null,
+     "fallback": null,
+     "film_cost_inr": 0.0
+    }
+   }
+  },
+  {
+   "at_ms": 9114,
+   "event": {
+    "film_id": "mock-upi",
+    "step": "critic",
+    "status": "progress",
+    "seconds": 0.0,
+    "cost_inr": 0.0,
+    "data": {
+     "kind": "verdict",
+     "event_id": "5:a1",
+     "shot": {
+      "id": 5,
+      "attempt": 1,
+      "engine": "motion",
+      "thumb_url": "mock/shot_05_a1.jpg",
+      "fix_note": null
+     },
+     "verdict": {
+      "shot_id": 5,
+      "verdict": "pass",
+      "attempt": 1,
+      "problems": [],
+      "fix_note": "",
+      "scores": {
+       "matches_voice_line": 5,
+       "subject_visible": 5,
+       "composition": 4,
+       "realism": 5
+      },
+      "frame_url": "mock/shot_05_a1.jpg",
+      "before_url": null,
+      "sheet_url": null,
+      "flagged": false,
+      "final": true,
+      "kind": "verdict"
+     },
+     "qc": {
+      "problems": [],
+      "notes": []
+     },
+     "change": null,
+     "reasons": [],
+     "seeded_flaw": null,
+     "critic_fallback": null,
+     "render_error": null,
+     "fallback": null,
+     "film_cost_inr": 0.0
+    }
+   }
+  },
+  {
+   "at_ms": 9116,
+   "event": {
+    "film_id": "mock-upi",
+    "step": "critic",
+    "status": "progress",
+    "seconds": 0.0,
+    "cost_inr": 0.0,
+    "data": {
+     "kind": "verdict",
+     "event_id": "6:a1",
+     "shot": {
+      "id": 6,
+      "attempt": 1,
+      "engine": "3d",
+      "thumb_url": "mock/shot_06_a1.jpg",
+      "fix_note": "dolly -0.4: pull back so the phone is fully in frame"
+     },
+     "verdict": {
+      "shot_id": 6,
+      "verdict": "reject",
+      "attempt": 1,
+      "problems": [
+       "wrong_subject"
+      ],
+      "fix_note": "dolly -0.4: pull back so the phone is fully in frame",
+      "scores": {
+       "matches_voice_line": 2,
+       "subject_visible": 1,
+       "composition": 4,
+       "realism": 4
+      },
+      "frame_url": "mock/shot_06_a1.jpg",
+      "before_url": null,
+      "sheet_url": null,
+      "flagged": false,
+      "final": false,
+      "kind": "verdict"
+     },
+     "qc": {
+      "problems": [
+       "wrong_subject"
+      ],
+      "notes": [
+       "the phone is not on screen in any frame"
+      ]
+     },
+     "change": {
+      "param": "kit_params.camera_offset.dolly",
+      "before": null,
+      "after": -0.4,
+      "source": "fix_note",
+      "fix_note": "dolly -0.4: pull back so the phone is fully in frame"
+     },
+     "reasons": [
+      "score under the draft bar (3): matches_voice_line=2, subject_visible=1",
+      "numeric QC: the phone is not on screen in any frame"
+     ],
+     "seeded_flaw": null,
+     "critic_fallback": null,
+     "render_error": null,
+     "fallback": null,
+     "film_cost_inr": 0.0
+    }
+   }
+  },
+  {
+   "at_ms": 9116,
+   "event": {
+    "film_id": "mock-upi",
+    "step": "critic",
+    "status": "progress",
+    "seconds": 0.0,
+    "cost_inr": 0.0,
+    "data": {
+     "kind": "verdict",
+     "event_id": "7:a1",
+     "shot": {
+      "id": 7,
+      "attempt": 1,
+      "engine": "3d",
+      "thumb_url": "mock/shot_07_a1.jpg",
+      "fix_note": null
+     },
+     "verdict": {
+      "shot_id": 7,
+      "verdict": "pass",
+      "attempt": 1,
+      "problems": [],
+      "fix_note": "",
+      "scores": {
+       "matches_voice_line": 5,
+       "subject_visible": 5,
+       "composition": 4,
+       "realism": 5
+      },
+      "frame_url": "mock/shot_07_a1.jpg",
+      "before_url": null,
+      "sheet_url": null,
+      "flagged": false,
+      "final": true,
+      "kind": "verdict"
+     },
+     "qc": {
+      "problems": [],
+      "notes": []
+     },
+     "change": null,
+     "reasons": [],
+     "seeded_flaw": null,
+     "critic_fallback": null,
+     "render_error": null,
+     "fallback": null,
+     "film_cost_inr": 0.0
+    }
+   }
+  },
+  {
+   "at_ms": 9117,
+   "event": {
+    "film_id": "mock-upi",
+    "step": "critic",
+    "status": "progress",
+    "seconds": 0.0,
+    "cost_inr": 0.0,
+    "data": {
+     "kind": "verdict",
+     "event_id": "8:a1",
+     "shot": {
+      "id": 8,
+      "attempt": 1,
+      "engine": "motion",
+      "thumb_url": "mock/shot_08_a1.jpg",
+      "fix_note": null
+     },
+     "verdict": {
+      "shot_id": 8,
+      "verdict": "pass",
+      "attempt": 1,
+      "problems": [],
+      "fix_note": "",
+      "scores": {
+       "matches_voice_line": 5,
+       "subject_visible": 5,
+       "composition": 4,
+       "realism": 5
+      },
+      "frame_url": "mock/shot_08_a1.jpg",
+      "before_url": null,
+      "sheet_url": null,
+      "flagged": false,
+      "final": true,
+      "kind": "verdict"
+     },
+     "qc": {
+      "problems": [],
+      "notes": []
+     },
+     "change": null,
+     "reasons": [],
+     "seeded_flaw": null,
+     "critic_fallback": null,
+     "render_error": null,
+     "fallback": null,
+     "film_cost_inr": 0.0
+    }
+   }
+  },
+  {
+   "at_ms": 9117,
+   "event": {
+    "film_id": "mock-upi",
+    "step": "critic",
+    "status": "progress",
+    "seconds": 0.0,
+    "cost_inr": 0.0,
+    "data": {
+     "kind": "verdict",
+     "event_id": "9:a1",
+     "shot": {
+      "id": 9,
+      "attempt": 1,
+      "engine": "3d",
+      "thumb_url": "mock/shot_09_a1.jpg",
+      "fix_note": null
+     },
+     "verdict": {
+      "shot_id": 9,
+      "verdict": "pass",
+      "attempt": 1,
+      "problems": [],
+      "fix_note": "",
+      "scores": {
+       "matches_voice_line": 5,
+       "subject_visible": 5,
+       "composition": 4,
+       "realism": 5
+      },
+      "frame_url": "mock/shot_09_a1.jpg",
+      "before_url": null,
+      "sheet_url": null,
+      "flagged": false,
+      "final": true,
+      "kind": "verdict"
+     },
+     "qc": {
+      "problems": [],
+      "notes": []
+     },
+     "change": null,
+     "reasons": [],
+     "seeded_flaw": null,
+     "critic_fallback": null,
+     "render_error": null,
+     "fallback": null,
+     "film_cost_inr": 0.0
+    }
+   }
+  },
+  {
+   "at_ms": 11905,
+   "event": {
+    "film_id": "mock-upi",
+    "step": "critic",
+    "status": "progress",
+    "seconds": 0.0,
+    "cost_inr": 0.0,
+    "data": {
+     "kind": "verdict",
+     "event_id": "1:a2",
+     "shot": {
+      "id": 1,
+      "attempt": 2,
+      "engine": "3d",
+      "thumb_url": "mock/shot_01_a2.jpg",
+      "fix_note": null
+     },
+     "verdict": {
+      "shot_id": 1,
+      "verdict": "pass",
+      "attempt": 2,
+      "problems": [],
+      "fix_note": "",
+      "scores": {
+       "matches_voice_line": 5,
+       "subject_visible": 5,
+       "composition": 4,
+       "realism": 5
+      },
+      "frame_url": "mock/shot_01_a2.jpg",
+      "before_url": "mock/shot_01_a1.jpg",
+      "sheet_url": null,
+      "flagged": false,
+      "final": true,
+      "kind": "verdict"
+     },
+     "qc": {
+      "problems": [],
+      "notes": []
+     },
+     "change": null,
+     "reasons": [],
+     "seeded_flaw": null,
+     "critic_fallback": null,
+     "render_error": null,
+     "fallback": null,
+     "film_cost_inr": 0.0
+    }
+   }
+  },
+  {
+   "at_ms": 11908,
+   "event": {
+    "film_id": "mock-upi",
+    "step": "critic",
+    "status": "progress",
+    "seconds": 0.0,
+    "cost_inr": 0.0,
+    "data": {
+     "kind": "verdict",
+     "event_id": "6:a2",
+     "shot": {
+      "id": 6,
+      "attempt": 2,
+      "engine": "3d",
+      "thumb_url": "mock/shot_06_a2.jpg",
+      "fix_note": "dolly -0.4: pull back so the phone is fully in frame"
+     },
+     "verdict": {
+      "shot_id": 6,
+      "verdict": "reject",
+      "attempt": 2,
+      "problems": [
+       "wrong_subject"
+      ],
+      "fix_note": "dolly -0.4: pull back so the phone is fully in frame",
+      "scores": {
+       "matches_voice_line": 2,
+       "subject_visible": 1,
+       "composition": 4,
+       "realism": 4
+      },
+      "frame_url": "mock/shot_06_a2.jpg",
+      "before_url": "mock/shot_06_a1.jpg",
+      "sheet_url": null,
+      "flagged": false,
+      "final": false,
+      "kind": "verdict"
+     },
+     "qc": {
+      "problems": [
+       "wrong_subject"
+      ],
+      "notes": [
+       "the phone is not on screen in any frame"
+      ]
+     },
+     "change": {
+      "param": "kit_params.camera_offset.dolly",
+      "before": -0.4,
+      "after": -0.8,
+      "source": "fix_note",
+      "fix_note": "dolly -0.4: pull back so the phone is fully in frame"
+     },
+     "reasons": [
+      "score under the draft bar (3): matches_voice_line=2, subject_visible=1",
+      "numeric QC: the phone is not on screen in any frame"
+     ],
+     "seeded_flaw": null,
+     "critic_fallback": null,
+     "render_error": null,
+     "fallback": null,
+     "film_cost_inr": 0.0
+    }
+   }
+  },
+  {
+   "at_ms": 13775,
+   "event": {
+    "film_id": "mock-upi",
+    "step": "critic",
+    "status": "progress",
+    "seconds": 0.0,
+    "cost_inr": 0.0,
+    "data": {
+     "kind": "verdict",
+     "event_id": "6:a3",
+     "shot": {
+      "id": 6,
+      "attempt": 3,
+      "engine": "3d",
+      "thumb_url": "mock/shot_06_a3.jpg",
+      "fix_note": "dolly -0.4: pull back so the phone is fully in frame"
+     },
+     "verdict": {
+      "shot_id": 6,
+      "verdict": "reject",
+      "attempt": 3,
+      "problems": [
+       "wrong_subject"
+      ],
+      "fix_note": "dolly -0.4: pull back so the phone is fully in frame",
+      "scores": {
+       "matches_voice_line": 2,
+       "subject_visible": 1,
+       "composition": 4,
+       "realism": 4
+      },
+      "frame_url": "mock/shot_06_a3.jpg",
+      "before_url": "mock/shot_06_a2.jpg",
+      "sheet_url": null,
+      "flagged": true,
+      "final": true,
+      "kind": "verdict"
+     },
+     "qc": {
+      "problems": [
+       "wrong_subject"
+      ],
+      "notes": [
+       "the phone is not on screen in any frame"
+      ]
+     },
+     "change": null,
+     "reasons": [
+      "score under the draft bar (3): matches_voice_line=2, subject_visible=1",
+      "numeric QC: the phone is not on screen in any frame"
+     ],
+     "seeded_flaw": null,
+     "critic_fallback": null,
+     "render_error": null,
+     "fallback": null,
+     "film_cost_inr": 0.0
+    }
+   }
+  },
+  {
+   "at_ms": 13776,
+   "event": {
+    "film_id": "mock-upi",
+    "step": "critic",
+    "status": "done",
+    "seconds": 13.124,
+    "cost_inr": 0.0,
+    "data": {
+     "rejects": 4,
+     "retries": 3,
+     "flagged_shots": [
+      6
+     ],
+     "shots": 9,
+     "film_cost_inr": 0.0
+    }
+   }
+  },
+  {
+   "at_ms": 13777,
+   "event": {
+    "film_id": "mock-upi",
+    "step": "editor",
+    "status": "running",
+    "seconds": 0.0,
+    "cost_inr": 0.0,
+    "data": {
+     "film_cost_inr": 0.0
+    }
+   }
+  },
+  {
+   "at_ms": 32355,
+   "event": {
+    "film_id": "mock-upi",
+    "step": "editor",
+    "status": "progress",
+    "seconds": 18.577,
+    "cost_inr": 0.0,
+    "data": {
+     "render": {
+      "frames": 734,
+      "procs": 4,
+      "kits": {
+       "office": 410,
+       "shop": 98,
+       "motion": 226
+      },
+      "wall_seconds": 18.49,
+      "fps": 39.69
+     },
+     "film_cost_inr": 0.0
+    }
+   }
+  },
+  {
+   "at_ms": 40774,
+   "event": {
+    "film_id": "mock-upi",
+    "step": "editor",
+    "status": "done",
+    "seconds": 26.995,
+    "cost_inr": 0.0,
+    "data": {
+     "video_url": "/jobs/mock-upi/final.mp4",
+     "qc": {
+      "ok": true,
+      "lufs": -15.3,
+      "lufs_ok": true,
+      "true_peak": -1.5,
+      "duration": 30.625,
+      "frames": 735,
+      "voice_clipped_seconds": 0.0,
+      "lufs_extra_passes": 0
+     },
+     "film_cost_inr": 0.0
+    }
+   }
+  },
+  {
+   "at_ms": 40774,
+   "event": {
+    "film_id": "mock-upi",
+    "step": "film",
+    "status": "done",
+    "seconds": 40.838,
+    "cost_inr": 0.0,
+    "data": {
+     "steps": [
+      "writer",
+      "voice",
+      "director",
+      "scenes",
+      "critic",
+      "editor"
+     ],
+     "video_url": "/jobs/mock-upi/final.mp4",
+     "poster_url": "/jobs/mock-upi/poster.jpg",
+     "film_seconds": 30.625,
+     "fallback": false,
+     "fallbacks": [],
+     "flagged_shots": [
+      6
+     ],
+     "rejects": 4,
+     "seeded_flaw_shot": 1,
+     "title": "Where your UPI money goes when it says pending",
+     "cost_url": "/jobs/mock-upi/cost.json",
+     "qc": {
+      "ok": true,
+      "lufs": -15.3,
+      "lufs_ok": true,
+      "true_peak": -1.5,
+      "duration": 30.625,
+      "frames": 735,
+      "voice_clipped_seconds": 0.0,
+      "lufs_extra_passes": 0
+     },
+     "stub": true
+    }
+   }
+  }
+ ]
+}

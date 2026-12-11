@@ -1,0 +1,125 @@
+{
+ "out": "reel_scb/rap2",
+ "bpm": 90,
+ "swing": 0.08,
+ "intro_bars": 1,
+ "stop": [
+  3
+ ],
+ "outro_beats": 2,
+ "bars": [
+  [
+   {
+    "at": 0,
+    "len": 4,
+    "say": "[excited] फ़ेल क्लोज़्ड",
+    "cap": "Fail closed",
+    "dbl": false
+   },
+   {
+    "at": 4,
+    "len": 4,
+    "say": "[direct] शक हुआ",
+    "cap": "shak hua",
+    "dbl": false
+   },
+   {
+    "at": 8,
+    "len": 4,
+    "say": "[direct] दरवाज़ा",
+    "cap": "darwaza",
+    "dbl": false
+   },
+   {
+    "at": 12,
+    "len": 4,
+    "say": "[excited] बंद!",
+    "cap": "BAND!",
+    "dbl": true
+   }
+  ],
+  [
+   {
+    "at": 0,
+    "len": 4,
+    "say": "[excited] फ़ेल ओपन",
+    "cap": "Fail open",
+    "dbl": false
+   },
+   {
+    "at": 4,
+    "len": 4,
+    "say": "[playful] feed चले",
+    "cap": "feed chale",
+    "dbl": false
+   },
+   {
+    "at": 8,
+    "len": 4,
+    "say": "[playful] risk है",
+    "cap": "risk hai",
+    "dbl": false
+   },
+   {
+    "at": 12,
+    "len": 4,
+    "say": "[excited] चंद!",
+    "cap": "CHAND!",
+    "dbl": true
+   }
+  ],
+  [
+   {
+    "at": 0,
+    "len": 4,
+    "say": "[direct] Kill switch",
+    "cap": "Kill switch",
+    "dbl": false
+   },
+   {
+    "at": 4,
+    "len": 4,
+    "say": "[direct] रखो तैयार",
+    "cap": "rakho taiyaar",
+    "dbl": true
+   },
+   {
+    "at": 8,
+    "len": 4,
+    "say": "[direct] Branch चालू",
+    "cap": "branch chaalu",
+    "dbl": false
+   },
+   {
+    "at": 12,
+    "len": 4,
+    "say": "[excited] fallback हर बार!",
+    "cap": "fallback har baar!",
+    "dbl": true
+   }
+  ],
+  [
+   {
+    "at": 0,
+    "len": 4,
+    "say": "[curious] वापसी?",
+    "cap": "Waapsi?",
+    "dbl": false
+   },
+   {
+    "at": 4,
+    "len": 4,
+    "say": "[whispers] धीरे-धीरे",
+    "cap": "dheere-dheere",
+    "dbl": false
+   },
+   {
+    "at": 8,
+    "len": 8,
+    "say": "[excited] Paced and coordinated!",
+    "cap": "PACED AND COORDINATED!",
+    "dbl": true
+   }
+  ]
+ ]
+}

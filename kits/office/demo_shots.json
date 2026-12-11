@@ -1,0 +1,20 @@
+{
+  "film": { "title": "Office kit demo: late night before a deadline", "aspect": "9:16", "target_seconds": 15, "tier": "draft" },
+  "shots": [
+    { "id": 1, "line_id": 1, "engine": "3d", "location": "office", "camera": "wide", "start": 0, "seconds": 5,
+      "subject": "a person alone at an office desk at night, monitor and desk lamp on, city through the window",
+      "prompt": "establishing wide of the after-hours office desk",
+      "kit_params": { "time_of_day": "night", "props_on": null, "props_off": null, "screen_text": "Deadline: 9 AM", "notes": "monitor and phone both show screen_text" },
+      "ref_image": null, "headline": "9 PM. Still at the *office*." },
+    { "id": 2, "line_id": 2, "engine": "3d", "location": "office", "camera": "closeup", "start": 5, "seconds": 5,
+      "subject": "the phone on its stand showing the deadline",
+      "prompt": "close-up of the phone lock screen",
+      "kit_params": { "time_of_day": "night", "props_on": null, "props_off": null, "screen_text": "Deadline: 9 AM", "notes": null },
+      "ref_image": null, "headline": null },
+    { "id": 3, "line_id": 3, "engine": "3d", "location": "office", "camera": "overhead", "start": 10, "seconds": 5,
+      "subject": "the desk from above: hands on keyboard and phone, mug, legal pad, monitor",
+      "prompt": "top-down on the desk",
+      "kit_params": { "time_of_day": "night", "props_on": null, "props_off": null, "screen_text": "Deadline: 9 AM", "notes": null },
+      "ref_image": null, "headline": "3 slides left. *8 hours*." }
+  ]
+}

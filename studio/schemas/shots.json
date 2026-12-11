@@ -1,0 +1,74 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "shots",
+  "description": "Director output, cut to measured audio. Every shot 2.5-5 s.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["film", "shots"],
+  "properties": {
+    "film": {
+      "type": "object", "additionalProperties": false,
+      "required": ["title", "aspect", "target_seconds", "tier"],
+      "properties": {
+        "title": { "type": "string" },
+        "aspect": { "const": "9:16" },
+        "target_seconds": { "type": "number", "minimum": 15, "maximum": 65 },
+        "tier": { "type": "string", "enum": ["draft", "standard", "hero"] }
+      }
+    },
+    "shots": {
+      "type": "array", "minItems": 3,
+      "items": {
+        "type": "object", "additionalProperties": false,
+        "required": ["id", "line_id", "engine", "location", "camera", "start", "seconds", "subject", "prompt", "ref_image"],
+        "properties": {
+          "id": { "type": "integer", "minimum": 1 },
+          "line_id": { "type": "integer", "minimum": 1 },
+          "engine": { "type": "string", "enum": ["3d", "motion", "generated"] },
+          "location": { "type": "string", "enum": ["office", "street", "control_room", "living_room", "lab", "shop", "world", "free"] },
+          "camera": { "type": "string", "enum": ["wide", "overhead", "pov", "closeup", "low", "tracking", "pushin"] },
+          "start": { "type": "number", "minimum": 0, "description": "seconds from film start, from the voice timeline" },
+          "seconds": { "type": "number", "minimum": 2.5, "maximum": 5 },
+          "subject": { "type": "string", "minLength": 1, "description": "what must be visible on screen" },
+          "prompt": { "type": "string", "description": "generated: clip prompt; motion: layout brief; 3d: free-text notes" },
+          "kit_params": {
+            "description": "3d only (null for motion/generated). Field names provisional until the T-004 kit contract (kits/_template/README.md) merges.",
+            "anyOf": [
+              {
+                "type": "object", "additionalProperties": false,
+                "required": ["time_of_day", "props_on", "props_off", "screen_text", "notes"],
+                "properties": {
+                  "time_of_day": { "anyOf": [{ "type": "string", "enum": ["day", "golden_hour", "dusk", "night"] }, { "type": "null" }], "description": "lighting preset; null = kit default" },
+                  "props_on": { "anyOf": [{ "type": "array", "items": { "type": "string", "minLength": 1 } }, { "type": "null" }], "description": "kit prop ids to show; null = kit default" },
+                  "props_off": { "anyOf": [{ "type": "array", "items": { "type": "string", "minLength": 1 } }, { "type": "null" }], "description": "kit prop ids to hide; null = none" },
+                  "screen_text": { "anyOf": [{ "type": "string", "maxLength": 60 }, { "type": "null" }], "description": "text on the in-scene phone/monitor; null = none" },
+                  "screen_sub": { "x-builder-only": true, "anyOf": [{ "type": "string", "maxLength": 80 }, { "type": "null" }], "description": "second line under screen_text on the in-scene phone/monitor (kits office, shop, _template); optional, left out of the Director's API schema; null = kit default" },
+                  "notes": { "anyOf": [{ "type": "string", "maxLength": 200 }, { "type": "null" }], "description": "free-text staging notes for the scene builder" },
+                  "camera_offset": {
+                    "x-builder-only": true,
+                    "description": "Written by the Scene builder from a Critic fix_note, never by the Director (validate.schema()/api_schema() leave it out). Relative nudge on top of the camera preset (kits/_template/README.md): dolly m (+ closer), height m (camera y), pan deg (+ aim right), fov_delta deg (+ wider); null = no nudge.",
+                    "anyOf": [
+                      {
+                        "type": "object", "additionalProperties": false,
+                        "properties": {
+                          "dolly": { "anyOf": [{ "type": "number" }, { "type": "null" }] },
+                          "height": { "anyOf": [{ "type": "number" }, { "type": "null" }] },
+                          "pan": { "anyOf": [{ "type": "number" }, { "type": "null" }] },
+                          "fov_delta": { "anyOf": [{ "type": "number" }, { "type": "null" }] }
+                        }
+                      },
+                      { "type": "null" }
+                    ]
+                  }
+                }
+              },
+              { "type": "null" }
+            ]
+          },
+          "ref_image": { "anyOf": [{ "type": "string" }, { "type": "null" }], "description": "path or URL of a reference image; null = none" },
+          "headline": { "anyOf": [{ "type": "string", "maxLength": 40 }, { "type": "null" }], "description": "on-screen headline; null = none" }
+        }
+      }
+    }
+  }
+}

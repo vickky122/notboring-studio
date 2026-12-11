@@ -1,0 +1,30 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "script",
+  "description": "Writer output. 12-14 lines for a 60 s film; fewer for shorter samples.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["title", "language", "genre", "target_seconds", "lines"],
+  "properties": {
+    "title": { "type": "string", "minLength": 1 },
+    "language": { "type": "string", "enum": ["en", "hi"] },
+    "genre": { "type": "string", "enum": ["3d-explainer", "motion-graphics", "cinematic-story", "presenter"] },
+    "target_seconds": { "type": "number", "minimum": 15, "maximum": 65 },
+    "lines": {
+      "type": "array", "minItems": 4, "maxItems": 14,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "text", "beat", "scene_break"],
+        "properties": {
+          "id": { "type": "integer", "minimum": 1 },
+          "text": { "type": "string", "minLength": 1, "maxLength": 160 },
+          "beat": { "type": "string", "enum": ["meme", "sting", "open_loop", "explain", "gag", "open_loop_2", "payoff", "cta"] },
+          "scene_break": { "type": "boolean", "description": "true = longer gap (0.4-0.8 s) before this line" },
+          "headline": { "anyOf": [{ "type": "string", "maxLength": 40 }, { "type": "null" }], "description": "Optional on-screen headline for this line; null = none" }
+        }
+      }
+    },
+    "punchline_card": { "anyOf": [{ "type": "string", "maxLength": 60 }, { "type": "null" }], "description": "Optional ~2.5 s silent end card; null = none" }
+  }
+}

@@ -1,0 +1,269 @@
+{
+ "out": "raps/lb",
+ "bpm": 96,
+ "swing": 0.12,
+ "intro_bars": 1,
+ "stop_tail": [
+  3
+ ],
+ "crash": [
+  4
+ ],
+ "outro_beats": 2,
+ "title": "🚦 Load balancer ke [y:4 tareeke]",
+ "intro": "Ek server, laakh request 😵",
+ "intro_icon": "💥",
+ "icons": [
+  "💥",
+  "🛺",
+  "🔁",
+  "🏋️",
+  "🚦",
+  "🛡️",
+  "🍽️",
+  "🪪"
+ ],
+ "accent": "#42e08a",
+ "bars": [
+  [
+   {
+    "at": 0,
+    "len": 4,
+    "say": "[excited] लाख रिक्वेस्ट",
+    "cap": "Laakh request",
+    "dbl": false
+   },
+   {
+    "at": 4,
+    "len": 4,
+    "say": "[excited] एक सर्वर",
+    "cap": "ek server",
+    "dbl": false
+   },
+   {
+    "at": 8,
+    "len": 4,
+    "say": "[direct] पे पड़ी",
+    "cap": "pe padi",
+    "dbl": false
+   },
+   {
+    "at": 12,
+    "len": 3,
+    "say": "[direct] भारी",
+    "cap": "BHAARI",
+    "dbl": true
+   }
+  ],
+  [
+   {
+    "at": 0,
+    "len": 4,
+    "say": "[direct] आगे खड़ा",
+    "cap": "Aage khada",
+    "dbl": false
+   },
+   {
+    "at": 4,
+    "len": 4,
+    "say": "[direct] लोड बैलेंसर",
+    "cap": "load balancer",
+    "dbl": false
+   },
+   {
+    "at": 8,
+    "len": 4,
+    "say": "[playful] बाँटे ऑटो",
+    "cap": "baante auto",
+    "dbl": false
+   },
+   {
+    "at": 12,
+    "len": 4,
+    "say": "[playful] सवारी",
+    "cap": "SAWAARI",
+    "dbl": true
+   }
+  ],
+  [
+   {
+    "at": 0,
+    "len": 4,
+    "say": "[direct] राउंड रॉबिन",
+    "cap": "Round robin",
+    "dbl": false
+   },
+   {
+    "at": 4,
+    "len": 4,
+    "say": "[direct] एक एक करके",
+    "cap": "ek ek karke",
+    "dbl": false
+   },
+   {
+    "at": 8,
+    "len": 4,
+    "say": "[direct] बिना रुके",
+    "cap": "bina ruke",
+    "dbl": false
+   },
+   {
+    "at": 12,
+    "len": 4,
+    "say": "[excited] सबकी बारी",
+    "cap": "sabki BAARI",
+    "dbl": true
+   }
+  ],
+  [
+   {
+    "at": 0,
+    "len": 4,
+    "say": "[direct] वेटेड में",
+    "cap": "Weighted mein",
+    "dbl": false
+   },
+   {
+    "at": 4,
+    "len": 4,
+    "say": "[direct] बड़ा सर्वर",
+    "cap": "bada server",
+    "dbl": false
+   },
+   {
+    "at": 8,
+    "len": 4,
+    "say": "[direct] ज़्यादा लेता",
+    "cap": "zyaada leta",
+    "dbl": false
+   },
+   {
+    "at": 12,
+    "len": 4,
+    "say": "[excited] ज़िम्मेदारी",
+    "cap": "ZIMMEDAARI",
+    "dbl": true
+   }
+  ],
+  [
+   {
+    "at": 0,
+    "len": 4,
+    "say": "[excited] राउंड रॉबिन",
+    "cap": "Round robin",
+    "dbl": false
+   },
+   {
+    "at": 4,
+    "len": 3,
+    "say": "[excited] वेटेड",
+    "cap": "weighted",
+    "dbl": false
+   },
+   {
+    "at": 8,
+    "len": 4,
+    "say": "[excited] लीस्ट कनेक्शन",
+    "cap": "least connection",
+    "dbl": false
+   },
+   {
+    "at": 12,
+    "len": 4,
+    "say": "[excited] आईपी हैश",
+    "cap": "IP HASH",
+    "dbl": true
+   }
+  ],
+  [
+   {
+    "at": 0,
+    "len": 4,
+    "say": "[excited] चार तरीके",
+    "cap": "Chaar tareeke",
+    "dbl": false
+   },
+   {
+    "at": 4,
+    "len": 4,
+    "say": "[excited] एक ही काम",
+    "cap": "ek hi kaam",
+    "dbl": false
+   },
+   {
+    "at": 8,
+    "len": 4,
+    "say": "[excited] कोई सर्वर",
+    "cap": "koi server",
+    "dbl": false
+   },
+   {
+    "at": 12,
+    "len": 4,
+    "say": "[excited] ना हो क्रैश!",
+    "cap": "na ho CRASH!",
+    "dbl": true
+   }
+  ],
+  [
+   {
+    "at": 0,
+    "len": 4,
+    "say": "[direct] लीस्ट कनेक्शन",
+    "cap": "Least connection",
+    "dbl": false
+   },
+   {
+    "at": 4,
+    "len": 4,
+    "say": "[playful] शादी बुफ़े",
+    "cap": "shaadi buffet",
+    "dbl": false
+   },
+   {
+    "at": 8,
+    "len": 4,
+    "say": "[playful] जो काउंटर",
+    "cap": "jo counter",
+    "dbl": false
+   },
+   {
+    "at": 12,
+    "len": 3,
+    "say": "[playful] ख़ाली",
+    "cap": "KHAALI",
+    "dbl": true
+   }
+  ],
+  [
+   {
+    "at": 0,
+    "len": 4,
+    "say": "[direct] आईपी हैश",
+    "cap": "IP hash",
+    "dbl": false
+   },
+   {
+    "at": 4,
+    "len": 4,
+    "say": "[direct] सेम यूज़र",
+    "cap": "same user",
+    "dbl": false
+   },
+   {
+    "at": 8,
+    "len": 4,
+    "say": "[direct] सेम सर्वर",
+    "cap": "same server",
+    "dbl": false
+   },
+   {
+    "at": 12,
+    "len": 3,
+    "say": "[excited] दे ताली!",
+    "cap": "de TAALI!",
+    "dbl": true
+   }
+  ]
+ ]
+}

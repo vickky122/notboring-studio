@@ -1,0 +1,28 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "verdict",
+  "description": "Critic output, one per shot attempt.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["shot_id", "verdict", "scores", "problems", "fix_note", "attempt"],
+  "properties": {
+    "shot_id": { "type": "integer", "minimum": 1 },
+    "verdict": { "type": "string", "enum": ["pass", "reject"] },
+    "scores": {
+      "type": "object", "additionalProperties": false,
+      "required": ["matches_voice_line", "subject_visible", "composition", "realism"],
+      "properties": {
+        "matches_voice_line": { "type": "integer", "minimum": 0, "maximum": 5 },
+        "subject_visible": { "type": "integer", "minimum": 0, "maximum": 5 },
+        "composition": { "type": "integer", "minimum": 0, "maximum": 5 },
+        "realism": { "type": "integer", "minimum": 0, "maximum": 5 }
+      }
+    },
+    "problems": {
+      "type": "array", "uniqueItems": true,
+      "items": { "type": "string", "enum": ["occlusion", "cropped_subject", "text_collision", "empty_or_dark", "wrong_subject", "artifact", "too_still", "text_mismatch"] }
+    },
+    "fix_note": { "type": "string", "maxLength": 200, "description": "one concrete sentence; empty string on pass" },
+    "attempt": { "type": "integer", "minimum": 1, "maximum": 3 }
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "permissions": {
+    "allow": [
+      "Read", "Edit", "Write",
+      "Bash(pytest:*)", "Bash(python -m studio.*)", "Bash(python studio/*)",
+      "Bash(node studio/render/*)", "Bash(ffmpeg:*)", "Bash(ffprobe:*)",
+      "Bash(ls:*)", "Bash(cat:*)",
+      "Bash(git status)", "Bash(git diff:*)", "Bash(git log:*)", "Bash(git add:*)", "Bash(git commit:*)"
+    ],
+    "ask": [
+      "Bash(pip install:*)", "Bash(npm install:*)", "Bash(npm i:*)", "Bash(git merge:*)", "Bash(git worktree:*)"
+    ],
+    "deny": [
+      "Bash(rm -rf:*)", "Bash(git push:*)", "Bash(curl:*)", "Read(.env)", "Read(./.env)"
+    ]
+  }
+}

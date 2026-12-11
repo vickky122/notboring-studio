@@ -1,0 +1,198 @@
+{
+ "out": "reel_scb/rap3",
+ "bpm": 96,
+ "swing": 0.12,
+ "intro_bars": 1,
+ "stop_tail": [
+  3
+ ],
+ "crash": [
+  4
+ ],
+ "outro_beats": 2,
+ "roots": [
+  55.0,
+  43.65,
+  49.0,
+  41.2
+ ],
+ "bars": [
+  [
+   {
+    "at": 0,
+    "len": 4,
+    "say": "[excited] फ़ेल क्लोज़्ड",
+    "cap": "Fail closed —",
+    "dbl": false
+   },
+   {
+    "at": 4,
+    "len": 4,
+    "say": "[direct] शक हुआ तो",
+    "cap": "shak hua toh",
+    "dbl": false
+   },
+   {
+    "at": 8,
+    "len": 4,
+    "say": "[direct] सब कुछ",
+    "cap": "sab kuch",
+    "dbl": false
+   },
+   {
+    "at": 12,
+    "len": 3,
+    "say": "[excited] रोको!",
+    "cap": "ROKO!",
+    "dbl": true
+   }
+  ],
+  [
+   {
+    "at": 0,
+    "len": 3,
+    "say": "[excited] फ़ेल ओपन",
+    "cap": "Fail open —",
+    "dbl": false
+   },
+   {
+    "at": 3,
+    "len": 4,
+    "say": "[playful] रिस्क कम",
+    "cap": "risk kam?",
+    "dbl": false
+   },
+   {
+    "at": 7,
+    "len": 5,
+    "say": "[playful] तो चलने दो",
+    "cap": "toh chalne do",
+    "dbl": false
+   },
+   {
+    "at": 12,
+    "len": 4,
+    "say": "[excited] मत रोको!",
+    "cap": "MAT ROKO!",
+    "dbl": true
+   }
+  ],
+  [
+   {
+    "at": 0,
+    "len": 7,
+    "say": "[direct] किल स्विच बनाओ",
+    "cap": "Kill switch banao,",
+    "dbl": false
+   },
+   {
+    "at": 8,
+    "len": 4,
+    "say": "[direct] पहले से",
+    "cap": "pehle se",
+    "dbl": false
+   },
+   {
+    "at": 12,
+    "len": 3,
+    "say": "[excited] तैयार!",
+    "cap": "TAIYAAR!",
+    "dbl": true
+   }
+  ],
+  [
+   {
+    "at": 0,
+    "len": 4,
+    "say": "[direct] ब्रांच खुली",
+    "cap": "Branch khuli,",
+    "dbl": false
+   },
+   {
+    "at": 4,
+    "len": 4,
+    "say": "[direct] फ़ोन बैंकिंग",
+    "cap": "phone banking —",
+    "dbl": false
+   },
+   {
+    "at": 8,
+    "len": 4,
+    "say": "[direct] फ़ॉलबैक हर",
+    "cap": "fallback har",
+    "dbl": false
+   },
+   {
+    "at": 12,
+    "len": 4,
+    "say": "[excited] बार!",
+    "cap": "BAAR!",
+    "dbl": true
+   }
+  ],
+  [
+   {
+    "at": 0,
+    "len": 3,
+    "say": "[curious] वापसी",
+    "cap": "Waapsi?",
+    "dbl": false
+   },
+   {
+    "at": 4,
+    "len": 4,
+    "say": "[direct] एक-एक",
+    "cap": "ek-ek",
+    "dbl": false
+   },
+   {
+    "at": 8,
+    "len": 4,
+    "say": "[direct] करके सब कुछ",
+    "cap": "karke sab kuch",
+    "dbl": false
+   },
+   {
+    "at": 12,
+    "len": 3,
+    "say": "[excited] खोल!",
+    "cap": "KHOL!",
+    "dbl": true
+   }
+  ],
+  [
+   {
+    "at": 0,
+    "len": 8,
+    "say": "[excited] पेस्ड एंड को-ऑर्डिनेटेड",
+    "cap": "\"Paced and coordinated\" —",
+    "dbl": false
+   },
+   {
+    "at": 8,
+    "len": 4,
+    "say": "[direct] यही है",
+    "cap": "yahi hai",
+    "dbl": false
+   },
+   {
+    "at": 12,
+    "len": 3,
+    "say": "[excited] बोल!",
+    "cap": "BOL!",
+    "dbl": true
+   }
+  ]
+ ],
+ "title": "🎤 Fail closed · [y:rap]",
+ "icons": [
+  "🔒",
+  "🟢",
+  "🛑",
+  "🏦",
+  "🔁",
+  "🐢"
+ ],
+ "intro": "Bank ne plug kheencha 🔌",
+ "intro_icon": "🏦"
+}

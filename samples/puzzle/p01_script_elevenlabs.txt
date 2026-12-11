@@ -1,0 +1,15 @@
+[curious] Interview का सवाल: 100 floors की building... [dramatic] और हाथ में सिर्फ़ 2 अंडे।
+[matter-of-fact] एक खास floor है। उसके ऊपर से गिराओ, तो अंडा फूटता है... नीचे से नहीं। [curious] सबसे बुरी किस्मत में भी, कम से कम कितने drops में वो floor मिलेगा?
+[whispers] ज़्यादातर लोग, पहले ही drop पर गलती कर देते हैं। [sighs] मैंने भी की।
+[confident] मैंने सोचा, easy है! सीधा आधे पे, 50 से गिराया...<break time="0.3s" /> [shocked] और अंडा फूट गया।
+[nervous] अब सिर्फ़ 1 अंडा बचा। तो पहले floor से, एक-एक करके ऊपर। [frustrated] किस्मत खराब हो, तो कुल 50 drops!
+[laughs] Interviewer बोला: 50 नहीं, इससे बहुत कम। [excited] बोलो, कितने drops?<break time="0.3s" /> 3... 2... 1...<break time="0.3s" /> [direct] Video pause करो, और सोचो, तुम्हारा plan क्या है?<break time="0.6s" />
+[excited] जवाब है 14! [curious] Plan सुनो: पहला अंडा floors skip करता है... 14, फिर 27, और ऐसे ही ऊपर। जहाँ फूटा, वहाँ दूसरा अंडा, नीचे के floors एक-एक करके।
+[matter-of-fact] 14 पे फूटा? तो दूसरा अंडा, 1 से 13 तक। 13 drops, पहला मिलाकर... 14।
+[curious] नहीं फूटा? तो 13 ऊपर, 27 पे। वहाँ फूटा? तो 15 से 26, 12 drops। [excited] 2 पहले के मिलाकर, फिर भी 14!
+[intrigued] हर drop के बाद, jump एक floor छोटा। क्योंकि एक drop तो खर्च हो गया। इसलिए 14 से ऊपर, कभी नहीं।
+[curious] पर 13 क्यों नहीं? 13, 12, 11... सब जोड़ो, तो सिर्फ़ 91 floors। [playful] 100 तक पहुँचते ही नहीं!
+[whispers] और असली बात...<break time="0.3s" /> [dramatic] ये puzzle नहीं, engineering है।
+[direct] 1000 commits में एक bug है। Git bisect आधे commits काटता है, फिर आधे... [excited] सिर्फ़ 10 tests में bug मिल गया!
+[playful] Rule याद रखो: test सस्ता हो, तो बीच से आधा काटो। गलती महँगी हो, तो jumps छोटे करते जाओ।
+[curious] तुम्हारा पहला जवाब क्या था... और क्यों? [excited] कल मिलते हैं, नए puzzle के साथ!

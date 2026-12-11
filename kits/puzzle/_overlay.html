@@ -1,0 +1,142 @@
+// ================================================================== 2D layer over any scene: diagrams, counters, countdown
+// kit_params.draw = [{op, t0, ...}] drawn into the full-frame SVG (#dg, 1080x1920 user units); kit_params.countdown = {t0, n}
+const SVGF = 'Helvetica Neue, Helvetica, Arial, sans-serif';
+const T = (x, y, s, txt, { fill = '#fff', w = 800, anchor = 'middle', op = 1, font = SVGF, stroke = '' } = {}) =>
+  `<text x="${x}" y="${y}" font-family="${font}" font-weight="${w}" font-size="${s}" fill="${fill}" text-anchor="${anchor}" opacity="${op}" ${stroke ? `stroke="${stroke}" stroke-width="${s * 0.08}" paint-order="stroke"` : ''}>${esc(txt)}</text>`;
+const pop = (t, t0, d = 0.25) => { const k = clamp((t - t0) / d, 0, 1); return k === 0 ? 0 : 1 + 0.25 * Math.sin(k * Math.PI) * (1 - k) + (k < 1 ? (k - 1) * 0.2 : 0); };
+const OPS = {
+  ladder(t, d) {            // drop floors appearing one by one down the right side, with the step size
+    let s = `<rect x="700" y="560" width="330" height="${70 + d.steps.length * 62}" rx="28" fill="#0b1020cc" stroke="#ffffff30"/>`;
+    s += T(865, 615, 34, d.title || 'DROP FLOORS', { fill: '#ffc21a', font: 'Menlo, monospace' });
+    d.steps.forEach((f, i) => {
+      const tt = d.t0 + i * (d.dt || 0.3), k = clamp((t - tt) / 0.2, 0, 1); if (!k) return;
+      const prev = i ? d.steps[i - 1] : 0, y = 675 + i * 62;
+      s += T(780, y, 44, String(f), { fill: '#fff', op: k, anchor: 'start' });
+      s += T(1000, y, 32, `+${f - prev}`, { fill: '#42e08a', op: k * 0.9, anchor: 'end', w: 700 });
+    });
+    return s;
+  },
+  bars(t, d) {              // 14+13+..+1 stacked against a line at 100
+    const n = d.n || 14, x0 = 110, y0 = 1380, unit = 7.2, bw = 860 / n; let sum = 0, s = '';
+    s += `<rect x="70" y="${y0 - 105 * unit - 120}" width="940" height="${105 * unit + 190}" rx="30" fill="#0b1020d9"/>`;
+    for (let i = 0; i < n; i++) {
+      const v = n - i, tt = d.t0 + i * (d.dt || 0.12), k = clamp((t - tt) / 0.18, 0, 1); if (!k) continue; sum += v;
+      const h = sum * unit * k, x = x0 + i * bw;
+      s += `<rect x="${x}" y="${y0 - h}" width="${bw - 6}" height="${h}" rx="6" fill="${sum >= 100 ? '#42e08a' : '#3db8ff'}"/>`;
+      s += T(x + bw / 2 - 3, y0 + 40, 26, String(v), { fill: '#ffffffaa', w: 700 });
+    }
+    const ly = y0 - 100 * unit;
+    s += `<line x1="90" x2="990" y1="${ly}" y2="${ly}" stroke="#ff5a4d" stroke-width="5" stroke-dasharray="18 12"/>` + T(980, ly - 16, 32, '100 floors', { fill: '#ff5a4d', anchor: 'end' });
+    const done = t >= d.t0 + (n - 1) * (d.dt || 0.12) + 0.18;
+    s += T(540, y0 - 105 * unit - 50, 64, `TOTAL = ${sum}` + (done ? (sum >= 100 ? '  ✅' : '  ❌') : ''), { fill: sum >= 100 ? '#42e08a' : done ? '#ff5a4d' : '#fff', w: 900 });
+    return s;
+  },
+  commits(t, d) {           // bottom panel: a row of commits, bisect halves the range each step
+    const n = d.n || 16, bug = d.bug ?? 11, x0 = 80, w = 920, cw = w / n, y = d.y || 1330; let lo = 0, hi = n - 1, step = 0;
+    const steps = Math.floor(clamp((t - d.t0) / (d.dt || 0.55), 0, 5));
+    let s = `<rect x="0" y="${y - 260}" width="1080" height="520" fill="#0b1020f2"/>` + T(540, y - 190, 40, d.title || 'git bisect: 1000 commits → ~10 tests', { fill: '#ffc21a', font: 'Menlo, monospace', w: 700 });
+    for (step = 0; step < steps && lo < hi; step++) { const mid = (lo + hi) >> 1; if (bug <= mid) hi = mid; else lo = mid + 1; }
+    for (let i = 0; i < n; i++) {
+      const inR = i >= lo && i <= hi, isBug = i === bug && lo === hi;
+      s += `<rect x="${x0 + i * cw + 4}" y="${y - 40}" width="${cw - 8}" height="80" rx="12" fill="${isBug ? '#ff5a4d' : inR ? (i >= bug ? '#ff5a4d88' : '#42e08a') : '#ffffff1a'}"/>`;
+    }
+    s += `<path d="M${x0 + lo * cw} ${y + 60} L${x0 + lo * cw} ${y + 80} L${x0 + (hi + 1) * cw} ${y + 80} L${x0 + (hi + 1) * cw} ${y + 60}" stroke="#ffc21a" stroke-width="6" fill="none"/>`;
+    s += T(540, y + 150, 46, lo === hi ? `Bug mila: ${steps} tests` : `Test #${steps + 1}: aadha kaato`, { fill: lo === hi ? '#ff5a4d' : '#fff' });
+    return s;
+  },
+  counter(t, d) {           // a big counter ticking from..to (e.g. drops climbing to 50)
+    const k = clamp((t - d.t0) / (d.dur || 2), 0, 1), v = Math.round(d.from + (d.to - d.from) * k);
+    return `<rect x="${d.x - 210}" y="${d.y - 120}" width="420" height="190" rx="30" fill="#0b1020d0" stroke="${d.color || '#ff5a4d'}" stroke-width="4"/>`
+      + T(d.x, d.y - 60, 34, d.label || 'DROPS', { fill: '#ffffffaa', font: 'Menlo, monospace', w: 700 }) + T(d.x, d.y + 40, 110, String(v), { fill: d.color || '#ff5a4d', w: 900 });
+  },
+  eggs(t, d) {              // HUD: eggs left (scaled 1.6x)
+    let s = `<g transform="translate(${d.x} ${d.y}) scale(1.6) translate(${-d.x} ${-d.y})">` + `<rect x="${d.x - 20}" y="${d.y - 70}" width="${70 * d.total + 40}" height="110" rx="24" fill="#0b1020c0"/>`;
+    for (let i = 0; i < d.total; i++) {
+      const broken = (d.broken || [])[i] != null && t >= d.broken[i], x = d.x + 35 + i * 70;
+      s += `<ellipse cx="${x}" cy="${d.y - 15}" rx="24" ry="31" fill="${broken ? '#ffffff30' : '#f3e6d2'}"/>`;
+      if (broken) s += `<path d="M${x - 26} ${d.y - 45} L${x + 26} ${d.y + 15} M${x + 26} ${d.y - 45} L${x - 26} ${d.y + 15}" stroke="#ff5a4d" stroke-width="7"/>`;
+    }
+    return s + '</g>';
+  },
+  strike(t, d) {            // big word, then a red line through it
+    const k = clamp((t - (d.t1 ?? d.t0 + 0.6)) / 0.3, 0, 1), sc = pop(t, d.t0) || 0, hw = Math.min(500, d.text.length * (d.size || 110) * 0.33 + 20);
+    if (!sc) return '';
+    return `<g transform="translate(540 ${d.y || 900}) scale(${sc})">` + T(0, 0, d.size || 110, d.text, { fill: '#fff', w: 900, stroke: '#000a' })
+      + `<line x1="${-hw}" x2="${-hw + 2 * hw * k}" y1="${-(d.size || 110) * 0.33}" y2="-34" stroke="#ff5a4d" stroke-width="18" stroke-linecap="round"/></g>`;
+  },
+  stamp(t, d) {             // kinetic words stamped in on the beat
+    const sc = pop(t, d.t0); if (!sc) return '';
+    return `<g transform="translate(${d.x || 540} ${d.y || 900}) scale(${sc}) rotate(${d.rot || -3})">` + T(0, 0, d.size || 96, d.text, { fill: d.color || '#ffc21a', w: 900, stroke: '#000c' }) + '</g>';
+  },
+  meter(t, d) {             // "worst case" meter filling, ending on a pulsing "?"
+    const k = clamp((t - d.t0) / (d.dur || 1.6), 0, 1), q = 1 + 0.08 * Math.sin(t * 8);
+    return `<rect x="140" y="${d.y - 40}" width="800" height="80" rx="40" fill="#ffffff20"/><rect x="140" y="${d.y - 40}" width="${800 * k}" height="80" rx="40" fill="#ff5a4d"/>`
+      + T(540, d.y - 70, 40, d.label || 'WORST CASE DROPS', { fill: '#ffffffcc', font: 'Menlo, monospace', w: 700 })
+      + `<g transform="translate(540 ${d.y + 230}) scale(${q})">` + T(0, 0, 220, '?', { fill: '#ffc21a', w: 900, stroke: '#000a' }) + '</g>';
+  },
+  sets(t, d) {              // taster -> bottles table; d.rows = [[label, [bottles]]], d.mark = bottle to ring, d.sick = [bool]
+    let s = `<rect x="70" y="${d.y - 90}" width="940" height="${110 + d.rows.length * 130}" rx="30" fill="#0b1020e0"/>`;
+    s += T(540, d.y - 30, 40, d.title || 'KAUN KYA CHAKHEGA', { fill: '#ffc21a', font: 'Menlo, monospace', w: 700 });
+    d.rows.forEach(([lab, list], i) => {
+      const tt = d.t0 + i * (d.dt || 0.8), k = clamp((t - tt) / 0.25, 0, 1); if (!k) return; const y = d.y + 70 + i * 130;
+      const sick = d.sick && t >= (d.sickT ?? 1e9) ? d.sick[i] : null;
+      s += T(150, y, 52, lab, { fill: sick == null ? '#fff' : sick ? '#ff5a4d' : '#42e08a', w: 900, op: k });
+      if (sick != null) s += T(250, y, 52, sick ? '🤢' : '🙂', { op: k });
+      list.forEach((n, j) => { const x = 360 + j * 150, mk = d.mark === n && t >= (d.markT ?? 1e9);
+        s += `<rect x="${x - 55}" y="${y - 55}" width="110" height="80" rx="18" fill="${mk ? '#ff5a4d' : '#ffffff18'}" opacity="${k}"/>` + T(x, y + 2, 52, String(n), { op: k, w: 900 }); });
+    });
+    return s;
+  },
+  double(t, d) {            // tasters -> bottles doubling, rows appear one by one
+    const rows = d.rows || [[1, 2], [2, 4], [3, 8], [4, 16], [5, 32], [6, 64], [7, 128], [8, 256], [9, 512], [10, 1024]];
+    let s = `<rect x="110" y="${d.y - 80}" width="860" height="${60 + rows.length * 66}" rx="30" fill="#0b1020e0"/>`;
+    s += T(330, d.y - 25, 34, 'TASTERS', { fill: '#ffc21a', font: 'Menlo, monospace', w: 700 }) + T(720, d.y - 25, 34, 'BOTTLES', { fill: '#ffc21a', font: 'Menlo, monospace', w: 700 });
+    rows.forEach(([a, b], i) => { const k = clamp((t - d.t0 - i * (d.dt || 0.3)) / 0.2, 0, 1); if (!k) return; const y = d.y + 40 + i * 66;
+      const col = b >= 1000 ? '#42e08a' : b === 512 && d.warn ? '#ff5a4d' : '#fff';
+      s += T(330, y, 46, String(a), { op: k, w: 800 }) + T(720, y, 46, b.toLocaleString('en-IN'), { op: k, fill: col, w: 900 });
+      s += `<rect x="470" y="${y - 30}" width="${Math.max(6, 120 * Math.log2(b) / 10)}" height="30" rx="8" fill="${col}" opacity="${0.5 * k}"/>`; });
+    return s;
+  },
+  tubes(t, d) {             // n tubes pour into one pooled tube; d.bad = index that is positive; result after d.t1
+    const n = d.n || 8, y = d.y || 900; let s = `<rect x="60" y="${y - 260}" width="960" height="620" rx="30" fill="#0b1020e0"/>`;
+    s += T(540, y - 200, 40, d.title || 'SAMPLES MIX KARO', { fill: '#ffc21a', font: 'Menlo, monospace', w: 700 });
+    const pour = clamp((t - d.t0) / 1.2, 0, 1);
+    for (let i = 0; i < n; i++) { const x = 140 + i * 100, lvl = 1 - pour * 0.6;
+      s += `<rect x="${x - 22}" y="${y - 140}" width="44" height="160" rx="20" fill="none" stroke="#ffffff80" stroke-width="5"/><rect x="${x - 18}" y="${y + 16 - 150 * lvl}" width="36" height="${150 * lvl}" rx="16" fill="${i === d.bad && t > d.t1 ? '#ff5a4d' : '#e8c46a'}"/>`; }
+    const res = t > d.t1 ? (d.bad != null ? '#ff5a4d' : '#42e08a') : '#e8c46a';
+    s += `<rect x="480" y="${y + 90}" width="120" height="${60 + 120 * pour}" rx="40" fill="${res}" opacity="${0.3 + 0.7 * pour}"/>`;
+    if (t > d.t1) s += T(540, y + 330, 56, d.bad != null ? 'POSITIVE → ab alag-alag jaancho' : 'NEGATIVE → sab pass ✅', { fill: res, w: 900 });
+    return s;
+  },
+  batch(t, d) {             // one CI build for N commits: green ships all, red -> bisect
+    const n = 20, x0 = 90, cw = 900 / n, y = d.y || 1400, k = clamp((t - d.t0) / 1.0, 0, 1);
+    let s = `<rect x="0" y="${y - 220}" width="1080" height="440" fill="#0b1020f2"/>` + T(540, y - 150, 40, `1 BUILD = ${d.count || 100} COMMITS`, { fill: '#ffc21a', font: 'Menlo, monospace', w: 700 });
+    for (let i = 0; i < n; i++) s += `<rect x="${x0 + i * cw + 3}" y="${y - 50}" width="${cw - 6}" height="70" rx="10" fill="${k >= 1 ? (d.red ? '#ff5a4d' : '#42e08a') : '#ffffff30'}" opacity="${k >= 1 ? 1 : 0.4 + 0.6 * ((i / n) < k)}"/>`;
+    if (k >= 1) s += T(540, y + 110, 54, d.red ? 'RED → ab bisect karo 🔍' : 'GREEN → sab ship ✅', { fill: d.red ? '#ff5a4d' : '#42e08a', w: 900 });
+    return s;
+  },
+  panel(t, d) { return `<rect x="0" y="${d.y0}" width="1080" height="${d.y1 - d.y0}" fill="${d.fill || '#0b1020f2'}"/>`; },
+  rhyme(t, d) {             // two lines, each stamped on its beat
+    return d.lines.map((l, i) => { const sc = pop(t, d.t0 + i * (d.dt || 1.25)); if (!sc) return '';
+      return `<g transform="translate(540 ${d.y + i * 170}) scale(${sc})">` + T(0, 0, Math.min(84, 1700 / l.length), l, { fill: i ? '#42e08a' : '#ffc21a', w: 900, stroke: '#000c' }) + '</g>'; }).join('');
+  },
+};
+function drawOverlay(t, kp) {
+  let s = '';
+  for (const d of kp.draw || []) { if (!OPS[d.op]) { console.error(`[kit puzzle] unknown draw op "${d.op}"`); continue; } if (t >= (d.t0 ?? 0) - 0.001 || d.op === 'panel' || d.op === 'eggs') s += OPS[d.op](t, d); }
+  const cd = kp.countdown, cnt = document.getElementById('cnt');
+  // countdown: digits n..1 one per second, or on cd.marks (seconds after t0, e.g. synced to the spoken "teen, do, ek");
+  // the ring empties over cd.n seconds, then the pause card holds until cd.hold, showing ⏸
+  const cdEnd = cd ? cd.t0 + (cd.hold || cd.n || 3) : 0;
+  if (cd && t >= cd.t0 && t < cdEnd) {
+    const e = t - cd.t0, N = cd.n || 3, mk = cd.marks || Array.from({ length: N }, (_, i) => i);
+    let i = -1; mk.forEach((m, j) => { if (e >= m) i = j; });
+    const done = e >= (cd.marks ? mk[N - 1] + 0.75 : N), n = done ? '⏸' : String(Math.max(1, N - Math.max(0, i))), f = done ? 1 : clamp((e - mk[Math.max(0, i)]) * 4, 0, 1);
+    s = `<rect x="0" y="0" width="1080" height="1920" fill="#000" opacity="0.55"/>` + s;
+    s += `<circle cx="540" cy="845" r="250" stroke="#ffffff25" stroke-width="22" fill="none"/>`
+      + `<circle cx="540" cy="845" r="250" stroke="#ffc21a" stroke-width="22" fill="none" stroke-linecap="round" stroke-dasharray="${2 * Math.PI * 250}" stroke-dashoffset="${2 * Math.PI * 250 * Math.min(1, e / (cd.ring || N))}" transform="rotate(-90 540 845)"/>`;
+    s += T(540, 1220, 64, cd.text || 'PAUSE · SOCHO · COMMENT', { fill: '#fff', w: 900, stroke: '#000a' }) + T(540, 1300, 42, cd.sub || '', { fill: '#ffc21a', w: 700 });
+    cnt.style.display = 'block'; cnt.textContent = n; cnt.style.fontSize = done ? '18em' : ''; cnt.style.transform = `translateY(-50%) scale(${1.25 - 0.25 * f})`;
+  } else cnt.style.display = 'none';
+  document.getElementById('dg').innerHTML = s;
+}

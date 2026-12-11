@@ -1,0 +1,93 @@
+{
+  "title": "₹1 हर सुबह",
+  "language": "hi",
+  "genre": "cinematic-story",
+  "target_seconds": 60,
+  "lines": [
+    {
+      "id": 1,
+      "text": "हर सुबह ठीक 6 बजे, मेरे फ़ोन पर एक रुपया आता है।",
+      "beat": "meme",
+      "scene_break": false,
+      "headline": "₹1. Every morning."
+    },
+    {
+      "id": 2,
+      "text": "999 दिन से। न कोई नाम, न कोई नोट, न कोई वजह।",
+      "beat": "sting",
+      "scene_break": false,
+      "headline": "999 days"
+    },
+    {
+      "id": 3,
+      "text": "मोहल्ले वाले कहते हैं, ठगी है। आप क्या करते? कमेंट में बताइए।",
+      "beat": "sting",
+      "scene_break": true,
+      "headline": null
+    },
+    {
+      "id": 4,
+      "text": "मैंने तय किया: दिन 1,000 की सुबह, बैंक में शिकायत।",
+      "beat": "open_loop",
+      "scene_break": true,
+      "headline": null
+    },
+    {
+      "id": 5,
+      "text": "उधर शहर में, एक नौजवान के फ़ोन में सालों पुराना रिमाइंडर है: रामू चाचा, एक रुपया।",
+      "beat": "explain",
+      "scene_break": true,
+      "headline": null
+    },
+    {
+      "id": 6,
+      "text": "दिन 1,000। मेरा अँगूठा रिपोर्ट के बटन पर था।",
+      "beat": "open_loop_2",
+      "scene_break": true,
+      "headline": "Day 1,000"
+    },
+    {
+      "id": 7,
+      "text": "6 बजे फ़ोन बजा। इस बार एक रुपया नहीं आया।",
+      "beat": "payoff",
+      "scene_break": false,
+      "headline": null
+    },
+    {
+      "id": 8,
+      "text": "आए पूरे 1,000 रुपये। और पहली बार, एक नोट।",
+      "beat": "payoff",
+      "scene_break": true,
+      "headline": "₹1,000 + a note"
+    },
+    {
+      "id": 9,
+      "text": "लिखा था: 2016 में आपने एक भूखे लड़के को उधार चाय पिलाई थी।",
+      "beat": "payoff",
+      "scene_break": true,
+      "headline": null
+    },
+    {
+      "id": 10,
+      "text": "उधार 1,000 रुपये का था। रोज़ का एक रुपया बस वादा था: मैं भूला नहीं।",
+      "beat": "payoff",
+      "scene_break": false,
+      "headline": null
+    },
+    {
+      "id": 11,
+      "text": "मुझे उस लड़के का चेहरा याद नहीं। उसे मेरी हर चाय याद थी।",
+      "beat": "payoff",
+      "scene_break": true,
+      "headline": null
+    },
+    {
+      "id": 12,
+      "text": "आपकी ज़िंदगी में कोई रामू चाचा है? आज उन्हें एक मैसेज भेज दीजिए।",
+      "beat": "cta",
+      "scene_break": true,
+      "headline": null
+    }
+  ],
+  "punchline_card": "Some debts are paid in remembering."
+}

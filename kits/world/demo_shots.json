@@ -1,0 +1,725 @@
+{
+ "film": {
+  "title": "World kit demo: every scene and camera",
+  "aspect": "9:16",
+  "target_seconds": 65,
+  "tier": "draft"
+ },
+ "shots": [
+  {
+   "id": 1,
+   "line_id": 1,
+   "engine": "3d",
+   "location": "free",
+   "camera": "wide",
+   "start": 0.0,
+   "seconds": 2.5,
+   "subject": "hill viewpoint in snowfall: figure with a steaming cup, wooden stall, pines, peaks",
+   "prompt": "mountain_snow / wide",
+   "kit_params": {
+    "time_of_day": "day",
+    "props_on": null,
+    "props_off": null,
+    "screen_text": null,
+    "notes": "scene: mountain_snow"
+   },
+   "ref_image": null,
+   "headline": "Snowfall in *Manali*"
+  },
+  {
+   "id": 2,
+   "line_id": 2,
+   "engine": "3d",
+   "location": "free",
+   "camera": "closeup",
+   "start": 2.5,
+   "seconds": 2.5,
+   "subject": "the figure in jacket, beanie and scarf holding a steaming cup, snow falling",
+   "prompt": "mountain_snow / closeup",
+   "kit_params": {
+    "time_of_day": "day",
+    "props_on": null,
+    "props_off": null,
+    "screen_text": null,
+    "notes": "scene: mountain_snow"
+   },
+   "ref_image": null,
+   "headline": "First sip. *Minus 2*."
+  },
+  {
+   "id": 3,
+   "line_id": 3,
+   "engine": "3d",
+   "location": "free",
+   "camera": "overhead",
+   "start": 5.0,
+   "seconds": 2.5,
+   "subject": "stall roof, figure, snowman and bench from above on white ground",
+   "prompt": "mountain_snow / overhead",
+   "kit_params": {
+    "time_of_day": "day",
+    "props_on": null,
+    "props_off": null,
+    "screen_text": null,
+    "notes": "scene: mountain_snow"
+   },
+   "ref_image": null
+  },
+  {
+   "id": 4,
+   "line_id": 4,
+   "engine": "3d",
+   "location": "free",
+   "camera": "low",
+   "start": 7.5,
+   "seconds": 2.5,
+   "subject": "low angle past snow to the figure, pines and peaks in warm light",
+   "prompt": "mountain_snow / low",
+   "kit_params": {
+    "time_of_day": "golden_hour",
+    "props_on": null,
+    "props_off": null,
+    "screen_text": null,
+    "notes": "scene: mountain_snow; weather: clear"
+   },
+   "ref_image": null,
+   "headline": "Golden hour, *cold* air"
+  },
+  {
+   "id": 5,
+   "line_id": 5,
+   "engine": "3d",
+   "location": "free",
+   "camera": "tracking",
+   "start": 10.0,
+   "seconds": 2.5,
+   "subject": "lateral move at dusk: stall lantern and lamp post glow, walker at the railing",
+   "prompt": "mountain_snow / tracking",
+   "kit_params": {
+    "time_of_day": "dusk",
+    "props_on": null,
+    "props_off": null,
+    "screen_text": null,
+    "notes": "scene: mountain_snow"
+   },
+   "ref_image": null,
+   "headline": "Dusk on the *mall road*"
+  },
+  {
+   "id": 6,
+   "line_id": 6,
+   "engine": "3d",
+   "location": "free",
+   "camera": "pushin",
+   "start": 12.5,
+   "seconds": 2.5,
+   "subject": "push in to the figure at night under the lamps, snow in the light",
+   "prompt": "mountain_snow / pushin",
+   "kit_params": {
+    "time_of_day": "night",
+    "props_on": null,
+    "props_off": null,
+    "screen_text": null,
+    "notes": "scene: mountain_snow"
+   },
+   "ref_image": null,
+   "headline": "Night *snow*"
+  },
+  {
+   "id": 7,
+   "line_id": 7,
+   "engine": "3d",
+   "location": "free",
+   "camera": "wide",
+   "start": 15.0,
+   "seconds": 2.5,
+   "subject": "busy street: shopfronts, signs, wires, auto-rickshaw coming, walkers, traffic signal",
+   "prompt": "city_street / wide",
+   "kit_params": {
+    "time_of_day": "day",
+    "props_on": null,
+    "props_off": null,
+    "screen_text": null,
+    "notes": "scene: city_street"
+   },
+   "ref_image": null,
+   "headline": "One *street*. 40 shops."
+  },
+  {
+   "id": 8,
+   "line_id": 8,
+   "engine": "3d",
+   "location": "free",
+   "camera": "closeup",
+   "start": 17.5,
+   "seconds": 2.5,
+   "subject": "a figure on the phone at the crossing beside a parked scooter",
+   "prompt": "city_street / closeup",
+   "kit_params": {
+    "time_of_day": "day",
+    "props_on": null,
+    "props_off": null,
+    "screen_text": null,
+    "notes": "scene: city_street"
+   },
+   "ref_image": null,
+   "headline": "Everyone is *busy*"
+  },
+  {
+   "id": 9,
+   "line_id": 9,
+   "engine": "3d",
+   "location": "free",
+   "camera": "overhead",
+   "start": 20.0,
+   "seconds": 2.5,
+   "subject": "zebra crossing from above with the auto-rickshaw passing",
+   "prompt": "city_street / overhead",
+   "kit_params": {
+    "time_of_day": "day",
+    "props_on": null,
+    "props_off": null,
+    "screen_text": null,
+    "notes": "scene: city_street"
+   },
+   "ref_image": null
+  },
+  {
+   "id": 10,
+   "line_id": 10,
+   "engine": "3d",
+   "location": "free",
+   "camera": "low",
+   "start": 22.5,
+   "seconds": 2.5,
+   "subject": "road level: the auto-rickshaw drives past, wires and sun down the street",
+   "prompt": "city_street / low",
+   "kit_params": {
+    "time_of_day": "golden_hour",
+    "props_on": null,
+    "props_off": null,
+    "screen_text": null,
+    "notes": "scene: city_street"
+   },
+   "ref_image": null,
+   "headline": "Rush hour *begins*"
+  },
+  {
+   "id": 11,
+   "line_id": 11,
+   "engine": "3d",
+   "location": "free",
+   "camera": "tracking",
+   "start": 25.0,
+   "seconds": 2.5,
+   "subject": "along the footpath at dusk: lit shops, a figure with chai",
+   "prompt": "city_street / tracking",
+   "kit_params": {
+    "time_of_day": "dusk",
+    "props_on": null,
+    "props_off": null,
+    "screen_text": null,
+    "notes": "scene: city_street"
+   },
+   "ref_image": null,
+   "headline": "Shops light up at *6*"
+  },
+  {
+   "id": 12,
+   "line_id": 12,
+   "engine": "3d",
+   "location": "free",
+   "camera": "pushin",
+   "start": 27.5,
+   "seconds": 2.5,
+   "subject": "rainy night down the street to the traffic signal",
+   "prompt": "city_street / pushin",
+   "kit_params": {
+    "time_of_day": "night",
+    "props_on": null,
+    "props_off": null,
+    "screen_text": null,
+    "notes": "scene: city_street; weather: rain"
+   },
+   "ref_image": null,
+   "headline": "Rain. *Red light*."
+  },
+  {
+   "id": 13,
+   "line_id": 13,
+   "engine": "3d",
+   "location": "free",
+   "camera": "wide",
+   "start": 30.0,
+   "seconds": 2.5,
+   "subject": "living room: sofa, TV, window with rain outside, kitchen counter with kettle, two figures",
+   "prompt": "home_room / wide",
+   "kit_params": {
+    "time_of_day": "day",
+    "props_on": null,
+    "props_off": null,
+    "screen_text": "MATCH DAY",
+    "notes": "scene: home_room"
+   },
+   "ref_image": null,
+   "headline": "Rainy *Sunday*"
+  },
+  {
+   "id": 14,
+   "line_id": 14,
+   "engine": "3d",
+   "location": "free",
+   "camera": "closeup",
+   "start": 32.5,
+   "seconds": 2.5,
+   "subject": "the TV screen with its text, the sofa figure in front",
+   "prompt": "home_room / closeup",
+   "kit_params": {
+    "time_of_day": "night",
+    "props_on": null,
+    "props_off": null,
+    "screen_text": "BREAKING NEWS",
+    "notes": "scene: home_room"
+   },
+   "ref_image": null,
+   "headline": "What is on *TV*?"
+  },
+  {
+   "id": 15,
+   "line_id": 15,
+   "engine": "3d",
+   "location": "free",
+   "camera": "overhead",
+   "start": 35.0,
+   "seconds": 2.5,
+   "subject": "sofa, rug and coffee table from above",
+   "prompt": "home_room / overhead",
+   "kit_params": {
+    "time_of_day": "day",
+    "props_on": null,
+    "props_off": null,
+    "screen_text": null,
+    "notes": "scene: home_room"
+   },
+   "ref_image": null
+  },
+  {
+   "id": 16,
+   "line_id": 16,
+   "engine": "3d",
+   "location": "free",
+   "camera": "low",
+   "start": 37.5,
+   "seconds": 2.5,
+   "subject": "low angle across the rug to the sofa and the sunny window",
+   "prompt": "home_room / low",
+   "kit_params": {
+    "time_of_day": "golden_hour",
+    "props_on": null,
+    "props_off": null,
+    "screen_text": null,
+    "notes": "scene: home_room; weather: clear"
+   },
+   "ref_image": null,
+   "headline": "Evening *light*"
+  },
+  {
+   "id": 17,
+   "line_id": 17,
+   "engine": "3d",
+   "location": "free",
+   "camera": "tracking",
+   "start": 40.0,
+   "seconds": 2.5,
+   "subject": "lateral move: kettle steaming on the counter, snow outside the window",
+   "prompt": "home_room / tracking",
+   "kit_params": {
+    "time_of_day": "dusk",
+    "props_on": null,
+    "props_off": null,
+    "screen_text": null,
+    "notes": "scene: home_room; weather: snow"
+   },
+   "ref_image": null,
+   "headline": "Snow *outside*, chai inside"
+  },
+  {
+   "id": 18,
+   "line_id": 18,
+   "engine": "3d",
+   "location": "free",
+   "camera": "pushin",
+   "start": 42.5,
+   "seconds": 2.5,
+   "subject": "push in to the window with rain running outside",
+   "prompt": "home_room / pushin",
+   "kit_params": {
+    "time_of_day": "day",
+    "props_on": null,
+    "props_off": null,
+    "screen_text": null,
+    "notes": "scene: home_room"
+   },
+   "ref_image": null,
+   "headline": "It *rained* all day"
+  },
+  {
+   "id": 19,
+   "line_id": 19,
+   "engine": "3d",
+   "location": "free",
+   "camera": "wide",
+   "start": 45.0,
+   "seconds": 2.5,
+   "subject": "sun and big clouds over low hills",
+   "prompt": "sky_weather / wide",
+   "kit_params": {
+    "time_of_day": "day",
+    "props_on": null,
+    "props_off": null,
+    "screen_text": null,
+    "notes": "scene: sky_weather; weather: clear"
+   },
+   "ref_image": null,
+   "headline": "How a *cloud* forms"
+  },
+  {
+   "id": 20,
+   "line_id": 20,
+   "engine": "3d",
+   "location": "free",
+   "camera": "closeup",
+   "start": 47.5,
+   "seconds": 2.5,
+   "subject": "one large raindrop falling in frame under a grey cloud",
+   "prompt": "sky_weather / closeup",
+   "kit_params": {
+    "time_of_day": "day",
+    "props_on": null,
+    "props_off": null,
+    "screen_text": null,
+    "notes": "scene: sky_weather; weather: rain"
+   },
+   "ref_image": null,
+   "headline": "One *raindrop*"
+  },
+  {
+   "id": 21,
+   "line_id": 21,
+   "engine": "3d",
+   "location": "free",
+   "camera": "closeup",
+   "start": 50.0,
+   "seconds": 2.5,
+   "subject": "one large snowflake falling in frame",
+   "prompt": "sky_weather / closeup",
+   "kit_params": {
+    "time_of_day": "day",
+    "props_on": null,
+    "props_off": null,
+    "screen_text": null,
+    "notes": "scene: sky_weather; weather: snow"
+   },
+   "ref_image": null,
+   "headline": "One *snowflake*: 6 arms"
+  },
+  {
+   "id": 22,
+   "line_id": 22,
+   "engine": "3d",
+   "location": "free",
+   "camera": "low",
+   "start": 52.5,
+   "seconds": 2.5,
+   "subject": "looking up into the rain cloud, rain falling toward the camera",
+   "prompt": "sky_weather / low",
+   "kit_params": {
+    "time_of_day": "day",
+    "props_on": null,
+    "props_off": null,
+    "screen_text": null,
+    "notes": "scene: sky_weather; weather: rain"
+   },
+   "ref_image": null,
+   "headline": "Why does it *rain*?"
+  },
+  {
+   "id": 23,
+   "line_id": 23,
+   "engine": "3d",
+   "location": "free",
+   "camera": "tracking",
+   "start": 55.0,
+   "seconds": 2.5,
+   "subject": "drifting past clouds in warm light",
+   "prompt": "sky_weather / tracking",
+   "kit_params": {
+    "time_of_day": "golden_hour",
+    "props_on": null,
+    "props_off": null,
+    "screen_text": null,
+    "notes": "scene: sky_weather; weather: clear"
+   },
+   "ref_image": null,
+   "headline": "Clouds *move*"
+  },
+  {
+   "id": 24,
+   "line_id": 24,
+   "engine": "3d",
+   "location": "free",
+   "camera": "pushin",
+   "start": 57.5,
+   "seconds": 2.5,
+   "subject": "push in toward the low sun between clouds",
+   "prompt": "sky_weather / pushin",
+   "kit_params": {
+    "time_of_day": "dusk",
+    "props_on": null,
+    "props_off": null,
+    "screen_text": null,
+    "notes": "scene: sky_weather; weather: clear"
+   },
+   "ref_image": null,
+   "headline": "The *sun* sets"
+  },
+  {
+   "id": 25,
+   "line_id": 25,
+   "engine": "3d",
+   "location": "free",
+   "camera": "wide",
+   "start": 60.0,
+   "seconds": 2.5,
+   "subject": "park: grass, trees, path, bench with a sitting figure, a jogger, a kite, birds",
+   "prompt": "park_day / wide",
+   "kit_params": {
+    "time_of_day": "day",
+    "props_on": null,
+    "props_off": null,
+    "screen_text": null,
+    "notes": "scene: park_day"
+   },
+   "ref_image": null,
+   "headline": "A *free* morning"
+  },
+  {
+   "id": 26,
+   "line_id": 26,
+   "engine": "3d",
+   "location": "free",
+   "camera": "closeup",
+   "start": 62.5,
+   "seconds": 2.5,
+   "subject": "the figure on the bench with a cup, trees behind",
+   "prompt": "park_day / closeup",
+   "kit_params": {
+    "time_of_day": "day",
+    "props_on": null,
+    "props_off": null,
+    "screen_text": null,
+    "notes": "scene: park_day"
+   },
+   "ref_image": null,
+   "headline": "Sit. *Breathe*."
+  },
+  {
+   "id": 27,
+   "line_id": 27,
+   "engine": "3d",
+   "location": "free",
+   "camera": "overhead",
+   "start": 65.0,
+   "seconds": 2.5,
+   "subject": "path, bench and jogger from above",
+   "prompt": "park_day / overhead",
+   "kit_params": {
+    "time_of_day": "day",
+    "props_on": null,
+    "props_off": null,
+    "screen_text": null,
+    "notes": "scene: park_day"
+   },
+   "ref_image": null
+  },
+  {
+   "id": 28,
+   "line_id": 28,
+   "engine": "3d",
+   "location": "free",
+   "camera": "low",
+   "start": 67.5,
+   "seconds": 2.5,
+   "subject": "low over the grass: jogger passes, sun through trees",
+   "prompt": "park_day / low",
+   "kit_params": {
+    "time_of_day": "golden_hour",
+    "props_on": null,
+    "props_off": null,
+    "screen_text": null,
+    "notes": "scene: park_day"
+   },
+   "ref_image": null,
+   "headline": "5 km before *7 AM*"
+  },
+  {
+   "id": 29,
+   "line_id": 29,
+   "engine": "3d",
+   "location": "free",
+   "camera": "tracking",
+   "start": 70.0,
+   "seconds": 2.5,
+   "subject": "following the jogger along the path",
+   "prompt": "park_day / tracking",
+   "kit_params": {
+    "time_of_day": "day",
+    "props_on": null,
+    "props_off": null,
+    "screen_text": null,
+    "notes": "scene: park_day"
+   },
+   "ref_image": null,
+   "headline": "Keep *moving*"
+  },
+  {
+   "id": 30,
+   "line_id": 30,
+   "engine": "3d",
+   "location": "free",
+   "camera": "pushin",
+   "start": 72.5,
+   "seconds": 2.5,
+   "subject": "push up to the kite flying over the trees",
+   "prompt": "park_day / pushin",
+   "kit_params": {
+    "time_of_day": "golden_hour",
+    "props_on": null,
+    "props_off": null,
+    "screen_text": null,
+    "notes": "scene: park_day"
+   },
+   "ref_image": null,
+   "headline": "Look *up*"
+  },
+  {
+   "id": 31,
+   "line_id": 31,
+   "engine": "3d",
+   "location": "free",
+   "camera": "wide",
+   "start": 75.0,
+   "seconds": 2.5,
+   "subject": "railway platform: board, benches, luggage, waiting figures, train at the edge",
+   "prompt": "travel / wide",
+   "kit_params": {
+    "time_of_day": "day",
+    "props_on": null,
+    "props_off": null,
+    "screen_text": "12951  DELHI  PF 3  ON TIME",
+    "notes": "scene: travel"
+   },
+   "ref_image": null,
+   "headline": "Platform *3*"
+  },
+  {
+   "id": 32,
+   "line_id": 32,
+   "engine": "3d",
+   "location": "free",
+   "camera": "closeup",
+   "start": 77.5,
+   "seconds": 2.5,
+   "subject": "the departure board with its text",
+   "prompt": "travel / closeup",
+   "kit_params": {
+    "time_of_day": "dusk",
+    "props_on": null,
+    "props_off": null,
+    "screen_text": "MANALI  18:40  ON TIME",
+    "notes": "scene: travel"
+   },
+   "ref_image": null,
+   "headline": "On time. *For once*."
+  },
+  {
+   "id": 33,
+   "line_id": 33,
+   "engine": "3d",
+   "location": "free",
+   "camera": "overhead",
+   "start": 80.0,
+   "seconds": 2.5,
+   "subject": "platform edge, yellow line, luggage and train roof from above",
+   "prompt": "travel / overhead",
+   "kit_params": {
+    "time_of_day": "day",
+    "props_on": null,
+    "props_off": null,
+    "screen_text": null,
+    "notes": "scene: travel"
+   },
+   "ref_image": null
+  },
+  {
+   "id": 34,
+   "line_id": 34,
+   "engine": "3d",
+   "location": "free",
+   "camera": "low",
+   "start": 82.5,
+   "seconds": 2.5,
+   "subject": "low angle along the platform past a suitcase to the train",
+   "prompt": "travel / low",
+   "kit_params": {
+    "time_of_day": "golden_hour",
+    "props_on": null,
+    "props_off": null,
+    "screen_text": null,
+    "notes": "scene: travel"
+   },
+   "ref_image": null,
+   "headline": "Bags *packed*"
+  },
+  {
+   "id": 35,
+   "line_id": 35,
+   "engine": "3d",
+   "location": "free",
+   "camera": "tracking",
+   "start": 85.0,
+   "seconds": 2.5,
+   "subject": "lateral move along the platform as the train rolls in",
+   "prompt": "travel / tracking",
+   "kit_params": {
+    "time_of_day": "day",
+    "props_on": null,
+    "props_off": null,
+    "screen_text": null,
+    "notes": "scene: travel"
+   },
+   "ref_image": null,
+   "headline": "The train rolls *in*"
+  },
+  {
+   "id": 36,
+   "line_id": 36,
+   "engine": "3d",
+   "location": "free",
+   "camera": "pushin",
+   "start": 87.5,
+   "seconds": 2.5,
+   "subject": "foggy night platform, push in under the lamps",
+   "prompt": "travel / pushin",
+   "kit_params": {
+    "time_of_day": "night",
+    "props_on": null,
+    "props_off": null,
+    "screen_text": null,
+    "notes": "scene: travel; weather: fog"
+   },
+   "ref_image": null,
+   "headline": "A *foggy* night"
+  }
+ ]
+}

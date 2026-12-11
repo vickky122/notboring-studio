@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Reel kit: Interview Mein Phasa Diya (puzzle series, mixed 3D / 2.5D / 2D)</title>
+<style>
+html,body{margin:0;padding:0;background:#000;overflow:hidden}
+canvas{display:block}
+#ov{position:absolute;left:0;top:0;pointer-events:none;color:#fff;font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;overflow:hidden}
+#ov .top{position:absolute;left:0;top:0;width:100%;height:34%;background:linear-gradient(#000d 0%,#000a 45%,#0000 100%)}
+#ov .bot{position:absolute;left:0;bottom:0;width:100%;height:34%;background:linear-gradient(#0000 0%,#0008 55%,#000b 100%)}
+#ov .tag{position:absolute;left:5.6%;top:11.4%;font:500 1.75em Menlo,monospace;letter-spacing:.06em;color:#ffffff8c}
+#ov .chip{position:absolute;left:5.6%;top:13.4%;font:700 2.05em Menlo,monospace;letter-spacing:.14em}
+#ov .handle{position:absolute;right:5.6%;top:13.4%;font:700 2.05em Menlo,monospace;color:#ffc21a}
+#ov .aitag{position:absolute;right:5.6%;top:15.6%;font:700 1.6em Menlo,monospace;color:#ffffffb3}
+#ov .head{position:absolute;left:5.6%;right:5.6%;top:16.4%;font-weight:800;font-size:6.1em;line-height:1.12;letter-spacing:-.01em;text-shadow:0 .06em .22em #000c}
+#ov .cap{position:absolute;left:7%;right:7%;top:79%;transform:translateY(-50%);text-align:center;font-weight:700;font-size:4.3em;line-height:1.2;text-shadow:0 .05em .2em #000,0 0 .5em #000b}
+#cv{position:absolute;left:0;top:0;pointer-events:none;color:#fff;font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;display:none;overflow:hidden}
+#cv .top{position:absolute;left:0;top:0;width:100%;height:36%;background:linear-gradient(#060a14 0%,#060a14e6 55%,#060a1400 100%)}
+#cv .bot{position:absolute;left:0;bottom:0;width:100%;height:30%;background:linear-gradient(#060a1400 0%,#060a14e6 55%,#060a14 100%)}
+#cv .row{position:absolute;left:5.6%;right:5.6%;top:4.4%;display:flex;justify-content:space-between;font:700 3em Menlo,monospace;letter-spacing:.12em;padding-bottom:1em;border-bottom:.07em solid #ffffff40}
+#cv .kick{position:absolute;left:5.6%;top:13.6%;font:700 3.1em Menlo,monospace;letter-spacing:.14em;color:#3db8ff}
+#cv .ttl{position:absolute;left:5.6%;right:4%;top:16.2%;font-weight:800;font-size:10.4em;line-height:1.04;letter-spacing:-.02em;text-shadow:0 .05em .2em #000c}
+#cv .sub{position:absolute;left:5.6%;right:5.6%;bottom:8.6%;font-weight:700;font-size:4.2em;line-height:1.25}
+#cv .chips{position:absolute;left:5.6%;bottom:2.4%;display:flex;gap:1.6em;font:700 2.5em Menlo,monospace;letter-spacing:.1em}
+#cv .chips span{border:.08em solid #fff;border-radius:2em;padding:.5em .9em}
+#ov svg{position:absolute;left:0;top:0;width:100%;height:100%}
+#ov .cnt{position:absolute;left:0;right:0;top:44%;transform:translateY(-50%);text-align:center;font-weight:900;font-size:30em;line-height:1;color:#fff;text-shadow:0 .03em .25em #000c;display:none}
+.cy{color:#ffc21a}.cr{color:#ff5a4d}.cb{color:#3db8ff}.cg{color:#42e08a}
+</style>
+<script type="importmap">
+{ "imports": { "three": "../_template/vendor/three.module.js", "three/addons/": "../_template/vendor/addons/" } }
+</script>
+<script>window.ready = new Promise((res, rej) => { window.__kitReady = res; window.__kitFail = rej; });</script>
+</head>
+<body>
+<div id="ov"><div class="top"></div><div class="bot"></div>
+<div class="chip">EVERYDAY SYSTEM DESIGN</div><div class="handle">@notboring.vicky</div><div class="aitag">🎙 AI voice</div>
+<div class="head" id="head"></div><svg id="dg" viewBox="0 0 1080 1920" preserveAspectRatio="none"></svg><div class="cnt" id="cnt"></div><div class="cap" id="cap"></div></div>
+<div id="cv"><div class="top"></div><div class="bot"></div><div class="row"><span>EVERYDAY SYSTEM DESIGN</span><span class="cy">@notboring.vicky</span></div><div class="kick" id="cvk"></div><div class="ttl" id="cvt"></div><div class="sub" id="cvs"></div><div class="chips" id="cvc"></div></div>
+<script type="module">
+import * as THREE from 'three';
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
+
+function mulberry32(a) { return function () { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+Math.random = mulberry32(0xA07E);
+const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
+const lerp = (a, b, u) => a + (b - a) * u;
+const ease = u => u * u * (3 - 2 * u);
+const ramp = (t, a, b) => clamp((t - a) / (b - a), 0, 1);
+const V = (x, y, z) => new THREE.Vector3(x, y, z);
+const FONT = '"Helvetica Neue", Helvetica, Arial, sans-serif', MONO = 'Menlo, monospace';
+
+const qs = new URLSearchParams(location.search);
+let W = parseInt(qs.get('w') || '720', 10), H = parseInt(qs.get('h') || '1280', 10);
+const ov = document.getElementById('ov');
+const cv = document.getElementById('cv');
+function sizeOverlay() { for (const e of [ov, cv]) { e.style.width = W + 'px'; e.style.height = H + 'px'; e.style.fontSize = (W / 108) + 'px'; } }
+sizeOverlay();
+
+const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true, powerPreference: 'high-performance' });
+renderer.setPixelRatio(1); renderer.setSize(W, H);
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.localClippingEnabled = true;
+document.body.insertBefore(renderer.domElement, ov);
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(50, W / H, 0.03, 120);
+scene.add(camera);
+scene.environment = new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(), 0.04).texture;
+
+// ------------------------------------------------------------------ helpers
+function canvasTex(w, h, draw) {
+  const c = document.createElement('canvas'); c.width = w; c.height = h;
+  if (draw) draw(c.getContext('2d'), w, h);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t;
+}
+const std = (color, rough = 0.8, metal = 0, extra = {}) => new THREE.MeshStandardMaterial({ color, roughness: rough, metalness: metal, ...extra });
+const glow = (color, k = 2) => new THREE.MeshStandardMaterial({ color: 0x000000, emissive: color, emissiveIntensity: k, roughness: 0.6 });
+function mesh(geo, mat, x = 0, y = 0, z = 0, parent = scene, cast = true) {
+  const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.castShadow = cast; m.receiveShadow = true; parent.add(m); return m;
+}
+const box = (w, h, d) => new THREE.BoxGeometry(w, h, d);
+const rbox = (w, h, d, r = 0.02) => new RoundedBoxGeometry(w, h, d, 3, Math.min(r, w / 2, h / 2, d / 2) * 0.999);
+const cyl = (r1, r2, h, n = 24) => new THREE.CylinderGeometry(r1, r2, h, n);
+const sph = (r, n = 20) => new THREE.SphereGeometry(r, n, Math.max(8, n * 0.7 | 0));
+// a lit screen / sign: canvas drawn by fn(g, w, h, t); redraw() when it animates
+function screen(wm, hm, cw, ch, k = 1) {
+  const c = document.createElement('canvas'); c.width = cw; c.height = ch;
+  const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 8;
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(wm, hm), new THREE.MeshStandardMaterial({ color: 0, emissive: 0xffffff, emissiveMap: tex, emissiveIntensity: k, roughness: 0.4 }));
+  m.userData = { g: c.getContext('2d'), w: cw, h: ch, tex };
+  m.draw = fn => { fn(m.userData.g, cw, ch); tex.needsUpdate = true; };
+  return m;
+}
+function sign(text, wm, hm, { bg = '#101624', fg = '#ffffff', font = FONT, k = 1.1, weight = 800, border = null } = {}) {
+  const s = screen(wm, hm, 1024, Math.round(1024 * hm / wm), k);
+  s.draw((g, w, h) => {
+    g.fillStyle = bg; g.fillRect(0, 0, w, h);
+    if (border) { g.strokeStyle = border; g.lineWidth = h * 0.06; g.strokeRect(h * 0.05, h * 0.05, w - h * 0.1, h - h * 0.1); }
+    const lines = String(text).split('\n'); let px = h * 0.62 / lines.length;
+    g.font = `${weight} ${px}px ${font}`;
+    const mw = Math.max(...lines.map(l => g.measureText(l).width)); if (mw > w * 0.88) px *= w * 0.88 / mw;
+    g.font = `${weight} ${px}px ${font}`; g.fillStyle = fg; g.textAlign = 'center'; g.textBaseline = 'middle';
+    lines.forEach((l, i) => g.fillText(l, w / 2, h / 2 + (i - (lines.length - 1) / 2) * px * 1.15));
+  });
+  return s;
+}
+function person({ shirt = 0x2f6fd0, pants = 0x1d2740, skin = 0xa8714f, hair = 0x15110f, cap = null, stripes = false, mask = false, scale = 1 } = {}) {
+  const g = new THREE.Group();
+  let mS = std(shirt, 0.85);
+  if (stripes) mS = new THREE.MeshStandardMaterial({ roughness: 0.85, map: canvasTex(64, 64, (c, w, h) => { for (let i = 0; i < 8; i++) { c.fillStyle = i % 2 ? '#e9e9e9' : '#15171c'; c.fillRect(0, i * 8, w, 8); } }) });
+  const mP = std(pants, 0.85), mK = std(skin, 0.6), mH = std(hair, 0.7), mShoe = std(0x1a1a1a, 0.6);
+  const leg = s => { const p = new THREE.Group(); p.position.set(s * 0.1, 0.86, 0); mesh(new THREE.CapsuleGeometry(0.075, 0.62, 6, 14), mP, 0, -0.4, 0, p); mesh(rbox(0.13, 0.08, 0.26, 0.03), mShoe, 0, -0.82, 0.04, p); g.add(p); return p; };
+  const legL = leg(-1), legR = leg(1);
+  const torso = mesh(new THREE.CapsuleGeometry(0.19, 0.36, 8, 18), mS, 0, 1.2, 0, g); torso.scale.set(1.1, 1, 0.75);
+  const arm = s => { const p = new THREE.Group(); p.position.set(s * 0.27, 1.44, 0); mesh(new THREE.CapsuleGeometry(0.06, 0.48, 6, 12), mS, 0, -0.3, 0, p); mesh(sph(0.065, 14), mK, 0, -0.63, 0, p); p.rotation.z = s * 0.08; g.add(p); return p; };
+  const armL = arm(-1), armR = arm(1);
+  const head = new THREE.Group(); head.position.set(0, 1.74, 0); g.add(head);
+  mesh(cyl(0.06, 0.07, 0.1, 14), mK, 0, -0.16, 0, head);
+  mesh(sph(0.15, 28), mK, 0, 0, 0, head).scale.set(0.94, 1.06, 0.98);
+  const hr = mesh(new THREE.SphereGeometry(0.157, 28, 16, 0, Math.PI * 2, 0, Math.PI * 0.52), mH, 0, 0.012, -0.012, head); hr.scale.set(0.97, 1.05, 1.02);
+  for (const s of [-1, 1]) mesh(sph(0.017, 10), std(0x111111, 0.3), s * 0.055, 0.01, 0.139, head, false);
+  if (mask) mesh(cyl(0.146, 0.146, 0.07, 28), std(0x0c0c0e, 0.8), 0, 0.012, 0.004, head).scale.set(0.96, 1, 1);
+  if (mask) for (const s of [-1, 1]) mesh(sph(0.02, 10), std(0xf2f2f2, 0.3), s * 0.055, 0.012, 0.136, head, false);
+  if (cap) { mesh(cyl(0.155, 0.16, 0.09, 24), std(cap, 0.7), 0, 0.11, 0, head); mesh(rbox(0.2, 0.02, 0.14, 0.008), std(cap, 0.7), 0, 0.075, 0.15, head); }
+  g.userData = { legL, legR, armL, armR, head };
+  g.scale.setScalar(scale);
+  return g;
+}
+function walkPose(p, ph, k = 1) {
+  const u = p.userData, s = Math.sin(ph) * 0.55 * k;
+  u.legL.rotation.x = s; u.legR.rotation.x = -s; u.armL.rotation.x = -s * 0.8; u.armR.rotation.x = s * 0.8;
+}
+function standPose(p, t, seed = 0) {
+  const u = p.userData; u.legL.rotation.x = u.legR.rotation.x = 0;
+  u.armL.rotation.x = Math.sin(t * 1.3 + seed) * 0.04; u.armR.rotation.x = Math.sin(t * 1.1 + seed * 2) * 0.04;
+  u.head.rotation.y = Math.sin(t * 0.7 + seed) * 0.12;
+}
+function lamp(parent, x, z, h = 3.4, color = 0xffc98a, k = 14) {
+  mesh(cyl(0.05, 0.07, h, 12), std(0x1c1d22, 0.4, 0.8), x, h / 2, z, parent);
+  mesh(rbox(0.5, 0.08, 0.2, 0.03), std(0x1c1d22, 0.4, 0.8), x + 0.2, h, z, parent);
+  mesh(rbox(0.3, 0.03, 0.14, 0.01), glow(color, 6), x + 0.26, h - 0.05, z, parent, false);
+  const l = new THREE.SpotLight(color, k, 14, 0.95, 0.8, 1.6); l.position.set(x + 0.26, h - 0.1, z); l.target.position.set(x + 0.4, 0, z + 0.6);
+  parent.add(l, l.target); return l;
+}
+function keyLight(parent, pos, target, color, k, size = 6) {
+  const l = new THREE.DirectionalLight(color, k); l.position.copy(pos); l.target.position.copy(target); parent.add(l, l.target);
+  l.castShadow = true; l.shadow.mapSize.set(2048, 2048);
+  Object.assign(l.shadow.camera, { left: -size, right: size, top: size, bottom: -size, near: 0.5, far: 40 });
+  l.shadow.bias = -0.0005; l.shadow.normalBias = 0.03; return l;
+}
+const SETS = {};
+function makeSet(name, { fog = [0x0a1022, 0.04], bg = 0x05070f, exposure = 1.05, env = 0.15, bloomK = 0.55 } = {}) {
+  const g = new THREE.Group(); g.visible = false; scene.add(g);
+  return (SETS[name] = { g, fog, bg, exposure, env, bloomK, views: {}, update() {} });
+}

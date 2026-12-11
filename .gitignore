@@ -1,0 +1,13 @@
+.env
+.venv/
+node_modules/
+jobs/*
+!jobs/_cache/
+jobs/_cache/*
+!jobs/_cache/.gitkeep
+__pycache__/
+*.pyc
+.DS_Store
+.pytest_cache/
+studio.db
+.worktrees/

@@ -1,0 +1,269 @@
+{
+ "out": "raps/dns",
+ "bpm": 96,
+ "swing": 0.12,
+ "intro_bars": 1,
+ "stop_tail": [
+  3
+ ],
+ "crash": [
+  4
+ ],
+ "outro_beats": 2,
+ "title": "🌐 URL se [y:IP] tak",
+ "intro": "Link daala... phir? 🌐",
+ "intro_icon": "🔗",
+ "icons": [
+  "🔗",
+  "📡",
+  "🌳",
+  "🎯",
+  "🌐",
+  "🗺️",
+  "⏳",
+  "🗺️"
+ ],
+ "accent": "#3db8ff",
+ "bars": [
+  [
+   {
+    "at": 0,
+    "len": 3,
+    "say": "[excited] लिंक डाला",
+    "cap": "Link daala",
+    "dbl": false
+   },
+   {
+    "at": 4,
+    "len": 4,
+    "say": "[excited] ब्राउज़र ने",
+    "cap": "browser ne",
+    "dbl": false
+   },
+   {
+    "at": 8,
+    "len": 4,
+    "say": "[excited] अपना कैशे",
+    "cap": "apna cache",
+    "dbl": false
+   },
+   {
+    "at": 12,
+    "len": 4,
+    "say": "[excited] खंगाला",
+    "cap": "KHANGAALA",
+    "dbl": true
+   }
+  ],
+  [
+   {
+    "at": 0,
+    "len": 4,
+    "say": "[direct] ओएस खाली",
+    "cap": "OS khaali",
+    "dbl": false
+   },
+   {
+    "at": 4,
+    "len": 4,
+    "say": "[direct] तो रिज़ॉल्वर",
+    "cap": "toh resolver",
+    "dbl": false
+   },
+   {
+    "at": 8,
+    "len": 4,
+    "say": "[playful] जियो एयरटेल",
+    "cap": "Jio Airtel",
+    "dbl": false
+   },
+   {
+    "at": 12,
+    "len": 4,
+    "say": "[playful] रखवाला",
+    "cap": "RAKHWAALA",
+    "dbl": true
+   }
+  ],
+  [
+   {
+    "at": 0,
+    "len": 4,
+    "say": "[curious] रूट से पूछा",
+    "cap": "Root se poocha",
+    "dbl": false
+   },
+   {
+    "at": 4,
+    "len": 4,
+    "say": "[direct] रूट ने बोला",
+    "cap": "root ne bola",
+    "dbl": false
+   },
+   {
+    "at": 8,
+    "len": 4,
+    "say": "[direct] खोल डॉट कॉम",
+    "cap": "khol .com",
+    "dbl": false
+   },
+   {
+    "at": 12,
+    "len": 4,
+    "say": "[direct] का ताला",
+    "cap": "ka TAALA",
+    "dbl": true
+   }
+  ],
+  [
+   {
+    "at": 0,
+    "len": 4,
+    "say": "[direct] टीएलडी से",
+    "cap": "TLD se",
+    "dbl": false
+   },
+   {
+    "at": 4,
+    "len": 4,
+    "say": "[direct] नेमसर्वर",
+    "cap": "nameserver",
+    "dbl": false
+   },
+   {
+    "at": 8,
+    "len": 4,
+    "say": "[excited] फिर आईपी",
+    "cap": "phir IP",
+    "dbl": false
+   },
+   {
+    "at": 12,
+    "len": 4,
+    "say": "[excited] निकाला!",
+    "cap": "NIKAALA!",
+    "dbl": true
+   }
+  ],
+  [
+   {
+    "at": 0,
+    "len": 4,
+    "say": "[excited] ब्राउज़र ओएस",
+    "cap": "Browser, OS",
+    "dbl": false
+   },
+   {
+    "at": 4,
+    "len": 4,
+    "say": "[excited] रिज़ॉल्वर",
+    "cap": "resolver",
+    "dbl": false
+   },
+   {
+    "at": 8,
+    "len": 4,
+    "say": "[excited] फिर पहुँचे",
+    "cap": "phir pahunche",
+    "dbl": false
+   },
+   {
+    "at": 12,
+    "len": 3,
+    "say": "[excited] सीधे रूट",
+    "cap": "seedhe ROOT",
+    "dbl": true
+   }
+  ],
+  [
+   {
+    "at": 0,
+    "len": 4,
+    "say": "[excited] टीएलडी",
+    "cap": "TLD",
+    "dbl": false
+   },
+   {
+    "at": 4,
+    "len": 4,
+    "say": "[excited] नेमसर्वर",
+    "cap": "nameserver",
+    "dbl": false
+   },
+   {
+    "at": 8,
+    "len": 4,
+    "say": "[excited] आईपी लो",
+    "cap": "IP lo",
+    "dbl": false
+   },
+   {
+    "at": 12,
+    "len": 3,
+    "say": "[excited] अब रूट!",
+    "cap": "ab ROUTE!",
+    "dbl": true
+   }
+  ],
+  [
+   {
+    "at": 0,
+    "len": 4,
+    "say": "[playful] अगली बार",
+    "cap": "Agli baar",
+    "dbl": false
+   },
+   {
+    "at": 4,
+    "len": 4,
+    "say": "[playful] ना चक्कर",
+    "cap": "na chakkar",
+    "dbl": false
+   },
+   {
+    "at": 8,
+    "len": 4,
+    "say": "[direct] टीटीएल तक",
+    "cap": "TTL tak",
+    "dbl": false
+   },
+   {
+    "at": 12,
+    "len": 4,
+    "say": "[direct] कैशे मज़बूत",
+    "cap": "cache MAZBOOT",
+    "dbl": true
+   }
+  ],
+  [
+   {
+    "at": 0,
+    "len": 4,
+    "say": "[excited] टीएलडी",
+    "cap": "TLD",
+    "dbl": false
+   },
+   {
+    "at": 4,
+    "len": 4,
+    "say": "[excited] नेमसर्वर",
+    "cap": "nameserver",
+    "dbl": false
+   },
+   {
+    "at": 8,
+    "len": 4,
+    "say": "[excited] आईपी लो",
+    "cap": "IP lo",
+    "dbl": false
+   },
+   {
+    "at": 12,
+    "len": 3,
+    "say": "[excited] अब रूट!",
+    "cap": "ab ROUTE!",
+    "dbl": true
+   }
+  ]
+ ]
+}

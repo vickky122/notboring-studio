@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Reel kit: beat-locked rap lyric video</title>
+<style>
+html,body{margin:0;padding:0;background:#000;overflow:hidden}
+canvas{display:block}
+#ov{position:absolute;left:0;top:0;pointer-events:none;color:#fff;font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;overflow:hidden}
+#ov .chip{position:absolute;left:5.6%;top:13.4%;font:700 2.05em Menlo,monospace;letter-spacing:.14em}
+#ov .handle{position:absolute;right:5.6%;top:13.4%;font:700 2.05em Menlo,monospace;color:#ffc21a}
+#ov .head{position:absolute;left:5.6%;right:5.6%;top:16.4%;font-weight:800;font-size:6.1em;line-height:1.12;text-shadow:0 .06em .22em #000c}
+#ov .big{position:absolute;left:4%;right:4%;top:47%;transform:translateY(-50%);text-align:center;font-weight:900;font-size:11em;line-height:1.02;letter-spacing:-.02em;text-shadow:0 .05em .3em #000a}
+#ov .cap{position:absolute;left:7%;right:7%;top:79%;transform:translateY(-50%);text-align:center;font-weight:700;font-size:4.3em;line-height:1.25;text-shadow:0 .05em .2em #000,0 0 .5em #000b}
+#ov .bar{position:absolute;left:5.6%;top:71%;font:700 2.2em Menlo,monospace;letter-spacing:.12em;color:#ffffff70}
+.cy{color:#ffc21a}.cr{color:#ff5a4d}.cb{color:#3db8ff}.cg{color:#42e08a}
+</style>
+<script>window.ready = new Promise((res, rej) => { window.__kitReady = res; window.__kitFail = rej; });</script>
+</head>
+<body>
+<canvas id="gl" width="1" height="1" style="display:none"></canvas><canvas id="c"></canvas>
+<div id="ov"><div class="chip">EVERYDAY SYSTEM DESIGN</div><div class="handle">@notboring.vicky</div>
+<div class="head" id="head"></div><div class="big" id="big"></div><div class="bar" id="barno"></div><div class="cap" id="cap"></div></div>
+<script>
+// One shot = the whole rap. kit_params: {bpm, t0 (first rap downbeat, s), lyrics:[{t,end,text,bar}], icons:[emoji per bar], accent, hook:[bar indexes]}
+// Everything moves on the beat: kick pulses, snare flashes, the phrase being said is the big word.
+const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
+const qs = new URLSearchParams(location.search);
+let W = parseInt(qs.get('w') || '720', 10), H = parseInt(qs.get('h') || '1280', 10);
+const cvs = document.getElementById('c'), g = cvs.getContext('2d'), ov = document.getElementById('ov');
+function size() { cvs.width = W; cvs.height = H; ov.style.width = W + 'px'; ov.style.height = H + 'px'; ov.style.fontSize = (W / 108) + 'px'; }
+size();
+const esc = s => String(s).replace(/[&<>]/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[ch]));
+const markup = s => esc(s || '').replace(/\[([yrbg]):([^\]]+)\]/g, '<span class="c$1">$2</span>').replace(/\n/g, '<br>');
+let SHOT = null;
+function rnd(a) { return function () { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+const R = rnd(7), STARS = Array.from({ length: 70 }, () => [R(), R(), 0.5 + R() * 2]);
+window.setup = function (shot, opts = {}) {
+  if (opts.width && opts.height && (opts.width !== W || opts.height !== H)) { W = opts.width | 0; H = opts.height | 0; size(); }
+  SHOT = shot || { kit_params: {} };
+  document.getElementById('head').innerHTML = markup(SHOT.headline);
+  window.renderAt(0); return { width: W, height: H };
+};
+window.renderAt = function (t) {
+  const kp = SHOT.kit_params || {}, bpm = kp.bpm || 96, beat = 60 / bpm, s16 = beat / 4, bar = 4 * beat, t0 = kp.t0 || 0;
+  const acc = kp.accent || '#ffc21a';
+  const rel = t - t0, bi = Math.floor(rel / bar), inBar = rel - bi * bar, slot = inBar / s16;
+  const playing = rel >= 0;
+  const since = p => { const d = inBar - p * s16; return d >= 0 ? d : 99; };
+  const kickE = playing ? Math.max(...[0, 7, 10].map(p => Math.exp(-since(p) / 0.09))) : 0;
+  const snrE = playing ? Math.max(...[4, 12].map(p => Math.exp(-since(p) / 0.07))) : 0;
+  const hook = (kp.hook || []).includes(bi);
+  // background: deep gradient, rings and bars that pump on the kick
+  const gr = g.createLinearGradient(0, 0, 0, H); gr.addColorStop(0, hook ? '#1a0b2e' : '#07101f'); gr.addColorStop(1, '#000');
+  g.fillStyle = gr; g.fillRect(0, 0, W, H);
+  for (const [x, y, r] of STARS) { g.fillStyle = `rgba(255,255,255,${0.15 + 0.25 * kickE})`; g.beginPath(); g.arc(x * W, y * H, r * W / 720, 0, 7); g.fill(); }
+  const cx = W / 2, cy = H * 0.47;
+  for (let k = 0; k < 4; k++) {
+    const r = W * (0.22 + k * 0.11) * (1 + 0.06 * kickE);
+    g.strokeStyle = acc; g.globalAlpha = (0.28 - k * 0.06) * (0.5 + kickE); g.lineWidth = W * 0.006; g.beginPath(); g.arc(cx, cy, r, 0, 7); g.stroke();
+  }
+  g.globalAlpha = 1;
+  const n = 32, bw = W / n;                                   // equaliser along the bottom third
+  for (let i = 0; i < n; i++) {
+    const h = H * 0.06 * (0.25 + 0.75 * Math.abs(Math.sin(i * 1.7 + t * 6.1 + Math.sin(i))) * (0.35 + 0.65 * kickE) + 0.4 * snrE * ((i % 3) === 0));
+    g.fillStyle = i % 4 === 0 ? acc : '#3db8ff'; g.globalAlpha = 0.55; g.fillRect(i * bw + bw * 0.15, H * 0.66 - h, bw * 0.7, h);
+  }
+  g.globalAlpha = 1;
+  if (snrE > 0.05) { g.fillStyle = `rgba(255,255,255,${0.08 * snrE})`; g.fillRect(0, 0, W, H); }
+  // emoji icon for this bar, big and soft behind the word
+  const icon = playing ? (kp.icons || [])[bi] : (kp.intro_icon || '🎤');
+  if (icon) { g.save(); g.globalAlpha = 0.22; g.font = `${W * 0.5}px serif`; g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.translate(cx, cy); g.scale(1 + 0.05 * kickE, 1 + 0.05 * kickE); g.fillText(icon, 0, 0); g.restore(); }
+  // the phrase being said = the big word; the bar's phrases = karaoke caption
+  const L = kp.lyrics || [], cur = L.filter(l => t >= l.t - 0.02 && t < l.end + 0.12).pop();
+  const big = document.getElementById('big');
+  if (cur) { const k = 1 + 0.07 * Math.exp(-(t - cur.t) / 0.12); big.innerHTML = esc(cur.text); big.style.transform = `translateY(-50%) scale(${k})`;
+    big.style.color = cur.dbl ? acc : '#fff'; big.style.fontSize = (cur.text.length > 16 ? 7.5 : cur.text.length > 10 ? 9 : 11) + 'em'; }
+  else if (!playing) { big.innerHTML = esc(kp.intro || ''); big.style.color = acc; big.style.fontSize = '8.5em'; big.style.transform = 'translateY(-50%)'; }
+  else big.innerHTML = '';
+  const line = L.filter(l => l.bar === bi);
+  document.getElementById('cap').innerHTML = line.map(l => {
+    const st = t >= l.end ? 'color:#fff' : t >= l.t ? `color:${acc}` : 'color:#ffffff50'; return `<span style="${st}">${esc(l.text)}</span>`; }).join(' ');
+  document.getElementById('barno').textContent = playing && bi < (kp.nbars || 99) ? (hook ? '★ HOOK' : `BAR ${bi + 1}`) : '';
+};
+window.setup({ id: 0, seconds: 3, kit_params: {} });
+window.__kitReady({ ok: true });
+</script>
+</body>
+</html>

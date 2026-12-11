@@ -1,0 +1,270 @@
+{
+ "out": "raps/drs",
+ "bpm": 96,
+ "swing": 0.12,
+ "intro_bars": 1,
+ "stop_tail": [
+  3
+ ],
+ "crash": [
+  4,
+  6
+ ],
+ "outro_beats": 2,
+ "title": "🏏 DRS ka [y:3D] dimaag",
+ "intro": "Out tha ya nahi? 🏏",
+ "intro_icon": "🎥",
+ "icons": [
+  "🎥",
+  "🧊",
+  "🦵",
+  "🎯",
+  "☝️",
+  "🏏",
+  "☝️",
+  "🏏"
+ ],
+ "accent": "#ff8a3d",
+ "bars": [
+  [
+   {
+    "at": 0,
+    "len": 4,
+    "say": "[direct] डीआरएस में",
+    "cap": "DRS mein",
+    "dbl": false
+   },
+   {
+    "at": 4,
+    "len": 4,
+    "say": "[direct] कैमरे हैं",
+    "cap": "camere hain",
+    "dbl": false
+   },
+   {
+    "at": 8,
+    "len": 4,
+    "say": "[direct] हर एंगल से",
+    "cap": "har angle se",
+    "dbl": false
+   },
+   {
+    "at": 12,
+    "len": 4,
+    "say": "[direct] गेंद पे नज़र",
+    "cap": "gend pe NAZAR",
+    "dbl": true
+   }
+  ],
+  [
+   {
+    "at": 0,
+    "len": 4,
+    "say": "[direct] फोटो जोड़े",
+    "cap": "Photo jode",
+    "dbl": false
+   },
+   {
+    "at": 4,
+    "len": 4,
+    "say": "[direct] गेंद की जगह",
+    "cap": "gend ki jagah",
+    "dbl": false
+   },
+   {
+    "at": 8,
+    "len": 4,
+    "say": "[direct] थ्री डी में",
+    "cap": "3D mein",
+    "dbl": false
+   },
+   {
+    "at": 12,
+    "len": 4,
+    "say": "[direct] बने सफ़र",
+    "cap": "bane SAFAR",
+    "dbl": true
+   }
+  ],
+  [
+   {
+    "at": 0,
+    "len": 4,
+    "say": "[direct] पैड पे लगी",
+    "cap": "Pad pe lagi",
+    "dbl": false
+   },
+   {
+    "at": 4,
+    "len": 4,
+    "say": "[direct] तो आगे का",
+    "cap": "to aage ka",
+    "dbl": false
+   },
+   {
+    "at": 8,
+    "len": 4,
+    "say": "[direct] कंप्यूटर",
+    "cap": "computer",
+    "dbl": false
+   },
+   {
+    "at": 12,
+    "len": 4,
+    "say": "[direct] अंदाज़ा",
+    "cap": "ANDAAZA",
+    "dbl": true
+   }
+  ],
+  [
+   {
+    "at": 0,
+    "len": 4,
+    "say": "[playful] स्टंप हिट है",
+    "cap": "Stump hit hai",
+    "dbl": false
+   },
+   {
+    "at": 4,
+    "len": 4,
+    "say": "[playful] या मिस है",
+    "cap": "ya miss hai",
+    "dbl": false
+   },
+   {
+    "at": 8,
+    "len": 4,
+    "say": "[playful] रिज़ल्ट आता",
+    "cap": "result aata",
+    "dbl": false
+   },
+   {
+    "at": 12,
+    "len": 4,
+    "say": "[playful] फ़ौरन ताज़ा",
+    "cap": "fauran TAAZA",
+    "dbl": true
+   }
+  ],
+  [
+   {
+    "at": 0,
+    "len": 4,
+    "say": "[excited] अंपायर कॉल",
+    "cap": "Umpire's call!",
+    "dbl": false
+   },
+   {
+    "at": 4,
+    "len": 4,
+    "say": "[excited] अंपायर कॉल",
+    "cap": "Umpire's call!",
+    "dbl": false
+   },
+   {
+    "at": 8,
+    "len": 4,
+    "say": "[excited] बॉल किनारे",
+    "cap": "ball kinare",
+    "dbl": false
+   },
+   {
+    "at": 12,
+    "len": 4,
+    "say": "[excited] रहे वही",
+    "cap": "rahe WAHI",
+    "dbl": true
+   }
+  ],
+  [
+   {
+    "at": 0,
+    "len": 4,
+    "say": "[excited] अंपायर जो",
+    "cap": "Umpire jo",
+    "dbl": false
+   },
+   {
+    "at": 4,
+    "len": 4,
+    "say": "[excited] बोला था वो",
+    "cap": "bola tha wo",
+    "dbl": false
+   },
+   {
+    "at": 8,
+    "len": 4,
+    "say": "[excited] छू भर जाए",
+    "cap": "chhoo bhar jaaye",
+    "dbl": false
+   },
+   {
+    "at": 12,
+    "len": 4,
+    "say": "[excited] रहता वही",
+    "cap": "rahta WAHI",
+    "dbl": true
+   }
+  ],
+  [
+   {
+    "at": 0,
+    "len": 4,
+    "say": "[excited] अंपायर कॉल",
+    "cap": "Umpire's call!",
+    "dbl": false
+   },
+   {
+    "at": 4,
+    "len": 4,
+    "say": "[excited] अंपायर कॉल",
+    "cap": "Umpire's call!",
+    "dbl": false
+   },
+   {
+    "at": 8,
+    "len": 4,
+    "say": "[excited] बॉल किनारे",
+    "cap": "ball kinare",
+    "dbl": false
+   },
+   {
+    "at": 12,
+    "len": 4,
+    "say": "[excited] रहे वही",
+    "cap": "rahe WAHI",
+    "dbl": true
+   }
+  ],
+  [
+   {
+    "at": 0,
+    "len": 4,
+    "say": "[excited] अंपायर जो",
+    "cap": "Umpire jo",
+    "dbl": false
+   },
+   {
+    "at": 4,
+    "len": 4,
+    "say": "[excited] बोला था वो",
+    "cap": "bola tha wo",
+    "dbl": false
+   },
+   {
+    "at": 8,
+    "len": 4,
+    "say": "[excited] छू भर जाए",
+    "cap": "chhoo bhar jaaye",
+    "dbl": false
+   },
+   {
+    "at": 12,
+    "len": 4,
+    "say": "[excited] रहता वही",
+    "cap": "rahta WAHI",
+    "dbl": true
+   }
+  ]
+ ]
+}

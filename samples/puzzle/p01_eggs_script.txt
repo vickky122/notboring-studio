@@ -1,0 +1,11 @@
+[sarcastic] Job माँगी… दो अंडे पकड़ा दिए।
+[matter-of-fact] सौ floors, दो अंडे। किस floor तक अंडा नहीं फूटता? Minimum drops, worst case। [curious] तुम्हारा guess कितना?
+[whispers] सब बोलेंगे binary search। <break time="0.3s" /> [direct] गलत। जवाब आगे है।
+[direct] Fifty से गिराया, फूटा? [sarcastic] अब एक-एक floor चढ़ो। Fifty drops!
+[playful] मम्मी की tray में बस दो अंडे… [sarcastic] हर फूटा अंडा, घर पे interrogation।
+[excited] तीन… दो… एक। Pause करो, सोचो, comment करो। <break time="0.5s" />
+[matter-of-fact] Answer: fourteen। चौदह से शुरू, बचा तो तेरह ऊपर, फिर बारह ऊपर।
+[curious] क्यों? हर drop के बाद step छोटा, तो कहीं भी फूटे, total चौदह।
+[whispers] Engineers रोज़ यही करते हैं। [direct] हज़ार commits में bug? Git bisect, दस tests।
+[playful] Test सस्ता, तो आधा काटो… failure महँगा, तो सीढ़ी बाँटो।
+[direct] उस दोस्त को भेजो जिसका interview next week है। तुम्हारा guess क्या था?

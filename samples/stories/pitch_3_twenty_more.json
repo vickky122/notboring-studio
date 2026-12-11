@@ -1,0 +1,100 @@
+{
+ "title": "Twenty More by Monday",
+ "language": "en",
+ "genre": "cinematic-story",
+ "target_seconds": 60,
+ "lines": [
+  {
+   "id": 1,
+   "text": "5 PM. The reel went live. Nobody believed it took two minutes.",
+   "beat": "meme",
+   "scene_break": false,
+   "headline": "Live at 5 PM"
+  },
+  {
+   "id": 2,
+   "text": "Then his manager asked for twenty more. By Monday.",
+   "beat": "sting",
+   "scene_break": false,
+   "headline": "20 more. By Monday."
+  },
+  {
+   "id": 3,
+   "text": "That is the real job. Not one film. Twenty, every month.",
+   "beat": "open_loop",
+   "scene_break": true,
+   "headline": "20 films a month"
+  },
+  {
+   "id": 4,
+   "text": "Every app and every brand has this list. Most of it never gets made.",
+   "beat": "explain",
+   "scene_break": false,
+   "headline": null
+  },
+  {
+   "id": 5,
+   "text": "At the chai stall, the shopkeeper wants one too.",
+   "beat": "explain",
+   "scene_break": true,
+   "headline": null
+  },
+  {
+   "id": 6,
+   "text": "His budget: one glass of chai. Twenty rupees.",
+   "beat": "gag",
+   "scene_break": false,
+   "headline": "Budget: ₹20"
+  },
+  {
+   "id": 7,
+   "text": "Upstairs, he types twenty lines. One per city.",
+   "beat": "explain",
+   "scene_break": true,
+   "headline": "20 lines. 20 films."
+  },
+  {
+   "id": 8,
+   "text": "The agents work through lunch. They do not take lunch.",
+   "beat": "explain",
+   "scene_break": false,
+   "headline": null
+  },
+  {
+   "id": 9,
+   "text": "Each film comes back with a voice, captions and a Critic report.",
+   "beat": "explain",
+   "scene_break": false,
+   "headline": null
+  },
+  {
+   "id": 10,
+   "text": "An agency quotes weeks and thousands. The studio quotes minutes.",
+   "beat": "open_loop_2",
+   "scene_break": true,
+   "headline": "Weeks to minutes"
+  },
+  {
+   "id": 11,
+   "text": "Not a tool that edits faster. A crew you never had to hire.",
+   "beat": "payoff",
+   "scene_break": false,
+   "headline": null
+  },
+  {
+   "id": 12,
+   "text": "Today, two sets: an office and a chai stall. Each new set is a new kind of film.",
+   "beat": "payoff",
+   "scene_break": true,
+   "headline": "2 sets today"
+  },
+  {
+   "id": 13,
+   "text": "This film ends here. Back to the human.",
+   "beat": "cta",
+   "scene_break": true,
+   "headline": "Over to the human."
+  }
+ ],
+ "punchline_card": null
+}

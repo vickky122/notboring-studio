@@ -1,0 +1,6 @@
+[excited] Fail closed: शक हुआ, सब बंद,
+[excited] Fail open: feed चले, risk चंद।
+[direct] Kill switch रखो पहले से तैयार,
+[direct] Branch चालू, fallback हर बार।
+[playful] वापसी? एक-एक करके खोल,
+[excited] "Paced and coordinated", यही है बोल।

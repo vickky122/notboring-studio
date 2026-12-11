@@ -1,0 +1,270 @@
+{
+ "out": "raps/e2e",
+ "bpm": 96,
+ "swing": 0.12,
+ "intro_bars": 1,
+ "stop_tail": [
+  3
+ ],
+ "crash": [
+  4,
+  6
+ ],
+ "outro_beats": 2,
+ "title": "🔐 WhatsApp ka [y:taala-chaabi]",
+ "intro": "Server bhi nahi padh sakta? 🤔",
+ "intro_icon": "📱",
+ "icons": [
+  "📱",
+  "🖥️",
+  "🔑",
+  "🗑️",
+  "🔐",
+  "🔑",
+  "🔐",
+  "🔑"
+ ],
+ "accent": "#42e08a",
+ "bars": [
+  [
+   {
+    "at": 0,
+    "len": 4,
+    "say": "[direct] तू भेजे",
+    "cap": "Tu bheje",
+    "dbl": false
+   },
+   {
+    "at": 4,
+    "len": 4,
+    "say": "[direct] मैसेज पहले",
+    "cap": "message pehle",
+    "dbl": false
+   },
+   {
+    "at": 8,
+    "len": 4,
+    "say": "[direct] फोन में ही",
+    "cap": "phone mein hi",
+    "dbl": false
+   },
+   {
+    "at": 12,
+    "len": 4,
+    "say": "[direct] लगता ताला",
+    "cap": "lagta TAALA",
+    "dbl": true
+   }
+  ],
+  [
+   {
+    "at": 0,
+    "len": 4,
+    "say": "[direct] सर्वर बैठा",
+    "cap": "Server baitha",
+    "dbl": false
+   },
+   {
+    "at": 4,
+    "len": 4,
+    "say": "[direct] बीच में बस",
+    "cap": "beech mein bas",
+    "dbl": false
+   },
+   {
+    "at": 8,
+    "len": 4,
+    "say": "[direct] बंद डिब्बा",
+    "cap": "band dibba",
+    "dbl": false
+   },
+   {
+    "at": 12,
+    "len": 4,
+    "say": "[direct] ढोने वाला",
+    "cap": "dhone WAALA",
+    "dbl": true
+   }
+  ],
+  [
+   {
+    "at": 0,
+    "len": 4,
+    "say": "[direct] दोस्त के फोन",
+    "cap": "Dost ke phone",
+    "dbl": false
+   },
+   {
+    "at": 4,
+    "len": 4,
+    "say": "[direct] में है चाबी",
+    "cap": "mein hai chaabi",
+    "dbl": false
+   },
+   {
+    "at": 8,
+    "len": 4,
+    "say": "[direct] बस उसी से",
+    "cap": "bas usi se",
+    "dbl": false
+   },
+   {
+    "at": 12,
+    "len": 4,
+    "say": "[direct] खुलता ताला",
+    "cap": "khulta TAALA",
+    "dbl": true
+   }
+  ],
+  [
+   {
+    "at": 0,
+    "len": 4,
+    "say": "[playful] बाकी सबको",
+    "cap": "Baaki sabko",
+    "dbl": false
+   },
+   {
+    "at": 4,
+    "len": 4,
+    "say": "[playful] दिखता कचरा",
+    "cap": "dikhta kachra",
+    "dbl": false
+   },
+   {
+    "at": 8,
+    "len": 4,
+    "say": "[playful] सिर्फ़ वही है",
+    "cap": "sirf wahi hai",
+    "dbl": false
+   },
+   {
+    "at": 12,
+    "len": 4,
+    "say": "[playful] पढ़ने वाला",
+    "cap": "padhne WAALA",
+    "dbl": true
+   }
+  ],
+  [
+   {
+    "at": 0,
+    "len": 4,
+    "say": "[excited] ई टू ई",
+    "cap": "E2E!",
+    "dbl": false
+   },
+   {
+    "at": 4,
+    "len": 4,
+    "say": "[excited] ई टू ई",
+    "cap": "E2E!",
+    "dbl": false
+   },
+   {
+    "at": 8,
+    "len": 4,
+    "say": "[excited] बीच में ना",
+    "cap": "beech mein na",
+    "dbl": false
+   },
+   {
+    "at": 12,
+    "len": 4,
+    "say": "[excited] देखे कोई",
+    "cap": "dekhe KOI",
+    "dbl": true
+   }
+  ],
+  [
+   {
+    "at": 0,
+    "len": 4,
+    "say": "[excited] चाबी तेरी",
+    "cap": "Chaabi teri",
+    "dbl": false
+   },
+   {
+    "at": 4,
+    "len": 4,
+    "say": "[excited] ताला तेरा",
+    "cap": "taala tera",
+    "dbl": false
+   },
+   {
+    "at": 8,
+    "len": 4,
+    "say": "[excited] सुन ना पाए",
+    "cap": "sun na paaye",
+    "dbl": false
+   },
+   {
+    "at": 12,
+    "len": 4,
+    "say": "[excited] और ना कोई",
+    "cap": "aur na KOI",
+    "dbl": true
+   }
+  ],
+  [
+   {
+    "at": 0,
+    "len": 4,
+    "say": "[excited] ई टू ई",
+    "cap": "E2E!",
+    "dbl": false
+   },
+   {
+    "at": 4,
+    "len": 4,
+    "say": "[excited] ई टू ई",
+    "cap": "E2E!",
+    "dbl": false
+   },
+   {
+    "at": 8,
+    "len": 4,
+    "say": "[excited] बीच में ना",
+    "cap": "beech mein na",
+    "dbl": false
+   },
+   {
+    "at": 12,
+    "len": 4,
+    "say": "[excited] देखे कोई",
+    "cap": "dekhe KOI",
+    "dbl": true
+   }
+  ],
+  [
+   {
+    "at": 0,
+    "len": 4,
+    "say": "[excited] चाबी तेरी",
+    "cap": "Chaabi teri",
+    "dbl": false
+   },
+   {
+    "at": 4,
+    "len": 4,
+    "say": "[excited] ताला तेरा",
+    "cap": "taala tera",
+    "dbl": false
+   },
+   {
+    "at": 8,
+    "len": 4,
+    "say": "[excited] सुन ना पाए",
+    "cap": "sun na paaye",
+    "dbl": false
+   },
+   {
+    "at": 12,
+    "len": 4,
+    "say": "[excited] और ना कोई",
+    "cap": "aur na KOI",
+    "dbl": true
+   }
+  ]
+ ]
+}
