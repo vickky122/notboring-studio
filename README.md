@@ -1,5 +1,7 @@
 # No Cap Studios
 
+📲 **Watch the reels on Instagram: [@notboring.vicky](https://www.instagram.com/notboring.vicky/)** (Everyday System Design: 3D Hinglish system-design explainers and interview puzzles made with this engine)
+
 An AI film studio: one prompt in, one finished short film out. A runtime team of agents (Writer, Voice, Director, Scene builder, Critic, Editor) makes a 9:16 film; the Critic rejects weak shots and the Scene builder fixes them, live on a dashboard.
 
 Built for an AI-native hackathon (track: The Creator), Dec 2026.
