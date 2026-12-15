@@ -11,3 +11,7 @@ __pycache__/
 .pytest_cache/
 studio.db
 .worktrees/
+
+# third-party asset binaries fetched by studio/assets (CC0); the MANIFEST with credits is tracked
+kits/_assets/*
+!kits/_assets/MANIFEST.json

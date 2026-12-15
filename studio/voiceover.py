@@ -22,9 +22,9 @@ from pathlib import Path
 from studio.agents.speak_text import spoken_hi
 from studio.providers import myvoice
 
-GAP_S = 0.26          # between lines (film rule 6)
-JOIN_S = 0.08         # between two differently tagged parts of one line
-SENT_S = 0.14         # between two sentences of one part
+GAP_S = 0.45          # between lines: room to breathe (was 0.26; sounded rushed, 14 Dec 2026)
+JOIN_S = 0.15         # between two differently tagged parts of one line (was 0.08)
+SENT_S = 0.30         # between two sentences of one part (was 0.14)
 _SENT = re.compile(r'(?<=[।.?!…])["”’]?\s+(?=\S)')
 LUFS = -15.3
 _TOKEN = re.compile(r'(<break\s+time="([0-9.]+)s"\s*/>|\[[^\[\]]{1,24}\])')

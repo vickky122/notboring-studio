@@ -1,0 +1,342 @@
+// ================================================================== OUTAGE kit sets (Everyday System Design: "teeno apps ek saath band")
+// home (3D phones on a table) · office (router + quiet group chat) · block (2.5D: 3 shops, 1 meter, blast radius)
+// grid (2.5D: many phones -> one server; storm vs backoff+jitter) · stall (3D golgappa thela, crowd rush) · gate (3D wedding gate, guard lets 10 at a time)
+const APPS = ['WhatsApp', 'Instagram', 'Facebook'];
+function rr(c, x, y, w, h, r) { c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath(); }
+function centerText(c, txt, x, y, px, color, weight = 800, font = FONT) { c.font = `${weight} ${px}px ${font}`; c.fillStyle = color; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(txt, x, y); }
+// one phone screen; mode: call | spin | refresh | air | sms | ok | dark
+function drawPhone(c, w, h, mode, t, label = 'WhatsApp') {
+  const gr = c.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, '#141a26'); gr.addColorStop(1, '#0a0d14'); c.fillStyle = gr; c.fillRect(0, 0, w, h);
+  if (mode === 'dark') { c.fillStyle = '#050608'; c.fillRect(0, 0, w, h); return; }
+  centerText(c, '9:41', w * 0.14, h * 0.035, h * 0.026, '#ffffffcc', 700);
+  if (mode === 'call') {
+    centerText(c, 'Incoming call…', w / 2, h * 0.16, h * 0.032, '#ffffffaa', 600);
+    for (let k = 0; k < 3; k++) { const ph = ((t * 0.9 + k / 3) % 1); c.strokeStyle = `rgba(66,224,138,${0.6 * (1 - ph)})`; c.lineWidth = 6; c.beginPath(); c.arc(w / 2, h * 0.36, w * (0.2 + ph * 0.25), 0, 7); c.stroke(); }
+    c.fillStyle = '#e8a33d'; c.beginPath(); c.arc(w / 2, h * 0.36, w * 0.2, 0, 7); c.fill();
+    centerText(c, 'M', w / 2, h * 0.365, w * 0.2, '#fff', 900);
+    centerText(c, 'Mummy ❤️', w / 2, h * 0.56, h * 0.06, '#fff', 900);
+    centerText(c, 'mobile', w / 2, h * 0.61, h * 0.026, '#ffffff88', 600);
+    for (const [x, col, ic] of [[0.27, '#ff453a', '✕'], [0.73, '#30d158', '✆']]) { const b = 1 + (col === '#30d158' ? 0.08 * Math.sin(t * 9) : 0); c.fillStyle = col; c.beginPath(); c.arc(w * x, h * 0.83, w * 0.11 * b, 0, 7); c.fill(); centerText(c, ic, w * x, h * 0.835, w * 0.1, '#fff', 900); }
+    return;
+  }
+  c.fillStyle = '#1f2633'; c.fillRect(0, h * 0.06, w, h * 0.08); centerText(c, label, w / 2, h * 0.1, h * 0.036, '#fff', 800);
+  if (mode === 'spin' || mode === 'refresh') {
+    const a = t * 5.5; c.strokeStyle = '#ffffff22'; c.lineWidth = w * 0.035; c.beginPath(); c.arc(w / 2, h * 0.42, w * 0.16, 0, 7); c.stroke();
+    c.strokeStyle = mode === 'refresh' ? '#3db8ff' : '#ffffffcc'; c.lineCap = 'round'; c.beginPath(); c.arc(w / 2, h * 0.42, w * 0.16, a, a + 1.6); c.stroke();
+    centerText(c, mode === 'refresh' ? 'Refreshing…' : 'Connecting…', w / 2, h * 0.6, h * 0.04, '#ffffffcc', 700);
+    if (mode === 'refresh') centerText(c, `Retry ×${1 + Math.floor(t * 2.2)}`, w / 2, h * 0.67, h * 0.034, '#ff5a4d', 800);
+    else centerText(c, 'No connection', w / 2, h * 0.66, h * 0.028, '#ffffff66', 600);
+    return;
+  }
+  if (mode === 'air') {
+    centerText(c, 'Airplane mode', w * 0.38, h * 0.3, h * 0.04, '#fff', 700);
+    const on = (t % 1.2) < 0.6; c.fillStyle = on ? '#ff9f0a' : '#3a3f4a'; rr(c, w * 0.68, h * 0.27, w * 0.22, h * 0.06, h * 0.03); c.fill();
+    c.fillStyle = '#fff'; c.beginPath(); c.arc(on ? w * 0.86 : w * 0.72, h * 0.3, h * 0.025, 0, 7); c.fill();
+    centerText(c, '✈️', w / 2, h * 0.52, w * 0.3, '#fff', 400);
+    return;
+  }
+  if (mode === 'sms') {
+    c.fillStyle = '#1f2633'; c.fillRect(0, h * 0.06, w, h * 0.08); centerText(c, 'Messages · SMS', w / 2, h * 0.1, h * 0.036, '#fff', 800);
+    const msgs = [['Hello? WhatsApp chal raha?', 1], ['Nahi yaar 😩', 0], ['SMS zinda hai 😂', 1]];
+    msgs.forEach(([m, me], i) => { const k = clamp((t - i * 0.7) / 0.25, 0, 1); if (!k) return; c.globalAlpha = k; c.font = `700 ${h * 0.03}px ${FONT}`; const tw = c.measureText(m).width + w * 0.08, y = h * (0.22 + i * 0.12);
+      c.fillStyle = me ? '#30d158' : '#3a3f4a'; rr(c, me ? w * 0.94 - tw : w * 0.06, y, tw, h * 0.075, h * 0.03); c.fill();
+      c.fillStyle = '#fff'; c.textAlign = 'left'; c.textBaseline = 'middle'; c.fillText(m, (me ? w * 0.94 - tw : w * 0.06) + w * 0.04, y + h * 0.038); c.globalAlpha = 1; });
+    return;
+  }
+  if (mode === 'ok') { c.fillStyle = '#30d158'; c.beginPath(); c.arc(w / 2, h * 0.42, w * 0.18, 0, 7); c.fill(); centerText(c, '✓', w / 2, h * 0.425, w * 0.22, '#fff', 900); centerText(c, 'Connected', w / 2, h * 0.6, h * 0.04, '#fff', 800); }
+}
+function phoneProp(parent, sw = 0.36, sh = 0.74) {
+  const g = new THREE.Group(); parent.add(g);
+  mesh(rbox(sw + 0.03, 0.025, sh + 0.03, 0.035), std(0x16181d, 0.3, 0.6), 0, 0, 0, g);
+  const s = screen(sw, sh, 400, Math.round(400 * sh / sw), 1.0); s.rotation.x = -Math.PI / 2; s.position.y = 0.0135; g.add(s); g.userData.scr = s;
+  return g;
+}
+
+// ================================================================== HOME (3D: morning, phones on the dining table)
+{
+  const S = makeSet('home', { fog: [0x1a1410, 0.03], bg: 0x120e0b, exposure: 1.0, env: 0.3, bloomK: 0.45 });
+  const g = S.g;
+  g.add(new THREE.HemisphereLight(0xffe6c8, 0x2a1c12, 0.7));
+  keyLight(g, V(-2.5, 5, 2.5), V(0, 0.8, 0), 0xffd9a8, 1.6, 4);
+  const fill = new THREE.PointLight(0xaec4ff, 1.0, 6, 2); fill.position.set(1.4, 1.7, 1.6); g.add(fill);
+  mesh(new THREE.PlaneGeometry(12, 12).rotateX(-Math.PI / 2), std(0x6b5444, 0.85), 0, 0, 0, g, false);
+  mesh(box(8, 3.2, 0.1), std(0xe9dccb, 0.95), 0, 1.6, -2.2, g);
+  const win = mesh(new THREE.PlaneGeometry(1.6, 1.3), glow(0xcfe4ff, 0.9), -1.2, 1.7, -2.14, g, false);
+  for (const x of [-1.2]) { mesh(box(1.7, 0.06, 0.06), std(0xf4efe6, 0.5), x, 1.05, -2.12, g); mesh(box(0.05, 1.3, 0.05), std(0xf4efe6, 0.5), x, 1.7, -2.12, g); }
+  const sun = new THREE.SpotLight(0xdde9ff, 6, 8, 0.6, 0.8, 1.4); sun.position.set(-1.2, 1.9, -1.9); sun.target.position.set(0, 0.76, 0); g.add(sun, sun.target);
+  mesh(rbox(2.0, 0.07, 1.2, 0.02), std(0x7a5232, 0.45), 0, 0.74, 0, g);
+  for (const [x, z] of [[-0.9, -0.5], [0.9, -0.5], [-0.9, 0.5], [0.9, 0.5]]) mesh(box(0.06, 0.72, 0.06), std(0x5a3d24, 0.5), x, 0.37, z, g);
+  // chai + biscuit plate
+  mesh(cyl(0.05, 0.04, 0.1, 20), std(0xf2efe9, 0.3), 0.55, 0.83, -0.25, g); mesh(cyl(0.045, 0.045, 0.005, 20), std(0xb5793d, 0.3), 0.55, 0.875, -0.25, g, false);
+  mesh(cyl(0.16, 0.13, 0.02, 28), std(0xf2efe9, 0.3), -0.6, 0.79, -0.25, g);
+  for (let i = 0; i < 4; i++) mesh(cyl(0.05, 0.05, 0.015, 20), std(0xd6a35a, 0.7), -0.62 + (i % 2) * 0.08, 0.81 + i * 0.012, -0.27 + (i > 1 ? 0.05 : 0), g);
+  S.ph = [phoneProp(g), phoneProp(g), phoneProp(g)];
+  S.ph[0].position.set(0, 0.79, 0.12); S.ph[1].position.set(-0.46, 0.79, 0.15); S.ph[2].position.set(0.46, 0.79, 0.15);
+  S.ph[1].rotation.y = 0.12; S.ph[2].rotation.y = -0.12;
+  S.views = {
+    call: { a: [0.02, 1.62, 0.58, 0, 0.79, 0.1, 42], b: [0.02, 1.5, 0.5, 0, 0.79, 0.1, 42] },
+    phone: { a: [0.1, 1.45, 0.72, 0, 0.79, 0.1, 44], b: [0.05, 1.38, 0.62, 0, 0.79, 0.1, 44] },
+    three: { a: [0, 2.0, 1.1, 0, 0.79, 0.12, 48], b: [0, 1.9, 0.95, 0, 0.79, 0.12, 48] },
+    table: { a: [1.6, 1.6, 1.9, 0, 0.8, 0, 44], b: [1.3, 1.5, 1.6, 0, 0.8, 0, 44] },
+  };
+  S.update = (t, u, p) => {
+    const modes = p.modes || [p.phone || 'spin', 'dark', 'dark'], two = p.swap;    // swap: {t, mode} changes phone 0 mid-shot
+    modes.forEach((m, i) => {
+      const mode = i === 0 && two && t >= two.t ? two.mode : m, ph = S.ph[i];
+      ph.userData.scr.draw((c, w, h) => drawPhone(c, w, h, mode, t - (i === 0 && two && t >= two.t ? two.t : 0), APPS[i]));
+      ph.position.x = [0, -0.46, 0.46][i] + (mode === 'call' ? Math.sin(t * 70) * 0.004 * (Math.sin(t * 3) > 0) : 0);
+    });
+  };
+}
+
+// ================================================================== OFFICE (3D: desks, a rebooting router, a silent group chat)
+{
+  const S = makeSet('office', { fog: [0x0e1420, 0.035], bg: 0x0a0e16, exposure: 1.05, env: 0.25, bloomK: 0.6 });
+  const g = S.g;
+  g.add(new THREE.HemisphereLight(0xdfe8ff, 0x1c1a20, 0.6));
+  keyLight(g, V(2, 5, 3), V(0, 0.8, -0.5), 0xf3f6ff, 1.2, 5);
+  mesh(new THREE.PlaneGeometry(14, 14).rotateX(-Math.PI / 2), std(0x3a3f48, 0.8), 0, 0, 0, g, false);
+  mesh(box(10, 3.2, 0.1), std(0xcfd6df, 0.95), 0, 1.6, -2.4, g);
+  for (const x of [-3, -1, 1, 3]) mesh(box(1.2, 0.04, 0.4), glow(0xf4f8ff, 1.4), x, 3.0, 0, g, false);
+  const desks = [];
+  for (const [x, z] of [[-1.6, -0.6], [0.4, -0.6], [-1.6, 0.9], [0.4, 0.9]]) {
+    mesh(rbox(1.5, 0.05, 0.75, 0.01), std(0xe8e4dc, 0.5), x, 0.74, z, g);
+    for (const dx of [-0.7, 0.7]) mesh(box(0.04, 0.72, 0.7), std(0x9aa0aa, 0.4, 0.6), x + dx, 0.37, z, g);
+    const mon = screen(0.62, 0.36, 620, 360, 0.9); mon.position.set(x, 1.12, z - 0.25); g.add(mon);
+    mesh(box(0.66, 0.4, 0.03), std(0x15171c, 0.4), x, 1.12, z - 0.27, g); mesh(box(0.05, 0.25, 0.05), std(0x15171c, 0.4), x, 0.88, z - 0.27, g);
+    desks.push(mon);
+  }
+  S.mons = desks;
+  const ppl = [];
+  for (const [x, z, sh] of [[-1.6, -0.05, 0x2f6fd0], [0.4, -0.05, 0xc0392b], [-1.6, 1.45, 0x2e8b57], [0.4, 1.45, 0x6a4c93]]) {
+    const pp = person({ shirt: sh, scale: 0.95 }); pp.position.set(x, -0.42, z); pp.rotation.y = Math.PI; g.add(pp);
+    pp.userData.legL.rotation.x = pp.userData.legR.rotation.x = -1.45; ppl.push(pp);
+    mesh(rbox(0.5, 0.06, 0.5, 0.02), std(0x22252c, 0.6), x, 0.45, z + 0.05, g);
+  }
+  S.ppl = ppl;
+  // router on a wall shelf
+  mesh(box(0.8, 0.04, 0.3), std(0x8a6a48, 0.6), 2.4, 1.4, -2.2, g);
+  const rt = new THREE.Group(); rt.position.set(2.4, 1.46, -2.2); g.add(rt);
+  mesh(rbox(0.5, 0.08, 0.26, 0.03), std(0xf2f2f2, 0.35), 0, 0, 0, rt);
+  for (const s of [-1, 1]) { const an = mesh(cyl(0.012, 0.012, 0.3, 10), std(0x202226, 0.5), s * 0.2, 0.17, -0.08, rt); an.rotation.z = s * 0.15; }
+  S.leds = [0, 1, 2, 3].map(i => mesh(sph(0.012, 10), new THREE.MeshStandardMaterial({ color: 0, emissive: 0x42e08a, emissiveIntensity: 3 }), -0.12 + i * 0.08, 0.0, 0.131, rt, false));
+  const lbl = sign('WiFi · ROUTER', 0.4, 0.08, { bg: '#f2f2f2', fg: '#16181d', k: 0.6, font: MONO }); lbl.position.set(2.4, 1.32, -2.13); g.add(lbl);
+  S.views = {
+    wide: { a: [3.2, 2.3, 3.6, -0.4, 0.9, -0.4, 50], b: [2.8, 2.2, 3.2, -0.4, 0.9, -0.4, 50] },
+    router: { a: [2.7, 1.75, -0.4, 2.4, 1.45, -2.2, 40], b: [2.6, 1.7, -0.75, 2.4, 1.45, -2.2, 40] },
+    chat: { a: [1.0, 1.4, 0.3, 0.4, 1.12, -0.85, 44], b: [0.95, 1.36, 0.12, 0.4, 1.12, -0.85, 44] },
+  };
+  S.update = (t, u, p) => {
+    const rb = p.reboot ?? -1, e = t - rb;
+    S.leds.forEach((l, i) => { let col = 0x42e08a, k = 3;
+      if (rb >= 0 && e >= 0) { if (e < 1.3) k = 0; else if (e < 2.6) { col = 0xffb020; k = (Math.sin(t * 14 + i) > 0) ? 3 : 0.2; } else { col = 0x42e08a; k = 3; } }
+      else if (Math.sin(t * 9 + i * 2) > 0.6) k = 0.8;
+      l.material.emissive.setHex(col); l.material.emissiveIntensity = k; });
+    S.ppl.forEach((pp, i) => { pp.userData.head.rotation.x = 0.25 + Math.sin(t * 0.8 + i) * 0.05; pp.userData.armL.rotation.x = pp.userData.armR.rotation.x = -1.0 + Math.sin(t * 6 + i) * 0.04; });
+    S.mons.forEach((m, i) => m.draw((c, w, h) => {
+      c.fillStyle = '#0f141d'; c.fillRect(0, 0, w, h); c.fillStyle = '#1f2633'; c.fillRect(0, 0, w, h * 0.17);
+      centerText(c, i === 1 ? 'Office Group (42)' : APPS[i % 3], w / 2, h * 0.085, h * 0.08, '#fff', 800);
+      if (i === 1) {
+        [['Good morning ☀️', 'kal 9:58'], ['Sab online?', 'kal 10:02']].forEach(([m, ts], j) => { c.fillStyle = '#273042'; rr(c, w * 0.06, h * (0.26 + j * 0.2), w * 0.6, h * 0.15, 14); c.fill();
+          c.font = `700 ${h * 0.065}px ${FONT}`; c.fillStyle = '#fff'; c.textAlign = 'left'; c.fillText(m, w * 0.09, h * (0.335 + j * 0.2)); c.font = `500 ${h * 0.045}px ${FONT}`; c.fillStyle = '#ffffff70'; c.fillText(ts, w * 0.5, h * (0.375 + j * 0.2)); });
+        centerText(c, '🦗  …sannata…', w / 2, h * 0.8, h * 0.085, '#ffffff99', 700);
+      } else { const a = t * 5; c.strokeStyle = '#ffffffaa'; c.lineWidth = 8; c.lineCap = 'round'; c.beginPath(); c.arc(w / 2, h * 0.55, h * 0.14, a, a + 1.6); c.stroke(); centerText(c, 'Connecting…', w / 2, h * 0.85, h * 0.07, '#ffffff99', 700); }
+    }));
+  };
+}
+
+// ================================================================== BLOCK (2.5D: one building, 3 shops, 1 meter; lights out; blast radius)
+{
+  const S = makeSet('block', { fog: [0x0b1020, 0.0], bg: 0x0b1020, exposure: 0.95, env: 0.2, bloomK: 0.3 });
+  S.ortho = true; const g = S.g;
+  g.add(new THREE.HemisphereLight(0x9fb4ff, 0x20160f, 0.7));
+  keyLight(g, V(4, 8, 6), V(0, 1, 0), 0xc8d4ff, 0.7, 8);
+  mesh(new THREE.PlaneGeometry(30, 30).rotateX(-Math.PI / 2), std(0x2a2d33, 0.9), 0, 0, 0, g, false);
+  mesh(box(30, 0.12, 2), std(0x55585f, 0.8), 0, 0.06, 1.8, g);                       // footpath
+  mesh(box(7.2, 5.2, 1.6), std(0xc9b79c, 0.9), 0, 2.6, -0.8, g);                      // building
+  mesh(box(7.4, 0.15, 1.8), std(0x8d7c66, 0.8), 0, 2.45, -0.7, g);
+  const shopX = [-2.3, 0, 2.3], COL = ['#2fbf71', '#d6477a', '#3d7bfd'];
+  S.shops = shopX.map((x, i) => {
+    mesh(box(2.0, 2.0, 0.6), std(0x1a1410, 0.9), x, 1.1, 0.0, g);                    // recess
+    const inside = mesh(new THREE.PlaneGeometry(1.9, 1.9), glow(0xffd9a0, 0.55), x, 1.1, 0.31, g, false);
+    const sg = sign(APPS[i], 1.9, 0.42, { bg: COL[i], fg: '#ffffff', k: 1.2 }); sg.position.set(x, 2.25, 0.32); g.add(sg);
+    const pl = new THREE.PointLight(0xffc98a, 2.2, 4, 2); pl.position.set(x, 1.4, 1.0); g.add(pl);
+    for (let k = 0; k < 3; k++) mesh(box(0.5, 0.4, 0.3), std([0xe0b04a, 0xc0392b, 0x2e86de][(i + k) % 3], 0.7), x - 0.6 + k * 0.6, 0.55, 0.15, g);
+    return { inside, sg, pl };
+  });
+  S.wins = [];
+  for (let r = 0; r < 2; r++) for (let k = 0; k < 6; k++) { const w = mesh(new THREE.PlaneGeometry(0.7, 0.8), glow(0xffe2a8, 0.35), -2.9 + k * 1.16, 3.3 + r * 1.1, 0.01, g, false); w.userData.base = w.position.clone(); S.wins.push(w); }
+  // the one meter, on the left wall, wired to every shop
+  const mb = new THREE.Group(); mb.position.set(-3.95, 1.6, 0.2); g.add(mb);
+  mesh(rbox(0.5, 0.7, 0.25, 0.04), std(0xdedede, 0.4), 0, 0, 0, mb);
+  S.dial = screen(0.36, 0.22, 360, 220, 1.1); S.dial.position.set(0, 0.12, 0.13); mb.add(S.dial);
+  S.mLed = mesh(sph(0.04, 10), new THREE.MeshStandardMaterial({ color: 0, emissive: 0xff3b30, emissiveIntensity: 3 }), 0, -0.2, 0.13, mb, false);
+  const mtag = sign('1 METER', 0.8, 0.2, { bg: '#ffc21a', fg: '#16181d', k: 1.0, font: MONO }); mtag.position.set(-3.95, 2.15, 0.33); g.add(mtag);
+  S.wire = new THREE.MeshStandardMaterial({ color: 0x111111, emissive: 0xffc21a, emissiveIntensity: 1.6 });
+  mesh(box(7.0, 0.05, 0.05), S.wire, -0.45, 2.02, 0.35, g, false);
+  for (const x of shopX) mesh(box(0.05, 0.2, 0.05), S.wire, x, 1.93, 0.35, g, false);
+  mesh(box(0.05, 0.4, 0.05), S.wire, -3.95, 1.85, 0.35, g, false);
+  // the cracker + shockwave
+  S.flash = mesh(sph(0.5, 24), new THREE.MeshBasicMaterial({ color: 0xffe08a, transparent: true, opacity: 0 }), -3.95, 1.6, 0.6, g, false);
+  S.ring = mesh(new THREE.TorusGeometry(1, 0.05, 8, 64), new THREE.MeshBasicMaterial({ color: 0xffb020, transparent: true, opacity: 0 }), -3.95, 1.6, 0.4, g, false);
+  S.views = {
+    wide: { a: [7, 5.5, 10, 0, 2.2, -0.5, 9.6], b: [6.4, 5.2, 10.4, 0, 2.2, -0.5, 9.0] },
+    shops: { a: [5, 3.4, 10, 0, 1.4, 0, 6.6], b: [4.6, 3.2, 10, 0, 1.4, 0, 6.0] },
+    meter: { a: [1.5, 2.6, 8, -3.2, 1.6, 0.2, 4.2], b: [2.4, 3.2, 10, -1.6, 1.8, 0, 6.4] },
+    street: { a: [3, 6, 10, 0, 3.4, -0.4, 7.0], b: [2.6, 5.6, 10, 0, 3.4, -0.4, 6.5] },
+  };
+  S.update = (t, u, p) => {
+    const off = p.off ?? 1e9, dark = t >= off, fl = t >= off - 0.5 && t < off ? (Math.sin(t * 60) > 0 ? 1 : 0.2) : 1, on = dark ? 0 : fl;
+    S.shops.forEach(s => { s.inside.material.emissiveIntensity = 0.55 * on + 0.02; s.sg.material.emissiveIntensity = 0.7 * on + 0.06; s.pl.intensity = 2.2 * on; });
+    S.wire.emissiveIntensity = 1.6 * on; S.mLed.material.emissiveIntensity = dark ? (Math.sin(t * 10) > 0 ? 4 : 0) : 0.3;
+    S.dial.draw((c, w, h) => { c.fillStyle = '#0d1a10'; c.fillRect(0, 0, w, h); centerText(c, dark ? 'FAULT' : String(48213 + Math.floor(t * 7)).padStart(6, '0'), w / 2, h / 2, h * 0.42, dark ? '#ff5a4d' : '#7dff9a', 800, MONO); });
+    const bt = p.blast ?? 1e9, e = t - bt;
+    S.flash.material.opacity = e >= 0 && e < 0.5 ? 1 - e / 0.5 : 0; S.flash.scale.setScalar(1 + clamp(e, 0, 0.5) * 3);
+    const R = e >= 0 ? e * 6 : 0; S.ring.material.opacity = e >= 0 && e < 1.6 ? 1 - e / 1.6 : 0; S.ring.scale.setScalar(Math.max(0.01, R));
+    S.wins.forEach(w => { const d = Math.hypot(w.position.x + 3.95, w.userData.base.y - 1.6), hit = e >= 0 && R >= d && R < d + 1.8;
+      w.position.x = w.userData.base.x + (hit ? Math.sin(t * 80 + d) * 0.06 : 0); w.material.emissive.setHex(hit ? 0xff9a3c : 0xffe2a8); w.material.emissiveIntensity = hit ? 1.2 : dark ? 0.08 : 0.35; });
+  };
+}
+
+// ================================================================== GRID (2.5D: rows of phones and one server; storm vs backoff + jitter)
+{
+  const S = makeSet('grid', { fog: [0x070a12, 0.0], bg: 0x070a12, exposure: 1.0, env: 0.2, bloomK: 0.4 });
+  S.ortho = true; const g = S.g;
+  g.add(new THREE.HemisphereLight(0x9fb4ff, 0x10121a, 0.6));
+  keyLight(g, V(3, 8, 5), V(0, 0, 0), 0xc8d4ff, 0.6, 9);
+  mesh(new THREE.PlaneGeometry(40, 40).rotateX(-Math.PI / 2), std(0x141824, 0.9), 0, 0, 0, g, false);
+  const R = mulberry32(77); S.ph = [];
+  for (let r = 0; r < 7; r++) for (let k = 0; k < 9; k++) {
+    const x = -4 + k * 1.0 + (r % 2) * 0.5, z = 0.6 + r * 0.95, grp = new THREE.Group(); grp.position.set(x, 0, z); g.add(grp);
+    mesh(rbox(0.42, 0.78, 0.05, 0.05), std(0x16181d, 0.35, 0.6), 0, 0.42, 0, grp);
+    const sc = mesh(new THREE.PlaneGeometry(0.36, 0.7), new THREE.MeshStandardMaterial({ color: 0, emissive: 0x606878, emissiveIntensity: 0.6 }), 0, 0.42, 0.027, grp, false);
+    grp.rotation.x = -0.25; S.ph.push({ grp, sc, j: R(), ok: 0.15 + R() * 0.8 });
+  }
+  const srv = new THREE.Group(); srv.position.set(0, 0, -2.6); g.add(srv); S.srv = srv;
+  mesh(rbox(2.4, 3.6, 1.2, 0.06), std(0x1b1f29, 0.5, 0.5), 0, 1.8, 0, srv);
+  S.srvLeds = [];
+  for (let r = 0; r < 8; r++) for (let k = 0; k < 6; k++) S.srvLeds.push(mesh(box(0.22, 0.06, 0.02), new THREE.MeshStandardMaterial({ color: 0, emissive: 0x42e08a, emissiveIntensity: 2 }), -0.7 + k * 0.28, 0.5 + r * 0.38, 0.61, srv, false));
+  S.srvSign = sign('SERVER', 2.0, 0.42, { bg: '#0b1020', fg: '#ffffff', k: 1.1, font: MONO, border: '#ffffff55' }); S.srvSign.position.set(0, 3.95, -2.6); g.add(S.srvSign);
+  S.views = {
+    wide: { a: [6, 7, 11, 0, 0.8, 0.6, 11.5], b: [5.4, 6.6, 11, 0, 0.8, 0.6, 10.6] },
+    server: { a: [3, 4, 9, 0, 1.8, -2.0, 6.5], b: [2.6, 3.8, 9, 0, 1.8, -2.0, 5.8] },
+    phones: { a: [4, 6, 9, 0, 0.4, 3.4, 6.5], b: [3.4, 5.6, 9, 0, 0.4, 3.4, 6.0] },
+  };
+  S.update = (t, u, p) => {
+    const mode = p.mode || 'down';
+    let load = 0;
+    S.ph.forEach((ph, i) => { let col = 0x606878, k = 0.5;
+      if (mode === 'storm') { const fire = ((t + 0.02 * (i % 3)) % 0.6) < 0.18; col = fire ? 0xdff2ff : 0x3db8ff; k = fire ? 1.1 : 0.45; load += fire ? 1 : 0; }
+      else if (mode === 'jitter') { const okAt = ph.ok * (p.span || 4.5); if (t >= okAt) { col = 0x42e08a; k = 0.9; } else { const tries = [0.0, 1, 3, 7].map(x => x * 0.5 + ph.j * 0.45); const fire = tries.some(x => t >= x && t < x + 0.15); col = fire ? 0xdff2ff : 0x606878; k = fire ? 1.0 : 0.45; load += fire ? 1 : 0; } }
+      else if (mode === 'ok') { col = 0x42e08a; k = 0.9; }
+      ph.sc.material.emissive.setHex(col); ph.sc.material.emissiveIntensity = k; });
+    const hot = mode === 'storm', okk = mode === 'ok' || (mode === 'jitter' && t > (p.span || 4.5) * 0.6);
+    S.srvLeds.forEach((l, i) => { l.material.emissive.setHex(hot ? 0xff3b30 : okk ? 0x42e08a : mode === 'jitter' ? 0xffb020 : 0x404858); l.material.emissiveIntensity = hot ? (Math.sin(t * 30 + i) > 0 ? 3 : 0.3) : (mode === 'down' ? 0.4 : 2); });
+    S.srv.position.x = hot ? Math.sin(t * 50) * 0.04 : 0;
+    S.srvSign.draw((c, w, h) => { c.fillStyle = '#0b1020'; c.fillRect(0, 0, w, h);
+      const txt = hot ? 'SERVER · OVERLOAD 🔥' : mode === 'down' ? 'SERVER · DOWN' : okk ? 'SERVER · OK ✅' : 'SERVER · RECOVERING'; centerText(c, txt, w / 2, h / 2, h * 0.42, hot ? '#ff5a4d' : okk ? '#42e08a' : '#ffc21a', 800, MONO); });
+  };
+}
+
+// ================================================================== STALL (3D evening: golgappa thela; the whole mohalla rushes it)
+{
+  const S = makeSet('stall', { fog: [0x140c10, 0.045], bg: 0x0c0810, exposure: 1.1, env: 0.18, bloomK: 0.75 });
+  const g = S.g;
+  g.add(new THREE.HemisphereLight(0x8fa0ff, 0x2a1a10, 0.45));
+  keyLight(g, V(-3, 6, 4), V(0, 0.8, 0), 0xffd2a0, 0.8, 7);
+  mesh(new THREE.PlaneGeometry(30, 30).rotateX(-Math.PI / 2), std(0x34302c, 0.95), 0, 0, 0, g, false);
+  mesh(box(14, 3.4, 0.2), std(0x6d5b4c, 0.9), 0, 1.7, -3.2, g);
+  for (const x of [-4.5, -1.5, 1.5, 4.5]) { mesh(box(2.6, 2.4, 0.05), std(0x8c949e, 0.5, 0.5), x, 1.2, -3.08, g); for (let k = 0; k < 12; k++) mesh(box(2.6, 0.02, 0.06), std(0x6c737c, 0.5, 0.5), x, 0.1 + k * 0.2, -3.05, g, false); }
+  for (let i = 0; i < 18; i++) { const x = -6 + i * 0.7; mesh(sph(0.05, 8), glow([0xffc21a, 0xff5a4d, 0x42e08a, 0x3db8ff][i % 4], 4), x, 3.1 - Math.sin(i * 0.35) * 0.25, -3.0, g, false); }
+  const cart = new THREE.Group(); g.add(cart); S.cart = cart;
+  mesh(rbox(1.8, 0.12, 0.9, 0.03), std(0x8a4b22, 0.6), 0, 0.9, 0, cart);
+  mesh(box(1.8, 0.5, 0.9), std(0x2e6fb0, 0.7), 0, 0.6, 0, cart);
+  const cs = sign('GOLGAPPE · ₹30 ke 6', 1.6, 0.3, { bg: '#ffc21a', fg: '#7a1f12', k: 0.7 }); cs.position.set(0, 0.6, 0.455); cart.add(cs);
+  for (const [x, z] of [[-0.7, 0.48], [0.7, 0.48], [-0.7, -0.48], [0.7, -0.48]]) { const wh = mesh(cyl(0.3, 0.3, 0.06, 24), std(0x1c1c1c, 0.6), x, 0.3, z, cart); wh.rotation.x = Math.PI / 2; }
+  const glass = mesh(rbox(0.9, 0.45, 0.6, 0.02), new THREE.MeshPhysicalMaterial({ color: 0xdff0ff, transmission: 0.85, roughness: 0.05, transparent: true, opacity: 0.35 }), -0.3, 1.2, 0, cart);
+  for (let i = 0; i < 26; i++) { const pu = mesh(sph(0.06, 12), std(0xd9a25a, 0.6), -0.65 + (i % 7) * 0.11, 1.03 + Math.floor(i / 7) * 0.08, -0.18 + (i % 3) * 0.16, cart); pu.scale.y = 0.85; }
+  mesh(cyl(0.22, 0.18, 0.35, 28), std(0xc8ccd2, 0.2, 1), 0.5, 1.13, 0, cart);
+  mesh(cyl(0.23, 0.23, 0.02, 28), std(0xc8ccd2, 0.2, 1), 0.5, 1.31, 0, cart);
+  mesh(cyl(0.015, 0.015, 1.1, 8), std(0x333333, 0.5, 0.6), 0.8, 1.5, -0.35, cart);
+  S.bulb = mesh(sph(0.07, 14), glow(0xffd28a, 6), 0.8, 2.02, -0.35, cart, false);
+  S.lamp = new THREE.PointLight(0xffc27a, 10, 7, 1.6); S.lamp.position.set(0.8, 1.95, -0.2); cart.add(S.lamp);
+  const vendor = person({ shirt: 0xf2efe9, pants: 0x3a3f4a, cap: 0xf2efe9 }); vendor.position.set(0.1, 0, -0.85); g.add(vendor); S.vendor = vendor;
+  const R = mulberry32(31); S.crowd = [];
+  const SH = [0xc0392b, 0x2e86de, 0x27ae60, 0x8e44ad, 0xd35400, 0x16a085, 0xf1c40f, 0x7f8c8d, 0xe84393];
+  for (let i = 0; i < 20; i++) {
+    const a = -1.2 + (i / 19) * 2.4 + (R() - 0.5) * 0.15, r0 = 6 + R() * 2.5, r1 = 1.0 + R() * 0.7, pp = person({ shirt: SH[i % SH.length], hair: R() > 0.7 ? 0x3a2a1a : 0x15110f, scale: 0.85 + R() * 0.2, skin: [0xa8714f, 0x8d5a3b, 0xc68a64][i % 3] });
+    g.add(pp); S.crowd.push({ pp, from: V(Math.sin(a) * r0, 0, Math.cos(a) * r0 * 0.9 + 0.5), to: V(Math.sin(a) * r1, 0, Math.cos(a) * r1 + 0.25), d: R() * 0.5, sp: 0.9 + R() * 0.4 });
+  }
+  S.views = {
+    wide: { a: [0, 4.2, 9.5, 0, 0.9, 0, 46], b: [0, 3.8, 8.6, 0, 0.9, 0, 46] },
+    cart: { a: [1.6, 1.7, 2.6, 0, 1.15, 0, 42], b: [1.3, 1.6, 2.2, 0, 1.15, 0, 42] },
+    top: { a: [0.3, 3.4, 3.4, 0, 1.0, 0, 50], b: [0.2, 3.1, 3.0, 0, 1.0, 0, 50] },
+    rush: { a: [-3.5, 1.4, 6, 0, 1.0, 1.0, 50], b: [-2.8, 1.5, 5.0, 0, 1.0, 0.6, 50] },
+  };
+  S.update = (t, u, p) => {
+    const rush = p.rush ?? 1e9, crush = p.crush ?? 1e9;
+    S.crowd.forEach(c => { const k = ease(clamp((t - rush - c.d) / (1.6 / c.sp), 0, 1)), pos = c.from.clone().lerp(c.to, k);
+      c.pp.position.copy(pos); c.pp.lookAt(0, 0, 0.2);
+      if (k > 0 && k < 1) walkPose(c.pp, t * 11 * c.sp, 1.2); else if (k >= 1) { standPose(c.pp, t * 3, c.d * 9); c.pp.userData.armR.rotation.x = -1.6 + Math.sin(t * 10 + c.d * 20) * 0.3; } else standPose(c.pp, t, c.d * 9); });
+    const sh = t >= crush ? 1 : 0; S.cart.position.set(Math.sin(t * 45) * 0.03 * sh, 0, Math.cos(t * 39) * 0.02 * sh); S.cart.rotation.z = Math.sin(t * 30) * 0.02 * sh;
+    const fl = sh && Math.sin(t * 23) > 0.3 ? 0.15 : 1; S.lamp.intensity = 10 * fl; S.bulb.material.emissiveIntensity = 6 * fl;
+    standPose(S.vendor, t, 2); if (sh) { S.vendor.userData.armL.rotation.x = S.vendor.userData.armR.rotation.x = -2.6; S.vendor.userData.head.rotation.y = Math.sin(t * 8) * 0.4; }
+  };
+}
+
+// ================================================================== GATE (3D night: shaadi gate, a guard lets guests in 10 at a time)
+{
+  const S = makeSet('gate', { fog: [0x10081a, 0.04], bg: 0x0a0612, exposure: 1.1, env: 0.18, bloomK: 0.85 });
+  const g = S.g;
+  g.add(new THREE.HemisphereLight(0x9080ff, 0x2a1408, 0.45));
+  keyLight(g, V(3, 6, 5), V(0, 1, 0), 0xffd8b0, 0.9, 8);
+  mesh(new THREE.PlaneGeometry(40, 40).rotateX(-Math.PI / 2), std(0x2a2620, 0.95), 0, 0, 0, g, false);
+  mesh(new THREE.PlaneGeometry(1.6, 16).rotateX(-Math.PI / 2), std(0x9e1b22, 0.8), 0, 0.005, 0, g, false);  // red carpet
+  for (const x of [-1.5, 1.5]) { mesh(box(0.5, 3.4, 0.5), std(0xe8d7b0, 0.6), x, 1.7, 0, g); mesh(box(0.7, 0.2, 0.7), std(0xc9a347, 0.3, 0.7), x, 3.45, 0, g); }
+  mesh(box(3.6, 0.6, 0.4), std(0xe8d7b0, 0.6), 0, 3.6, 0, g);
+  const ws = sign('SWAGAT HAI 🌼', 2.6, 0.42, { bg: '#9e1b22', fg: '#ffd56a', k: 1.0 }); ws.position.set(0, 3.6, 0.21); g.add(ws);
+  for (let i = 0; i < 25; i++) { const x = -1.5 + i * 0.125, y = 3.25 - Math.sin((i / 24) * Math.PI) * 0.4; mesh(sph(0.07, 10), std(0xff8c1a, 0.7), x, y, 0.25, g, false); }
+  for (const x of [-1.5, 1.5]) for (let k = 0; k < 10; k++) mesh(sph(0.065, 10), std(k % 2 ? 0xffc21a : 0xff8c1a, 0.7), x + 0.28 * Math.sign(x) * 0, 3.1 - k * 0.3, 0.3, g, false);
+  S.fairy = [];
+  for (let i = 0; i < 40; i++) S.fairy.push(mesh(sph(0.035, 8), glow(0xfff0b0, 5), -1.8 + (i % 20) * 0.19, 3.95 + (i < 20 ? 0 : -0.05) - Math.sin((i % 20) / 19 * Math.PI) * 0.15, 0.1, g, false));
+  const warm = new THREE.PointLight(0xffc27a, 14, 9, 1.6); warm.position.set(0, 3.1, 1.2); g.add(warm);
+  // rope barrier
+  for (const x of [-0.9, 0.9]) { mesh(cyl(0.04, 0.05, 1.0, 12), std(0xc9a347, 0.3, 0.8), x, 0.5, 1.0, g); }
+  S.rope = mesh(cyl(0.025, 0.025, 1.8, 10), std(0x9e1b22, 0.6), 0, 0.9, 1.0, g); S.rope.rotation.z = Math.PI / 2;
+  const guard = person({ shirt: 0x1f2a44, pants: 0x1f2a44, cap: 0x1f2a44 }); guard.position.set(1.05, 0, 1.25); guard.rotation.y = -Math.PI / 2.4; g.add(guard); S.guard = guard;
+  const gb = sign('GUARD', 0.3, 0.08, { bg: '#ffc21a', fg: '#16181d', k: 0.6, font: MONO }); gb.position.set(0, 1.42, 0.17); guard.add(gb);
+  const R = mulberry32(55); S.guests = [];
+  const SH = [0xd6336c, 0xf59f00, 0x7048e8, 0x0ca678, 0xe8590c, 0x1c7ed6, 0xae3ec9, 0xfab005];
+  for (let i = 0; i < 40; i++) {
+    const row = Math.floor(i / 2), side = i % 2, pp = person({ shirt: SH[i % SH.length], scale: 0.85 + R() * 0.2, skin: [0xa8714f, 0x8d5a3b, 0xc68a64][i % 3] });
+    pp.rotation.y = Math.PI; g.add(pp);
+    S.guests.push({ pp, q: V(-0.35 + side * 0.7 + (R() - 0.5) * 0.1, 0, 1.6 + row * 0.62), in: V((R() - 0.5) * 3.2, 0, -2.2 - R() * 3.5), d: (i % 10) * 0.06 });
+  }
+  S.views = {
+    wide: { a: [3.6, 3.6, 9, 0, 1.6, 0.8, 48], b: [3.0, 3.3, 8.0, 0, 1.6, 0.8, 48] },
+    guard: { a: [2.6, 1.8, 3.6, 0.6, 1.3, 1.2, 44], b: [2.2, 1.7, 3.1, 0.6, 1.3, 1.2, 44] },
+    gate: { a: [0, 1.7, 7.5, 0, 2.2, 0, 46], b: [0, 1.7, 6.6, 0, 2.2, 0, 46] },
+  };
+  S.update = (t, u, p) => {
+    const b = p.batch || { t0: 1e9, dt: 1.4 }, released = t >= b.t0 ? Math.floor((t - b.t0) / b.dt) + 1 : 0;
+    S.fairy.forEach((f, i) => { f.material.emissiveIntensity = Math.sin(t * 6 + i * 1.7) > 0 ? 5 : 1.5; });
+    const qp = (x, idx) => V(x, 0, 1.6 + Math.floor(idx / 2) * 0.62);
+    S.guests.forEach((gu, i) => {
+      const batch = Math.floor(i / 10), x = gu.q.x;
+      let pos, moving = false;
+      if (batch < released) {                    // walk from the front of the queue, through the gate, inside
+        const t0 = b.t0 + batch * b.dt + gu.d, k = ease(clamp((t - t0) / 1.3, 0, 1)), from = qp(x, i - batch * 10), mid = V(x * 0.6, 0, 0);
+        pos = k < 0.5 ? from.clone().lerp(mid, k * 2) : mid.clone().lerp(gu.in, (k - 0.5) * 2); moving = k > 0 && k < 1;
+      } else {                                   // still queued: shuffle forward after each release
+        const tr = b.t0 + (released - 1) * b.dt + 0.5, sh = released ? ease(clamp((t - tr) / 0.8, 0, 1)) : 1;
+        const z0 = qp(x, i - Math.max(0, released - 1) * 10).z, z1 = qp(x, i - released * 10).z;
+        pos = V(x, 0, lerp(z0, z1, sh)); moving = sh > 0 && sh < 1;
+      }
+      gu.pp.position.copy(pos); gu.pp.rotation.y = Math.PI;
+      if (moving) walkPose(gu.pp, t * 10 + i, 1); else standPose(gu.pp, t, i);
+    });
+    standPose(S.guard, t, 3); const open = released && ((t - b.t0) % b.dt) < 1.0;
+    S.guard.userData.armR.rotation.x = open ? -1.4 : -0.2; S.guard.userData.armL.rotation.z = open ? 0 : -1.2;
+    S.rope.position.x = open ? -0.95 : 0; S.rope.scale.y = open ? 0.01 : 1;
+  };
+}

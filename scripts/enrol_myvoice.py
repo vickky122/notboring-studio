@@ -39,7 +39,9 @@ MIN_RMS = api.MIN_RMS
 # (the first 6 s above all), and both clips together set the speaker's timbre.
 REF_GUIDANCE = ("    For the closest clone: a quiet room, the microphone a hand's width from your mouth,\n"
                 "    the same voice and pace you narrate films in. Start speaking as soon as you see\n"
-                "    RECORDING and keep going without long pauses: the first 6 to 10 seconds count most.\n"
+                "    RECORDING. Act it out like telling a friend: surprised, then calm, then curious,\n"
+                "    then a slow punchline. Short natural pauses at '...' are good, no long silences:\n"
+                "    the first 6 to 10 seconds count most.\n"
                 "    If you run out of passage, start it again until the recording stops.\n")
 
 

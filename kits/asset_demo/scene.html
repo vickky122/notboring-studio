@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>asset_demo</title>
+<style>html,body{margin:0;background:#000;overflow:hidden}</style>
+<script>window.ready = new Promise((res, rej) => { window.__kitReady = res; window.__kitFail = rej; });</script>
+<script type="importmap">
+{ "imports": { "three": "../_template/vendor/three.module.js", "three/addons/": "../_template/vendor/addons/" } }
+</script></head><body>
+<script type="module">
+// Proof kit: real CC0 Poly Haven props + an HDRI, fetched by studio/assets (see kits/_assets/MANIFEST.json).
+import * as THREE from 'three';
+import { loadModel, loadHDRI, loadMaterial } from '../_template/assets.js';
+try {
+  const qs = new URLSearchParams(location.search);
+  const W = +qs.get('w') || 1080, H = +qs.get('h') || 1920;
+  const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+  renderer.setSize(W, H); renderer.setPixelRatio(1);
+  renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 0.9;
+  renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  document.body.appendChild(renderer.domElement);
+  const scene = new THREE.Scene(); scene.background = new THREE.Color(0x1a1512);
+  const cam = new THREE.PerspectiveCamera(40, W / H, 0.05, 50);
+
+  await loadHDRI(scene, renderer, 'cobblestone_street_night', { intensity: 0.6 });
+  const floor = new THREE.Mesh(new THREE.PlaneGeometry(10, 10), await loadMaterial('WoodFloor051', { repeat: 5 }));
+  floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true; scene.add(floor);
+  const wall = new THREE.Mesh(new THREE.PlaneGeometry(10, 4), new THREE.MeshStandardMaterial({ color: 0xc9b9a4, roughness: 0.95 }));
+  wall.position.set(0, 2, -1.6); wall.receiveShadow = true; scene.add(wall);
+
+  const sofa = await loadModel('sofa_02', { height: 0.85 }); sofa.position.set(0, 0, -1.1); scene.add(sofa);
+  const table = await loadModel('wooden_table_02', { height: 0.45 }); table.position.set(0, 0, 0.1); scene.add(table);
+  const plant = await loadModel('anthurium_botany_01', { height: 0.6 }); plant.position.set(1.9, 0, -0.5); scene.add(plant);
+  const lamp = await loadModel('modern_ceiling_lamp_01', { height: 0.5 }); lamp.position.set(0, 2.1, 0); scene.add(lamp);
+
+  const bulb = new THREE.PointLight(0xffc58a, 6, 6, 1.6); bulb.position.set(0, 1.95, 0); bulb.castShadow = true;
+  bulb.shadow.mapSize.set(1024, 1024); scene.add(bulb);
+  scene.add(new THREE.HemisphereLight(0x8899bb, 0x302018, 0.25));
+
+  const VIEWS = { wide: [[3.2, 1.7, 4.2], [0.3, 0.6, -0.6]], low: [[0.9, 0.35, 1.6], [0, 0.5, -0.8]] };
+  let SHOT = { camera: 'wide', seconds: 3 };
+  window.setup = (shot) => { SHOT = shot; window.renderAt(0); };
+  window.renderAt = (t) => {
+    const [p, tg] = VIEWS[SHOT.camera] || VIEWS.wide;
+    const u = Math.min(1, t / (SHOT.seconds || 3));
+    cam.position.set(p[0] - 0.4 * u, p[1], p[2] - 0.3 * u); cam.lookAt(...tg);
+    renderer.render(scene, cam);
+  };
+  window.renderAt(0);
+  window.__kitReady(true);
+} catch (e) { console.error(e); window.__kitFail(e); }
+</script></body></html>

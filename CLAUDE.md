@@ -5,6 +5,7 @@ One prompt in, one finished short film out. Hackathon build (an AI-native hackat
 Read before any work (after `git pull --rebase` if your branch tracks origin): this file, `PLAN.md`, `docs/PIPELINE.md`, `docs/LOOPS.md`, `docs/lessons.md`, `docs/decisions.md`, `docs/progress/STATUS.md`, your task file in `docs/tasks/`, your log in `docs/progress/<role>.md`.
 
 ## Working rules (every session)
+- Reels/content work: read `private/VIDEO_PLAYBOOK.md` and `private/REPO_WORKFLOW.md` first. Plans and research go in `private/` (private repo only); the public repo is synced only via `scripts/export_public.sh`.
 - Update your task file (State + Log) and your progress log after every task and every milestone, and before you stop or run low on context. The log ends with "Next 3 actions".
 - `docs/progress/STATUS.md` is generated: run `scripts/status.sh --write`. Never hand-edit it.
 - Commit to your `feat/*` branch after every task; the orchestrator pushes it to origin. Workers never push. Never read `.env`.

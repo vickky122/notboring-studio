@@ -2,7 +2,7 @@
 
     .venv/bin/python samples/puzzle/p02_build.py [voice folder] [speed]
 
-Defaults: jobs/puzzle02/vo (local draft voice) at 1.04x. For the ElevenLabs take, align it first (one cue per sentence
+Defaults: jobs/puzzle02/vo (local draft voice) at 1.04x. v4: script samples/puzzle/p02_script_v4.txt, voice vo4_tight at 1.0. For the ElevenLabs take, align it first (one cue per sentence
 in timeline.json, same sentence order as samples/puzzle/p02_script_elevenlabs.txt), then pass its folder and 1.0.
 Times inside kit_params are seconds from the start of that shot.
 """
@@ -34,7 +34,7 @@ BOARD = ["🧃  1000 bottles", "😖  1 kharaab", "Min tasters = ?", "(sirf 1 ro
 S = [
     # 1 hook: dive into the wall of 1000 bottles, one starts glowing red
     (0.0, "party", "dive", {"bad": C(1, 1), "tasters": False},
-     "Interview ka sawaal 🧃", "Kal shaadi hai...\n[y:1000 juice bottles]"),
+     "Kal shaadi. [r:1 bottle kharaab] 🧃", "Kal shaadi hai...\n[y:1000 juice bottles]"),
     (C(1, 2), "party", "wall", {"bad": -1, "tasters": False}, "1 kharaab hai... 😬", "Aur pata bhi nahi [r:kaun si]"),
     (C(1, 3), "party", "tasters", {"bad": -1}, "Kitne [y:tasters]? 🤔", "Kam se kam kitne tasters\nchahiye, use dhoondhne ke liye?"),
     # 2 the rules
@@ -92,28 +92,19 @@ S = [
      "[r:9] kyun nahi? 🤔", "9 tasters se sirf [r:512] bottles.\n1000 tak pahunchte hi nahi"),
     # 13-15 real world
     (C(13, 0), "room", "wide", {}, "Ye sirf [b:puzzle] nahi hai", "Ye sirf puzzle nahi hai..."),
-    (C(13, 1), "party", "wide", {"nowall": True, "tasters": False, "draw": [{"op": "tubes", "t0": 2.5, "t1": 99, "y": 860, "title": "1943 · ROBERT DORFMAN"}]},
-     "1943: [b:Robert Dorfman] 💡", "Army bharti ke blood tests mehnge...\ntoh [y:samples mix karke] test karo"),
-    (C(13, 2), "party", "wide", {"nowall": True, "tasters": False, "draw": [{"op": "tubes", "t0": -2, "t1": 0.2, "y": 860}]},
-     "Mix theek? [g:Sab pass] ✅", "Mix theek aaya, toh [g:sab pass]"),
-    (C(13, 3), "party", "wide", {"nowall": True, "tasters": False, "draw": [{"op": "tubes", "t0": -2, "t1": 0.2, "y": 860, "bad": 5}]},
-     "Gadbad? Tabhi [r:alag-alag] 🔍", "Gadbad aayi, tabhi us group ko\n[r:alag-alag] jaancho"),
-    (C(14, 0), "room", "wide", {"draw": [{"op": "batch", "t0": 1.0, "y": 1350}]}, "[b:Software] wale pehchaanenge 💻", "100 commits ka [y:ek build]"),
-    (C(14, 1), "room", "wide", {"draw": [{"op": "batch", "t0": -2, "y": 1350}]}, "Green? [g:Sab ship] 🚀", "Green aaya, toh [g:sab ship]"),
-    (C(14, 2), "room", "wide", {"draw": [{"op": "batch", "t0": -2, "y": 1350, "red": True}]}, "Red? Tabhi [r:bisect] 🔍", "Red aaya, tabhi [r:bisect] karo"),
-    (C(14, 3), "party", "wide", {"nowall": True, "tasters": False, "draw": [{"op": "tubes", "t0": 0.2, "t1": 99, "y": 860, "title": "COVID LABS · POOLING"}]},
-     "Covid mein bhi 🧪", "Labs ne samples mix karke\n[g:tests bachaaye]"),
-    (C(15, 0), "party", "tasters", {"sick": SICK, "draw": [{"op": "stamp", "t0": 0.3, "text": "10 CHECKS · EK SAATH ⚡", "x": 540, "y": 700, "size": 72}]},
+    (C(13, 1), "room", "wide", {"draw": [{"op": "batch", "t0": 1.0, "y": 1350}]}, "[b:Software] wale pehchaanenge 💻", "100 commits ka [y:ek build]"),
+    (C(13, 2), "room", "wide", {"draw": [{"op": "batch", "t0": -2, "y": 1350}]}, "Green? [g:Sab ship] 🚀", "Green aaya, toh [g:sab ship]"),
+    (C(13, 3), "room", "wide", {"draw": [{"op": "batch", "t0": -2, "y": 1350, "red": True}]}, "Red? Tabhi [r:bisect] 🔍", "Red aaya, tabhi [r:bisect] karo"),
+    (C(14, 0), "party", "tasters", {"sick": SICK, "draw": [{"op": "stamp", "t0": 0.3, "text": "10 CHECKS · EK SAATH ⚡", "x": 540, "y": 700, "size": 72}]},
      "Hamari trick [y:aur tez] ⚡", "10 checks, [y:ek saath]..."),
-    (C(15, 1), "party", "wide", {"sick": SICK, "draw": [{"op": "sets", "t0": -1, "dt": 0, "y": 640, "rows": SETS3, "sick": [1, 1, 0], "sickT": 0, "mark": 6, "markT": 0},
+    (C(14, 1), "party", "wide", {"sick": SICK, "draw": [{"op": "sets", "t0": -1, "dt": 0, "y": 640, "rows": SETS3, "sick": [1, 1, 0], "sickT": 0, "mark": 6, "markT": 0},
                                                         {"op": "stamp", "t0": 0.4, "text": "PATTERN = ID 🆔", "x": 540, "y": 1230, "size": 80, "color": "#42e08a"}]},
      "Pass-fail = [y:ID] 🆔", "Pass-fail pattern hi,\nkharaab wale ka [y:ID] hai"),
-    # 16-17 comment bait + share
-    (C(16, 0), "party", "wall", {"bad": -1, "tasters": False,
+    # 15 the open question (v4: Dorfman/Covid tangent and the homework ending were cut)
+    (C(15, 0), "party", "wall", {"bad": -1, "tasters": False,
                                  "draw": [{"op": "stamp", "t0": 0.1, "text": "2 KHARAAB? 🤯", "x": 540, "y": 760, "size": 120, "color": "#ff5a4d"}]},
      "Agar [r:2 bottles] kharaab?", "Tab ye trick [r:phans] jaati hai...\nkyun?"),
-    (C(16, 2), "room", "board", {}, "Tum kaise [y:fix] karte? 🤔", "Kyun phans jaati hai?"),
-    (C(17, 0), "room", "pov", {}, "Kal: [y:naya puzzle] 🧩", "Apna tareeka samjhao 🤔"),
+    (C(15, 2), "room", "board", {}, "Tum kaise [y:fix] karte? 🤔", "Tum hote, toh ise\nkaise theek karte?"),
 ]
 
 

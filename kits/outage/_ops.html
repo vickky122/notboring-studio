@@ -1,0 +1,39 @@
+// ================================================================== outage-only 2D ops (added to the puzzle kit's OPS)
+Object.assign(OPS, {
+  stack(t, d) {             // 3 app boxes sitting on ONE shared base; d.fail = time the base fails (everything greys out)
+    const y = d.y || 820, f = d.fail != null && t >= d.fail, k = clamp((t - d.t0) / 0.3, 0, 1);
+    const names = ['WhatsApp', 'Instagram', 'Facebook'], cols = ['#2fbf71', '#d6477a', '#3d7bfd'];
+    let s = `<rect x="70" y="${y - 120}" width="940" height="560" rx="34" fill="#0b1020e6" opacity="${k}"/>`;
+    names.forEach((n, i) => { const kk = clamp((t - d.t0 - i * 0.25) / 0.25, 0, 1); if (!kk) return; const x = 120 + i * 290;
+      s += `<rect x="${x}" y="${y - 60}" width="260" height="150" rx="24" fill="${f ? '#3a3f4a' : cols[i]}" opacity="${kk}"/>` + T(x + 130, y + 30, 40, n, { op: kk, w: 900 });
+      if (f) s += T(x + 130, y - 70, 70, '✖', { fill: '#ff5a4d', w: 900 }); });
+    const kb = clamp((t - d.t0 - 1.0) / 0.4, 0, 1);
+    if (kb) {
+      s += `<rect x="120" y="${y + 150}" width="840" height="190" rx="24" fill="${f ? '#ff5a4d' : '#ffc21a'}" opacity="${kb}"/>`;
+      s += T(540, y + 230, 44, 'NETWORK · DATA CENTRES', { fill: '#16181d', w: 900, op: kb }) + T(540, y + 295, 40, 'andar ke systems', { fill: '#16181d', w: 800, op: kb });
+      for (let i = 0; i < 3; i++) s += `<line x1="${250 + i * 290}" x2="${250 + i * 290}" y1="${y + 92}" y2="${y + 148}" stroke="${f ? '#ff5a4d' : '#ffc21a'}" stroke-width="10" opacity="${kb}"/>`;
+    }
+    return s;
+  },
+  backoff(t, d) {           // retry timeline: bina ruke (dense) vs backoff 1-2-4 vs + jitter (spread)
+    const y = d.y || 700, x0 = 150, x1 = 990, sc = (x1 - x0) / 8, X = s => x0 + s * sc;
+    let s = `<rect x="60" y="${y - 120}" width="960" height="${d.rows === 2 ? 520 : 700}" rx="34" fill="#0b1020ee"/>`;
+    s += T(540, y - 55, 38, d.title || 'RETRY KAB KAREIN?', { fill: '#ffc21a', font: 'Menlo, monospace', w: 700 });
+    const rows = [['Bina ruke', [0, 0.25, 0.5, 0.75, 1, 1.25, 1.5, 1.75, 2, 2.25, 2.5, 2.75, 3, 3.25, 3.5, 3.75, 4], '#ff5a4d'], ['Backoff', [0, 1, 3, 7], '#3db8ff']];
+    if (d.rows !== 2) rows.push(['+ Jitter', [0.3, 1.5, 3.9, 7.6], '#42e08a']);
+    rows.forEach(([lab, ts, col], r) => { const yy = y + 60 + r * 175, kr = clamp((t - d.t0 - r * (d.dt || 1.2)) / 0.3, 0, 1); if (!kr) return;
+      s += T(x0 - 20, yy - 50, 36, lab, { fill: col, anchor: 'start', w: 800, op: kr }) + `<line x1="${x0}" x2="${x1}" y1="${yy}" y2="${yy}" stroke="#ffffff40" stroke-width="4" opacity="${kr}"/>`;
+      ts.forEach((v, j) => { const kd = clamp((t - d.t0 - r * (d.dt || 1.2) - j * (r ? 0.3 : 0.04)) / 0.15, 0, 1); if (!kd) return;
+        s += `<circle cx="${X(v)}" cy="${yy}" r="${r ? 20 : 12}" fill="${col}" opacity="${kd}"/>`;
+        if (r === 1 && j) s += T((X(v) + X(ts[j - 1])) / 2, yy + 52, 34, `+${v - ts[j - 1]}s`, { fill: '#fff', w: 800, op: kd });
+        if (r === 2) for (let q = 1; q < 4; q++) s += `<circle cx="${X(v + (q - 2) * 0.22 + 0.05 * q)}" cy="${yy + (q - 2) * 26}" r="12" fill="${col}" opacity="${0.5 * kd}"/>`; }); });
+    return s;
+  },
+  quote(t, d) {             // a sourced quote card
+    const k = clamp((t - d.t0) / 0.35, 0, 1); if (!k) return ''; const y = d.y || 760;
+    let s = `<g opacity="${k}"><rect x="80" y="${y - 120}" width="920" height="${140 + d.lines.length * 78}" rx="30" fill="#f7f8fb"/>`;
+    s += T(130, y - 50, 34, d.src, { fill: '#6a7080', anchor: 'start', font: 'Menlo, monospace', w: 700 });
+    d.lines.forEach((l, i) => s += T(130, y + 30 + i * 78, 54, l, { fill: i === d.lines.length - 1 ? '#b3261e' : '#16181d', anchor: 'start', w: 900 }));
+    return s + '</g>';
+  },
+});

@@ -1,4 +1,4 @@
-"""Puzzle #01 (2 eggs, 100 floors), script v4: shot list cut to the measured voice -> jobs/puzzle01/shots.json.
+"""Puzzle #01 (2 eggs, 100 floors), script v5: shot list cut to the measured voice -> jobs/puzzle01/shots.json.
 
     .venv/bin/python samples/puzzle/p01_build.py
 
@@ -6,12 +6,13 @@ Shots start on spoken sentences: C(line, cue) reads jobs/puzzle01/vo4/timeline.j
 clock (voice sped up by SPEED). Times inside kit_params are seconds from the start of that shot.
 """
 import json
+import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 JOB = ROOT / "jobs" / "puzzle01"
-VO = "vo4"
-SPEED = 1.04
+VO = sys.argv[1] if len(sys.argv) > 1 else "vo6_t"          # v6: natural voice, emotions + pauses (15 Dec 2026)
+SPEED = float(sys.argv[2]) if len(sys.argv) > 2 else 1.0
 TAIL = 0.5
 CARD = 2.6
 LADDER = [14, 27, 39, 50, 60, 69, 77, 84, 90, 95, 99, 100]
@@ -30,7 +31,10 @@ def EGGS(broken=None):
     return {"op": "eggs", "x": 700, "y": 560, "total": 2, **({"broken": broken} if broken else {})}
 
 
-HOOK = "Interview ka sawaal 🥚"
+HOOK = "100 floors. [y:Sirf 2 ande] 🥚"
+# v6 speaks the countdown as separate cues: line 6 = [twist, "bolo kitne drops?", "teen…", "do…", "ek…", "video pause karo…"]
+CD0 = round(C(6, 2) - C(6, 1), 3)
+CDM = [0.0, round(C(6, 3) - C(6, 2), 3), round(C(6, 4) - C(6, 2), 3)]
 
 # (start, set, view, params, headline, caption)
 S = [
@@ -39,8 +43,8 @@ S = [
                             "draw": [{"op": "stamp", "t0": 0.25, "text": "100 FLOORS", "x": 540, "y": 560, "size": 120, "color": "#fff"},
                                      {"op": "stamp", "t0": 0.85, "text": "2 EGGS 🥚🥚", "x": 540, "y": 690, "size": 100, "rot": 3},
                                      {"op": "counter", "t0": 0.15, "dur": 2.05, "from": 100, "to": 1, "x": 300, "y": 1250, "label": "FLOOR", "color": "#ffc21a"}]},
-     HOOK, "[y:Hundred floors] ki building..."),
-    (2.6, "room", "pov", {"smirk": True}, HOOK, "...aur haath mein sirf [y:do ande]"),
+     HOOK, "[y:Hundred floors] ki building,\naur haath mein sirf [y:do ande]"),
+    (C(1, 1), "room", "pov", {"smirk": True}, "Interviewer: '[y:chhota sa sawaal]' 😏", "Interviewer bola: bas ek\n[y:chhota sa] sawaal hai"),
     # 2 the rule
     (C(2, 0), "tower", "iso", {"marks": [[37, 0.1, "#ffc21a"]], "drops": [{"floor": 45, "t": C(2, 1) - C(2, 0) + 0.6, "breaks": True}],
                                "draw": [{"op": "stamp", "t0": 0.2, "text": "?", "x": 300, "y": 1050, "size": 200, "rot": 0}, EGGS()]},
@@ -64,7 +68,7 @@ S = [
      "Kul [r:50 drops]! 😩", "Kismat kharaab ho,\ntoh kul [r:pachaas drops]!"),
     # 6 twist + countdown (digits on the spoken teen / do / ek)
     (C(6, 0), "room", "pov", {"smirk": True}, "Interviewer: [g:isse bahut kam] 😏", "Pachaas nahi,\nisse [g:bahut kam]"),
-    (C(6, 1), "tower", "iso", {"countdown": {"t0": 2.0, "n": 3, "marks": [0.09, 0.66, 1.08], "hold": round(C(7, 0) - C(6, 1) - 2.0, 3),
+    (C(6, 1), "tower", "iso", {"countdown": {"t0": CD0, "n": 3, "marks": CDM, "hold": round(C(7, 0) - C(6, 1) - CD0, 3),
                                              "text": "PAUSE · SOCHO", "sub": "Kitne drops? Tumhara plan? 🤔"}},
      "Bolo, [y:kitne drops]? 🤔", "Bolo, kitne drops?"),
     # 7 answer + plan
@@ -99,17 +103,13 @@ S = [
      "[r:13] kyun nahi? 🤔", "13 + 12 + 11 + ...\nsirf [r:ninety one] floors"),
     (C(11, 3), "tower", "iso", {"draw": [{"op": "bars", "n": 14, "t0": 0.0, "dt": 0.07}]},
      "14 se [g:105] ✅", "Hundred tak pahunchte hi nahi"),
-    # 12-14 engineering
-    (C(12, 0), "room", "wide", {}, "Ye puzzle nahi, [b:engineering] hai", "Aur asli baat..."),
-    (C(13, 0), "tower", "split", {"draw": [{"op": "commits", "t0": round(C(13, 1) - C(13, 0) + 0.4, 3), "dt": 0.55, "y": 1420}]},
-     "1000 commits mein [r:bug] 🐛", "Git bisect: aadhe kaato, phir aadhe...\nsirf [g:10 tests]"),
-    (C(14, 0), "room", "eggs", {"draw": [{"op": "panel", "y0": 940, "y1": 1300, "fill": "#0b1020c8"},
-                                         {"op": "rhyme", "t0": 0.2, "dt": round(C(14, 1) - C(14, 0), 3), "y": 1080,
+    # 12 the rule (v5: the git-bisect tail was cut; halving is the opposite of the egg strategy)
+    (C(12, 0), "room", "eggs", {"draw": [{"op": "panel", "y0": 940, "y1": 1300, "fill": "#0b1020c8"},
+                                         {"op": "rhyme", "t0": 0.2, "dt": round(C(12, 1) - C(12, 0), 3), "y": 1080,
                                           "lines": ["Test sasta? Aadha kaato ✂️", "Galti mehngi? Jumps ghatao 🪜"]}]},
      "Rule yaad rakho 📌", ""),
-    # 15 share + comment
-    (C(15, 0), "room", "pov", {}, "Tumhara [y:pehla jawaab]? 🤔", "Aur [y:kyun]?"),
-    (C(15, 1), "room", "board", {}, "Kal: [y:naya puzzle] 🧩", "Naya puzzle har roz"),
+    # 13 the viewer's own answer
+    (C(13, 0), "room", "pov", {}, "Tumhara [y:pehla jawaab]? 🤔", "Tumhara pehla jawaab kya tha...\naur [y:kyun]?"),
 ]
 
 

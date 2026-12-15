@@ -1,0 +1,167 @@
+// ================================================================== NOTES (3D daylight: topper's notebook vs yesterday's photocopy; the copy lags one chapter)
+// kit_params: copy: { t0, reveal: true }  -> at t0 the photocopy's top sheet (Ch 6) flips over, revealing the blank sheet where Ch 7 should be;
+//             with reveal (default true) a red pen circles it and writes "Ch 7 kahan?". t0 < 0 = already flipped and marked.
+const NT_HAND = '"Bradley Hand", "Noteworthy", "Segoe Print", "Comic Sans MS", cursive';
+function ntNoise(c, w, h, n, a, seed = 7, big = 0.1) {
+  const R = mulberry32(seed);
+  for (let i = 0; i < n; i++) { c.fillStyle = `rgba(20,20,20,${a * R()})`; const s = R() < 1 - big ? 1 + R() * 1.4 : 2 + R() * 3; c.fillRect(R() * w, R() * h, s, s); }
+}
+// one ruled notebook page; o: { header, lines, hl (highlighted line index), copy (photocopy look), seed, red: [circle 0..1, text 0..1] }
+function ntPage(c, w, h, o = {}) {
+  const copy = !!o.copy, R = mulberry32(o.seed || 3), ink = copy ? '#262626' : '#1b2f86';
+  c.fillStyle = copy ? '#cac8c1' : '#f6f1e4'; c.fillRect(0, 0, w, h);
+  if (!copy) ntNoise(c, w, h, 5000, 0.05, o.seed || 3, 0.02);
+  c.save();
+  if (copy) { c.translate(w / 2, h / 2); c.rotate(0.025); c.translate(-w / 2, -h / 2); }
+  const top = h * 0.17, rule = h * 0.052;
+  c.strokeStyle = copy ? 'rgba(50,50,50,0.28)' : 'rgba(70,120,200,0.38)'; c.lineWidth = 2;
+  for (let y = top; y < h - rule * 0.4; y += rule) { c.beginPath(); c.moveTo(0, y); c.lineTo(w, y); c.stroke(); }
+  c.strokeStyle = copy ? 'rgba(30,30,30,0.5)' : 'rgba(215,45,45,0.75)'; c.lineWidth = 3;
+  c.beginPath(); c.moveTo(w * 0.13, 0); c.lineTo(w * 0.13, h); c.stroke();
+  c.textAlign = 'left'; c.textBaseline = 'alphabetic';
+  if (o.header) {
+    c.font = `700 ${h * 0.072}px ${NT_HAND}`; c.fillStyle = ink; c.fillText(o.header, w * 0.17, top - h * 0.03);
+    const tw = c.measureText(o.header).width; c.strokeStyle = ink; c.lineWidth = 4; c.beginPath(); c.moveTo(w * 0.17, top - h * 0.015); c.quadraticCurveTo(w * 0.17 + tw / 2, top - h * 0.008, w * 0.17 + tw, top - h * 0.018); c.stroke();
+  }
+  (o.lines || []).forEach((l, i) => {
+    if (!l) return; const y = top + rule * (i + 1) - rule * 0.2;
+    c.font = `700 ${rule * 0.66}px ${NT_HAND}`;
+    if (o.hl === i) { const tw = c.measureText(l).width; c.fillStyle = copy ? 'rgba(90,90,90,0.35)' : 'rgba(255,235,40,0.65)'; c.fillRect(w * 0.155, y - rule * 0.62, tw + w * 0.03, rule * 0.8); }
+    c.save(); c.translate(w * 0.165 + (R() - 0.5) * 6, y); c.rotate((R() - 0.5) * 0.014); c.fillStyle = ink; c.fillText(l, 0, 0); c.restore();
+  });
+  c.restore();
+  if (copy) {                                    // toner: speckle, streaks, dark copier edges
+    ntNoise(c, w, h, 14000, 0.35, (o.seed || 3) + 11, 0.04);
+    c.fillStyle = 'rgba(40,40,40,0.08)'; c.fillRect(w * 0.71, 0, 5, h); c.fillRect(w * 0.33, 0, 2, h);
+    for (const [x0, x1] of [[0, w * 0.05], [w, w * 0.95]]) { const g = c.createLinearGradient(x0, 0, x1, 0); g.addColorStop(0, 'rgba(25,25,25,0.55)'); g.addColorStop(1, 'rgba(25,25,25,0)'); c.fillStyle = g; c.fillRect(0, 0, w, h); }
+    const g = c.createLinearGradient(0, h, 0, h * 0.95); g.addColorStop(0, 'rgba(25,25,25,0.45)'); g.addColorStop(1, 'rgba(25,25,25,0)'); c.fillStyle = g; c.fillRect(0, 0, w, h);
+  }
+  if (o.red) {                                   // red pen: wobbly circle, then the words
+    const [pc, pt] = o.red, cx = w * 0.5, cy = h * 0.34, rx = w * 0.4, ry = h * 0.15;
+    if (pc > 0) {
+      c.strokeStyle = '#d4161b'; c.lineWidth = 9; c.lineCap = 'round'; c.lineJoin = 'round'; c.beginPath();
+      const n = Math.max(2, Math.round(90 * pc));
+      for (let i = 0; i <= n; i++) { const a = -2.4 + (i / 90) * Math.PI * 2.25, wob = 1 + 0.04 * Math.sin(a * 3.1) + (i / 90) * 0.06;
+        const x = cx + Math.cos(a) * rx * wob, y = cy + Math.sin(a) * ry * wob; i ? c.lineTo(x, y) : c.moveTo(x, y); }
+      c.stroke();
+    }
+    if (pt > 0) {
+      c.save(); c.font = `700 ${h * 0.085}px ${NT_HAND}`; const txt = 'Ch 7 kahan?', tw = c.measureText(txt).width, x0 = cx - tw / 2;
+      c.beginPath(); c.rect(x0 - 10, cy - h * 0.1, (tw + 20) * pt, h * 0.2); c.clip();
+      c.fillStyle = '#d4161b'; c.textAlign = 'left'; c.textBaseline = 'middle'; c.translate(x0, cy); c.rotate(-0.05); c.fillText(txt, 0, 0); c.restore();
+      if (pt >= 1) { c.strokeStyle = '#d4161b'; c.lineWidth = 7; c.beginPath(); c.moveTo(cx - tw * 0.45, cy + h * 0.06); c.lineTo(cx + tw * 0.45, cy + h * 0.045); c.stroke(); }
+    }
+  }
+}
+// a notebook page that bulges up from the spine; side -1 = left page (spine at +x), +1 = right page
+function ntPageGeo(w, d, side) {
+  const geo = new THREE.PlaneGeometry(w, d, 24, 1).rotateX(-Math.PI / 2), pa = geo.attributes.position;
+  for (let i = 0; i < pa.count; i++) { const x = pa.getX(i), s = side < 0 ? (w / 2 - x) : (x + w / 2), q = s / w;
+    pa.setY(i, 0.009 * Math.sin(Math.min(1, q / 0.28) * Math.PI / 2) * (1 - 0.55 * q)); }
+  geo.computeVertexNormals(); return geo;
+}
+{
+  const S = makeSet('notes', { fog: [0x2a2620, 0.16], bg: 0x1c1a16, exposure: 0.85, env: 0.3, bloomK: 0.2 });
+  const g = S.g;
+  g.add(new THREE.HemisphereLight(0xfff1dc, 0x3a3026, 0.45));
+  const sun = keyLight(g, V(-3.2, 2.7, 0.35), V(0.1, 0.76, 0), 0xffe2b8, 1.15, 1.6); sun.shadow.mapSize.set(2048, 2048);
+  const fill = new THREE.PointLight(0xdfe8ff, 0.7, 4, 2); fill.position.set(0.7, 1.5, 1.2); g.add(fill);
+  // room: stone floor, two-tone school wall, window wall with grills
+  mesh(new THREE.PlaneGeometry(10, 10).rotateX(-Math.PI / 2), std(0x857e72, 0.9), 0, 0, 0, g, false);
+  mesh(box(6, 2.2, 0.1), std(0xd3dcc4, 0.95), 1, 2.1, -1.15, g); mesh(box(6, 1.0, 0.1), std(0x5f7d68, 0.6), 1, 0.5, -1.14, g);
+  const wl = std(0xd3dcc4, 0.95);
+  mesh(box(0.12, 1.0, 4.5), std(0x5f7d68, 0.6), -1.05, 0.5, 0.9, g); mesh(box(0.12, 1.0, 4.5), wl, -1.05, 2.7, 0.9, g);
+  mesh(box(0.12, 1.2, 0.55), wl, -1.05, 1.6, -0.88, g); mesh(box(0.12, 1.2, 2.5), wl, -1.05, 1.6, 1.9, g);
+  const frameM = std(0x3f5f4c, 0.5, 0.3);
+  for (const y of [1.0, 2.2]) mesh(box(0.14, 0.05, 1.3), frameM, -1.03, y, 0.0, g);
+  for (const z of [-0.62, 0.62]) mesh(box(0.14, 1.2, 0.05), frameM, -1.03, 1.6, z, g);
+  for (let z = -0.5; z <= 0.51; z += 0.125) mesh(cyl(0.008, 0.008, 1.2, 8), std(0x2b3a33, 0.4, 0.6), -1.0, 1.6, z, g);
+  mesh(box(0.04, 0.03, 1.25), frameM, -1.0, 1.6, 0, g);
+  const sky = screen(1.3, 1.3, 256, 256, 1.15); sky.rotation.y = Math.PI / 2; sky.position.set(-1.35, 1.6, 0); g.add(sky);
+  sky.draw((c, w, h) => { const gr = c.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, '#cfe3ff'); gr.addColorStop(1, '#fff4df'); c.fillStyle = gr; c.fillRect(0, 0, w, h);
+    const R = mulberry32(5); for (let i = 0; i < 60; i++) { c.fillStyle = `rgba(${70 + R() * 40},${110 + R() * 40},${60 + R() * 30},0.55)`; c.beginPath(); c.arc(R() * w * 0.6, h * 0.55 + R() * h * 0.45, 12 + R() * 30, 0, 7); c.fill(); } });
+  // tube light on the back wall
+  mesh(box(1.25, 0.05, 0.06), std(0xe8e8e8, 0.5), 0.3, 2.35, -1.06, g);
+  mesh(cyl(0.017, 0.017, 1.2, 12).rotateZ(Math.PI / 2), glow(0xf2f8ff, 3.5), 0.3, 2.32, -1.02, g, false);
+  const tube = new THREE.PointLight(0xeaf3ff, 1.4, 6, 2); tube.position.set(0.3, 2.2, -0.85); g.add(tube);
+  // bench-desk: wood top on a green iron frame, seat in front
+  const wood = canvasTex(1024, 512, (c, w, h) => { c.fillStyle = '#8a5a34'; c.fillRect(0, 0, w, h); const R = mulberry32(21);
+    for (let i = 0; i < 260; i++) { const y = R() * h; c.strokeStyle = `rgba(${R() > 0.5 ? '60,35,18' : '170,120,75'},${0.1 + R() * 0.25})`; c.lineWidth = 1 + R() * 3; c.beginPath(); c.moveTo(0, y);
+      for (let x = 0; x <= w; x += 64) c.lineTo(x, y + Math.sin(x * 0.006 + i) * 6 + (R() - 0.5) * 2); c.stroke(); }
+    c.strokeStyle = 'rgba(40,25,15,0.45)'; c.lineWidth = 2; c.font = `700 40px ${NT_HAND}`; c.fillStyle = 'rgba(30,40,90,0.35)'; c.save(); c.translate(w * 0.82, h * 0.86); c.rotate(-0.1); c.fillText('R + S', 0, 0); c.restore();
+    c.strokeRect(w * 0.06, h * 0.8, 70, 2); });
+  mesh(rbox(1.5, 0.04, 0.85, 0.008), new THREE.MeshStandardMaterial({ map: wood, roughness: 0.55 }), 0, 0.74, 0, g);
+  const iron = std(0x2f4a3c, 0.45, 0.6);
+  for (const x of [-0.72, 0.72]) { for (const z of [-0.38, 0.38]) mesh(box(0.035, 0.72, 0.035), iron, x, 0.36, z, g); mesh(box(0.035, 0.035, 0.8), iron, x, 0.15, 0, g); }
+  mesh(box(1.42, 0.02, 0.5), std(0x6b4527, 0.7), 0, 0.6, -0.12, g);
+  mesh(rbox(1.5, 0.04, 0.3, 0.008), new THREE.MeshStandardMaterial({ map: wood, roughness: 0.55 }), 0, 0.45, 0.72, g);
+  for (const x of [-0.7, 0.7]) mesh(box(0.035, 0.43, 0.035), iron, x, 0.215, 0.72, g);
+  // ORIGINAL: open spiral notebook, Ch 6 on the left, today's Ch 7 on the right
+  const nb = new THREE.Group(); nb.position.set(-0.07, 0.76, -0.17); nb.rotation.y = 0.05; g.add(nb); S.nb = nb;
+  mesh(rbox(0.45, 0.006, 0.295, 0.003), std(0x6b1f2a, 0.6), 0, 0.003, 0, nb);
+  for (const s of [-1, 1]) mesh(box(0.205, 0.007, 0.282), std(0xefe9da, 0.9), s * 0.108, 0.008, 0, nb);
+  const CH6 = ['Solutions', '• Molarity M = n / V(L)', '• Raoult: p = x·p°', '• Colligative props:', '   ΔTb = Kb·m,  ΔTf = Kf·m', '• Osmotic π = CRT', '', 'Revise kal tak ✓'];
+  const CH7 = ['Electrochemistry', '• Anode (−) = oxidation', '• E°cell = E°cat − E°an', '• Nernst eqn:', '   E = E° − (0.059/n) log Q', 'Imp! Board mein aata hai ★', '• Faraday: m = Z·I·t', '• Kohlrausch: Λ°m'];
+  const pgL = canvasTex(768, 1024, (c, w, h) => ntPage(c, w, h, { header: 'Ch 6 · 13 Dec', lines: CH6, seed: 4 }));
+  const pgR = canvasTex(768, 1024, (c, w, h) => ntPage(c, w, h, { header: 'Ch 7 · 14 Dec', lines: CH7, hl: 5, seed: 9 }));
+  mesh(ntPageGeo(0.205, 0.28, -1), new THREE.MeshStandardMaterial({ map: pgL, roughness: 0.92 }), -0.108, 0.0118, 0, nb);
+  mesh(ntPageGeo(0.205, 0.28, 1), new THREE.MeshStandardMaterial({ map: pgR, roughness: 0.92 }), 0.108, 0.0118, 0, nb);
+  const ringM = std(0xb9bec4, 0.25, 0.9);
+  for (let i = 0; i < 15; i++) mesh(new THREE.TorusGeometry(0.0075, 0.0012, 6, 16), ringM, 0, 0.0125, -0.13 + i * 0.0186, nb);
+  // pen lying on today's page
+  const pen = new THREE.Group(); pen.position.set(0.14, 0.024, 0.06); pen.rotation.y = 0.75; nb.add(pen);
+  const pz = o => { o.rotation.z = Math.PI / 2; return o; };
+  pz(mesh(cyl(0.0045, 0.0045, 0.12, 14), std(0x2456c9, 0.3), 0, 0, 0, pen));
+  pz(mesh(cyl(0.005, 0.005, 0.04, 14), std(0x10204a, 0.4), 0.075, 0, 0, pen));
+  pz(mesh(cyl(0.0045, 0.0008, 0.018, 14), std(0xd9dde2, 0.3, 0.8), -0.069, 0, 0, pen)).rotation.z = -Math.PI / 2;
+  mesh(box(0.03, 0.002, 0.003), std(0xd9dde2, 0.3, 0.8), 0.07, 0.006, 0, pen);
+  // PHOTOCOPY: stapled stack, grey toner paper, slightly skewed; top sheet = yesterday's Ch 6, under it a blank sheet
+  const cp = new THREE.Group(); cp.position.set(0.1, 0.76, 0.19); cp.rotation.y = -0.09; g.add(cp); S.cp = cp;
+  const PW = 0.21, PD = 0.28;
+  const back = canvasTex(512, 683, (c, w, h) => ntPage(c, w, h, { copy: true, seed: 31 }));
+  mesh(new THREE.PlaneGeometry(PW, PD).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ map: back, roughness: 0.85 }), 0.004, 0.0006, 0.003, cp, false).rotation.y = 0.02;
+  const bc = document.createElement('canvas'); bc.width = 768; bc.height = 1024;
+  const btex = new THREE.CanvasTexture(bc); btex.colorSpace = THREE.SRGBColorSpace; btex.anisotropy = 8;
+  S.blank = { c: bc.getContext('2d'), tex: btex, key: '' };
+  mesh(new THREE.PlaneGeometry(PW, PD).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ map: btex, roughness: 0.85 }), 0, 0.0014, 0, cp, false);
+  const piv = new THREE.Group(); piv.position.set(-PW / 2, 0.0024, 0); cp.add(piv); S.piv = piv;
+  const front = canvasTex(768, 1024, (c, w, h) => ntPage(c, w, h, { header: 'Ch 6 · 13 Dec', lines: CH6, copy: true, seed: 4 }));
+  const rear = canvasTex(512, 683, (c, w, h) => { ntPage(c, w, h, { copy: true, seed: 44 }); c.globalAlpha = 0.12; c.translate(w, 0); c.scale(-1, 1); ntPage(c, w, h, { header: 'Ch 6 · 13 Dec', lines: CH6, copy: true, seed: 4 }); });
+  mesh(new THREE.PlaneGeometry(PW, PD).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ map: front, roughness: 0.85 }), PW / 2, 0.0002, 0, piv);
+  mesh(new THREE.PlaneGeometry(PW, PD).rotateX(Math.PI / 2), new THREE.MeshStandardMaterial({ map: rear, roughness: 0.85 }), PW / 2, -0.0002, 0, piv);
+  const stp = mesh(box(0.016, 0.0016, 0.0022), std(0xc9cdd2, 0.25, 0.95), -PW / 2 + 0.014, 0.004, -PD / 2 + 0.014, cp, false); stp.rotation.y = 0.78;
+  // ceiling fan: off-frame, between a high light and the desk, its blades sweep shadows across the desk
+  const fan = new THREE.Group(); fan.position.set(0.62, 2.3, -0.5); g.add(fan); S.fan = fan;
+  mesh(cyl(0.07, 0.07, 0.07, 16), std(0x6d6a63, 0.5, 0.4), 0, 0, 0, fan);
+  for (let i = 0; i < 3; i++) { const b = mesh(box(0.55, 0.008, 0.09), std(0x8b877e, 0.6), 0.33, 0, 0, new THREE.Group()); b.parent.rotation.y = i * Math.PI * 2 / 3; fan.add(b.parent); }
+  const fl = new THREE.SpotLight(0xfff0dc, 1.6, 7, 0.75, 0.6, 1.2); fl.position.set(1.0, 3.25, -0.8); fl.target.position.set(0, 0.76, 0); g.add(fl, fl.target);
+  fl.castShadow = true; fl.shadow.mapSize.set(1024, 1024); fl.shadow.bias = -0.0005; fl.shadow.normalBias = 0.02;
+  // window beam + dust motes
+  const dir = V(3.3, -1.95, -0.35).normalize();
+  const beam = mesh(new THREE.CylinderGeometry(0.42, 0.6, 2.2, 24, 1, true).rotateZ(Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0xffe9c4, transparent: true, opacity: 0.035, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, fog: false }), -0.35, 1.2, 0.03, g, false);
+  beam.receiveShadow = false; beam.quaternion.setFromUnitVectors(V(1, 0, 0), dir);
+  const dot = canvasTex(64, 64, (c, w, h) => { const gr = c.createRadialGradient(32, 32, 0, 32, 32, 32); gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(0.4, 'rgba(255,255,255,0.35)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); c.fillStyle = gr; c.fillRect(0, 0, w, h); });
+  const N = 320, R = mulberry32(88), base = [], pos = new Float32Array(N * 3);
+  for (let i = 0; i < N; i++) { const s = R() * 2.0 - 0.9, o = V(-1.0, 1.6, 0.05).addScaledVector(dir, s + 0.6); base.push([o.x + (R() - 0.5) * 0.25, o.y + (R() - 0.5) * 0.5, o.z + (R() - 0.5) * 0.7, R() * 6.28, 0.3 + R()]); }
+  const dg = new THREE.BufferGeometry(); dg.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  S.dust = new THREE.Points(dg, new THREE.PointsMaterial({ color: 0xfff1d6, size: 0.006, map: dot, transparent: true, opacity: 0.85, depthWrite: false, blending: THREE.AdditiveBlending }));
+  S.dustBase = base; g.add(S.dust);
+  S.views = {
+    desk: { a: [0.62, 1.45, 0.9, 0.06, 0.76, 0.02, 40], b: [0.56, 1.39, 0.81, 0.06, 0.76, 0.02, 40] },
+    notebook: { a: [0.06, 1.24, 0.24, 0.02, 0.765, -0.16, 42], b: [0.05, 1.17, 0.18, 0.02, 0.765, -0.16, 42] },
+    copy: { a: [0.06, 1.42, 0.72, 0.03, 0.765, 0.2, 42], b: [0.05, 1.35, 0.65, 0.03, 0.765, 0.2, 42] },
+    compare: { a: [0.0, 2.7, 0.1, 0.0, 0.76, 0.02, 40], b: [0.0, 2.5, 0.09, 0.0, 0.76, 0.02, 40] },
+  };
+  S.update = (t, u, p) => {
+    S.fan.rotation.y = -t * 2.4;
+    const pa = S.dust.geometry.attributes.position;
+    S.dustBase.forEach(([x, y, z, ph, sp], i) => pa.setXYZ(i, x + Math.sin(t * 0.3 * sp + ph) * 0.03, y + Math.sin(t * 0.22 * sp + ph * 2) * 0.025 - ((t * 0.008 * sp) % 0.05), z + Math.cos(t * 0.25 * sp + ph) * 0.03));
+    pa.needsUpdate = true;
+    const cpp = p.copy || {}, has = cpp.t0 != null, t0 = has ? cpp.t0 : 1e9, red = has && cpp.reveal !== false;
+    const k = has ? ease(clamp((t - t0) / 0.8, 0, 1)) : 0;
+    S.piv.rotation.z = k * Math.PI * 0.985; S.piv.position.y = 0.0024 + Math.sin(k * Math.PI) * 0.012 + k * 0.0015;
+    const pc = red ? clamp((t - t0 - 0.8) / 0.6, 0, 1) : 0, pt = red ? clamp((t - t0 - 1.4) / 0.6, 0, 1) : 0;
+    const key = Math.round(pc * 60) + '_' + Math.round(pt * 60), B = S.blank;
+    if (key !== B.key) { B.key = key; ntPage(B.c, 768, 1024, { copy: true, seed: 17, red: [Math.round(pc * 60) / 60, Math.round(pt * 60) / 60] }); B.tex.needsUpdate = true; }
+  };
+}

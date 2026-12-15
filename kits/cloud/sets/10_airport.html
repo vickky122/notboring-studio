@@ -1,0 +1,222 @@
+
+// ================================================================== AIRPORT (3D night terminal: departure board flips to CANCELLED, check-in desks stuck, frozen queue)
+// kit_params: board {cancel_from, stagger, rows:[i], ontime:[i]} · counter {t0, to, label, dur} · desk/desk2/desk3 mode
+//             'connecting'|'down'|'backup'|'ok' · cable 'glow'|'red' (pulse along the counter cables)
+const AP_FLIGHTS = [['05:55', 'XY 2143', 'DELHI'], ['06:10', 'XY 517', 'MUMBAI'], ['06:25', 'XY 6031', 'BENGALURU'], ['06:40', 'XY 228', 'KOLKATA'],
+  ['06:55', 'XY 7419', 'CHENNAI'], ['07:15', 'XY 905', 'HYDERABAD'], ['07:30', 'XY 3362', 'PUNE'], ['07:45', 'XY 1188', 'GOA']];
+const AP_BASE = [['BOARDING', '#f4f1e8'], ['CHECK-IN', '#f4f1e8'], ['DELAYED', '#ffb52e'], ['CHECK-IN', '#f4f1e8'], ['DELAYED', '#ffb52e'], ['SCHEDULED', '#f4f1e8'], ['CHECK-IN', '#f4f1e8'], ['SCHEDULED', '#f4f1e8']];
+const AP_GLYPHS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
+// one row of split-flap cells; flip: 0..1 progress of the flip (null = settled), seed for scramble letters
+function apFlap(c, str, n, x, y, cw, ch, color, flip = null, t = 0, seed = 0) {
+  for (let j = 0; j < n; j++) {
+    const cx = x + j * cw;
+    const gr = c.createLinearGradient(0, y, 0, y + ch); gr.addColorStop(0, '#1c1d21'); gr.addColorStop(0.5, '#121316'); gr.addColorStop(0.5, '#0a0b0d'); gr.addColorStop(1, '#16171a');
+    c.fillStyle = gr; rr(c, cx + 2, y, cw - 4, ch, 5); c.fill();
+    let ch_ = str[j] || ' ', sy = 1, col = color;
+    if (flip !== null) {
+      const settle = 0.35 + j * 0.045;
+      if (flip < settle) { ch_ = AP_GLYPHS[(Math.floor(t * 22) * 7 + j * 13 + seed * 5) % AP_GLYPHS.length]; sy = Math.abs(Math.cos(t * 26 + j)); col = '#d9d6cc'; }
+    }
+    if (ch_ !== ' ') {
+      c.save(); c.translate(cx + cw / 2, y + ch / 2); c.scale(1, Math.max(0.06, sy));
+      c.font = `700 ${ch * 0.74}px ${MONO}`; c.fillStyle = col; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(ch_, 0, ch * 0.03); c.restore();
+    }
+    c.fillStyle = '#000000cc'; c.fillRect(cx + 2, y + ch / 2 - 1.5, cw - 4, 3);       // the flap hinge
+  }
+}
+function apDrawBoard(c, w, h, t, p) {
+  c.fillStyle = '#050506'; c.fillRect(0, 0, w, h);
+  const cnt = p.counter, b = p.board || {};
+  c.fillStyle = '#0d0e11'; c.fillRect(0, 0, w, 168);
+  c.font = `800 78px ${FONT}`; c.fillStyle = '#ffb52e'; c.textAlign = 'left'; c.textBaseline = 'middle'; c.fillText('DEPARTURES', 44, 86);
+  c.font = `600 34px ${FONT}`; c.fillStyle = '#ffffff70'; c.fillText('प्रस्थान', 50, 142);
+  if (cnt) {
+    const k = ease(clamp((t - (cnt.t0 ?? 0)) / (cnt.dur || 2.2), 0, 1)), n = Math.round((cnt.to ?? 280) * k);
+    c.textAlign = 'right'; c.font = `900 124px ${MONO}`; c.fillStyle = '#ff3b2f'; c.fillText(String(n), w - 44, 76);
+    c.font = `800 34px ${FONT}`; c.fillStyle = '#ff8a80'; c.fillText(cnt.label || 'FLIGHTS CANCEL', w - 48, 146);
+  } else {
+    c.textAlign = 'right'; c.font = `700 86px ${MONO}`; c.fillStyle = '#f4f1e8'; c.fillText((Math.floor(t * 2) % 2) ? '05:40' : '05 40', w - 44, 90);
+  }
+  const cols = [['TIME', 5], ['FLIGHT', 7], ['TO', 9], ['STATUS', 9]], cw = 40.5, ch = 82, x0 = 30;
+  let xs = [], x = x0; for (const [, n] of cols) { xs.push(x); x += (n + 0.8) * cw; }
+  c.font = `700 28px ${FONT}`; c.fillStyle = '#ffffff88'; c.textAlign = 'left';
+  cols.forEach(([nm], i) => c.fillText(nm, xs[i] + 4, 196));
+  const rows = b.rows || [], ontime = b.ontime || [], cf = b.cancel_from ?? 1e9, st = b.stagger ?? 0.35;
+  AP_FLIGHTS.forEach((f, i) => {
+    const y = 222 + i * 101, k = rows.indexOf(i), tf = k >= 0 ? cf + k * st : 1e9, e = t - tf;
+    let [stat, col] = ontime.includes(i) ? ['ON TIME', '#3fe07f'] : AP_BASE[i];
+    const flipping = e >= 0 && e < 0.8;
+    if (e >= 0) { stat = 'CANCELLED'; col = '#ff3b2f'; }
+    if (e >= 0.8) { c.fillStyle = `rgba(255,40,30,${0.13 + 0.05 * Math.sin(t * 5 + i)})`; c.fillRect(14, y - 8, w - 28, ch + 16); }
+    apFlap(c, f[0], 5, xs[0], y, cw, ch, '#f4f1e8');
+    apFlap(c, f[1], 7, xs[1], y, cw, ch, '#ffb52e');
+    apFlap(c, f[2], 9, xs[2], y, cw, ch, '#f4f1e8');
+    apFlap(c, stat, 9, xs[3], y, cw, ch, col, flipping ? e / 0.8 : null, t, i);
+    if (e >= 0.8 && Math.sin(t * 8 + i) > 0) { c.fillStyle = '#ff3b2f'; c.beginPath(); c.arc(w - 26, y + ch / 2, 8, 0, 7); c.fill(); }
+  });
+}
+function apDrawDesk(c, w, h, mode, t, label) {
+  const gr = c.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, '#16202e'); gr.addColorStop(1, '#0a0f17'); c.fillStyle = gr; c.fillRect(0, 0, w, h);
+  c.fillStyle = '#223047'; c.fillRect(0, 0, w, h * 0.15);
+  c.font = `700 ${h * 0.075}px ${FONT}`; c.fillStyle = '#ffffffcc'; c.textAlign = 'left'; c.textBaseline = 'middle'; c.fillText('DCS · Check-in ' + label, w * 0.04, h * 0.075);
+  c.textAlign = 'right'; c.fillText('05:40', w * 0.96, h * 0.075);
+  if (mode === 'connecting') {
+    const a = t * 5.5; c.lineWidth = h * 0.035; c.strokeStyle = '#ffffff22'; c.beginPath(); c.arc(w / 2, h * 0.47, h * 0.15, 0, 7); c.stroke();
+    c.strokeStyle = '#7cc4ff'; c.lineCap = 'round'; c.beginPath(); c.arc(w / 2, h * 0.47, h * 0.15, a, a + 1.7); c.stroke();
+    centerText(c, 'Connecting' + '.'.repeat(1 + Math.floor(t * 2.5) % 3), w / 2, h * 0.76, h * 0.1, '#ffffffdd', 800);
+    centerText(c, 'Retry ' + (1 + Math.floor(t * 0.8)), w / 2, h * 0.88, h * 0.06, '#ffffff77', 600);
+  } else if (mode === 'down') {
+    c.fillStyle = '#2a0c0e'; c.fillRect(0, h * 0.15, w, h * 0.85);
+    c.fillStyle = '#ff3b2f'; c.beginPath(); c.moveTo(w / 2, h * 0.25); c.lineTo(w / 2 + h * 0.15, h * 0.52); c.lineTo(w / 2 - h * 0.15, h * 0.52); c.closePath(); c.fill();
+    centerText(c, '!', w / 2, h * 0.42, h * 0.17, '#2a0c0e', 900);
+    centerText(c, 'System unavailable', w / 2, h * 0.67, h * 0.1, '#ffffff', 800);
+    centerText(c, 'Error 503 · service timeout', w / 2, h * 0.8, h * 0.06, '#ff8a80', 600, MONO);
+  } else if (mode === 'backup') {
+    c.fillStyle = '#2a1b05'; c.fillRect(0, h * 0.15, w, h * 0.85);
+    const on = Math.sin(t * 4) > -0.3;
+    c.strokeStyle = on ? '#ffb52e' : '#ffb52e66'; c.lineWidth = h * 0.02; rr(c, w * 0.1, h * 0.25, w * 0.8, h * 0.24, h * 0.04); c.stroke();
+    centerText(c, 'BACKUP MODE', w / 2, h * 0.375, h * 0.13, '#ffb52e', 900);
+    centerText(c, 'Backup check-in chalu', w / 2, h * 0.59, h * 0.065, '#ffe2b0', 600);
+    const k = (t * 0.06) % 1; c.fillStyle = '#ffffff1a'; rr(c, w * 0.1, h * 0.7, w * 0.8, h * 0.07, h * 0.035); c.fill();
+    c.fillStyle = '#ffb52e'; rr(c, w * 0.1, h * 0.7, w * 0.8 * (0.08 + k * 0.5), h * 0.07, h * 0.035); c.fill();
+    centerText(c, `${Math.floor(8 + k * 50)}% · 1 passenger / 4 min`, w / 2, h * 0.87, h * 0.055, '#ffffff99', 600);
+  } else {
+    c.fillStyle = '#3fe07f'; c.beginPath(); c.arc(w / 2, h * 0.45, h * 0.17, 0, 7); c.fill();
+    c.strokeStyle = '#0a1a10'; c.lineWidth = h * 0.04; c.lineCap = 'round'; c.beginPath(); c.moveTo(w / 2 - h * 0.08, h * 0.45); c.lineTo(w / 2 - h * 0.02, h * 0.51); c.lineTo(w / 2 + h * 0.09, h * 0.38); c.stroke();
+    centerText(c, 'Boarding pass printed', w / 2, h * 0.76, h * 0.085, '#ffffff', 800);
+  }
+}
+function apSuitcase(parent, x, z, col, s = 1, ry = 0) {
+  const g = new THREE.Group(); g.position.set(x, 0, z); g.rotation.y = ry; g.scale.setScalar(s); parent.add(g);
+  const sh = std(col, 0.38, 0.05);
+  mesh(rbox(0.42, 0.6, 0.25, 0.05), sh, 0, 0.36, 0, g);
+  for (const yy of [0.2, 0.36, 0.52]) mesh(box(0.425, 0.012, 0.255), std(new THREE.Color(col).multiplyScalar(0.7), 0.5), 0, yy, 0, g, false);   // ribs
+  const al = std(0x9aa0a8, 0.3, 0.9);
+  for (const sx of [-0.1, 0.1]) mesh(cyl(0.011, 0.011, 0.3, 8), al, sx, 0.8, -0.09, g);
+  mesh(rbox(0.25, 0.035, 0.04, 0.015), std(0x18191c, 0.5), 0, 0.95, -0.09, g);
+  for (const [wx, wz] of [[-0.17, -0.1], [0.17, -0.1], [-0.17, 0.1], [0.17, 0.1]]) { const wh = mesh(cyl(0.03, 0.03, 0.025, 14), std(0x111214, 0.6), wx, 0.03, wz, g); wh.rotation.z = Math.PI / 2; }
+  return g;
+}
+{
+  const S = makeSet('airport', { fog: [0x0b1220, 0.042], bg: 0x05080f, exposure: 1.12, env: 0.35, bloomK: 0.7 });
+  const g = S.g;
+  g.add(new THREE.HemisphereLight(0xcfdcff, 0x1a1820, 0.5));
+  keyLight(g, V(3, 9, 5), V(1, 0, -1), 0xe4ecff, 0.9, 9);
+  const fill = new THREE.PointLight(0xaec4ff, 2.2, 14, 1.6); fill.position.set(2.5, 2.2, 4.5); g.add(fill);
+  // glossy stone floor (slightly see-through over mirrored practicals = reflections)
+  mesh(new THREE.PlaneGeometry(60, 60).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ color: 0x2a2e36, roughness: 0.16, metalness: 0.2, transparent: true, opacity: 0.8 }), 0, 0, 0, g, false);
+  for (let i = -8; i <= 8; i++) { mesh(box(0.012, 0.002, 40), std(0x15171b, 0.4), i * 1.2, 0.001, 0, g, false); mesh(box(40, 0.002, 0.012), std(0x15171b, 0.4), 0, 0.001, i * 1.2, g, false); }
+  const mirror = (m) => { const r = m.clone(); r.position.y = -m.position.y; r.scale.y = -m.scale.y; r.castShadow = false; g.add(r); return r; };
+  mesh(new THREE.PlaneGeometry(60, 60).rotateX(Math.PI / 2), std(0x1b1e24, 0.9), 0, 5.2, 0, g, false);       // ceiling
+  // fluorescent tube rows
+  S.tubes = [];
+  for (let r = 0; r < 6; r++) for (const x of [-3.5, -0.5, 2.5, 5.5]) {
+    const m = mesh(box(1.8, 0.05, 0.14), glow(0xe8f1ff, 2.6), x, 5.12, 5 - r * 2.6, g, false); m.material = m.material.clone(); S.tubes.push(m); mirror(m);
+    mesh(box(1.9, 0.04, 0.2), std(0x8a9099, 0.4, 0.6), x, 5.16, 5 - r * 2.6, g, false);
+  }
+  for (const [x, z] of [[-2, 2], [3, 2], [-2, -4], [3, -4]]) { const l = new THREE.PointLight(0xdfeaff, 5, 11, 1.6); l.position.set(x, 4.7, z); g.add(l); }
+  // far glass wall with the night apron
+  mesh(new THREE.PlaneGeometry(30, 5.2), glow(0x0c1a36, 0.5), 0, 2.6, -11, g, false);
+  for (let i = -6; i <= 6; i++) mesh(box(0.08, 5.2, 0.12), std(0x2a2f38, 0.4, 0.7), i * 2.2, 2.6, -10.9, g);
+  mesh(box(30, 0.1, 0.15), std(0x2a2f38, 0.4, 0.7), 0, 1.0, -10.9, g);
+  for (let i = 0; i < 22; i++) mesh(sph(0.05, 8), glow([0x6fb8ff, 0xffc46a, 0xff4a3a][i % 3], 5), -12 + i * 1.15, 0.25 + (i % 4) * 0.08, -11.6 - (i % 5) * 0.8, g, false);
+  // pillars
+  for (const [x, z] of [[-4.8, -1.2], [-4.8, 4.2], [7.2, -1.2], [7.2, 4.2], [-0.6, -7]]) { const p = mesh(cyl(0.32, 0.32, 5.2, 28), std(0xc9ccd2, 0.35, 0.1), x, 2.6, z, g); mirror(p).material = std(0x4a4e56, 0.5); }
+  // ---------- departure board, hung on rods
+  const BW = 3.6, BH = 2.6, BX = -1.7, BY = 3.15, BZ = -3.2;
+  mesh(rbox(BW + 0.16, BH + 0.16, 0.18, 0.03), std(0x15161a, 0.4, 0.7), BX, BY, BZ - 0.1, g);
+  for (const s of [-1, 1]) mesh(cyl(0.02, 0.02, 0.8, 8), std(0x6a6f78, 0.3, 0.9), BX + s * 1.4, BY + BH / 2 + 0.45, BZ - 0.1, g);
+  S.board = screen(BW, BH, 1440, 1040, 1.0); S.board.position.set(BX, BY, BZ); g.add(S.board); mirror(S.board);
+  const bl = new THREE.PointLight(0xffb050, 2.2, 6, 1.8); bl.position.set(BX, BY - 1.0, BZ + 1.2); g.add(bl);
+  // ---------- check-in back panel, sign, ticker, clock
+  mesh(box(5.6, 3.5, 0.2), std(0x3a4150, 0.55, 0.2), 3.4, 1.75, -3.9, g);
+  mesh(box(5.6, 0.08, 0.24), std(0x9aa0a8, 0.3, 0.8), 3.4, 3.5, -3.9, g);
+  const ck = sign('CHECK-IN   A1 · A2 · A3', 3.2, 0.36, { bg: '#0d1422', fg: '#eaf2ff', k: 1.1 }); ck.position.set(3.0, 3.1, -3.79); g.add(ck);
+  S.ticker = screen(4.6, 0.16, 2048, 72, 1.3); S.ticker.position.set(3.4, 2.62, -3.79); g.add(S.ticker);
+  const clk = new THREE.Group(); clk.position.set(5.6, 3.05, -3.75); g.add(clk);
+  mesh(cyl(0.3, 0.3, 0.06, 40), std(0x202228, 0.35, 0.8), 0, 0, 0, clk).rotation.x = Math.PI / 2;
+  const face = mesh(new THREE.CircleGeometry(0.27, 40), new THREE.MeshStandardMaterial({ roughness: 0.4, emissive: 0xffffff, emissiveIntensity: 0.35, map: canvasTex(256, 256, (c, w, h) => {
+    c.fillStyle = '#f4f2ec'; c.fillRect(0, 0, w, h); c.translate(w / 2, h / 2);
+    for (let i = 0; i < 60; i++) { c.save(); c.rotate(i * Math.PI / 30); c.fillStyle = '#16181d'; c.fillRect(-(i % 5 ? 1.5 : 4), -122, i % 5 ? 3 : 8, i % 5 ? 10 : 24); c.restore(); }
+    const hand = (a, l, wd) => { c.save(); c.rotate(a); c.fillStyle = '#16181d'; c.fillRect(-wd / 2, -l, wd, l + 14); c.restore(); };
+    hand((5 + 40 / 60) / 12 * Math.PI * 2, 62, 10); hand(40 / 60 * Math.PI * 2, 98, 7);
+  }) }), 0, 0, 0.035, clk, false);
+  face.material.emissiveMap = face.material.map;
+  S.sec = new THREE.Group(); S.sec.position.z = 0.04; clk.add(S.sec); mesh(box(0.006, 0.22, 0.004), std(0xd8261c, 0.5), 0, 0.08, 0, S.sec, false);
+  // ---------- desks
+  S.desks = []; S.cables = [];
+  const cableMat = new THREE.MeshStandardMaterial({ color: 0x0d0e10, roughness: 0.55, emissive: 0x3db8ff, emissiveIntensity: 0 });
+  S.cableMat = cableMat;
+  [1.6, 3.4, 5.2].forEach((x, i) => {
+    const d = new THREE.Group(); d.position.set(x, 0, -2.4); g.add(d);
+    mesh(rbox(1.5, 1.05, 0.7, 0.04), std(0xd9dce2, 0.3, 0.1), 0, 0.525, 0, d);
+    mesh(rbox(1.56, 0.05, 0.78, 0.02), std(0x2b2f37, 0.18, 0.3), 0, 1.07, 0, d);
+    mesh(box(1.3, 0.06, 0.01), glow(0x9fd0ff, 1.4), 0, 0.1, 0.355, d, false);
+    const num = sign('A' + (i + 1), 0.3, 0.2, { bg: '#0d1422', fg: '#ffffff', k: 0.9 }); num.position.set(-0.5, 0.82, 0.352); d.add(num);
+    mesh(box(0.06, 0.2, 0.04), std(0x222428, 0.4, 0.6), 0.25, 1.2, -0.1, d);
+    mesh(box(0.26, 0.02, 0.18), std(0x222428, 0.4, 0.6), 0.25, 1.1, -0.1, d);
+    const mon = new THREE.Group(); mon.position.set(0.25, 1.42, -0.08); mon.rotation.set(-0.08, -0.12 + i * 0.06, 0); d.add(mon);
+    mesh(rbox(0.56, 0.37, 0.04, 0.015), std(0x111216, 0.35, 0.5), 0, 0, -0.022, mon);
+    const scr = screen(0.52, 0.33, 520, 330, 1.0); scr.position.z = 0.0; mon.add(scr);
+    mesh(rbox(0.3, 0.12, 0.2, 0.02), std(0xe8e9ec, 0.4), -0.35, 1.16, -0.05, d);                       // boarding pass printer
+    mesh(box(0.2, 0.004, 0.06), std(0xffffff, 0.6), -0.35, 1.225, 0.02, d, false);
+    const sp = new THREE.SpotLight(0xffc47a, 16, 7, 0.55, 0.7, 1.6); sp.position.set(x, 4.6, -1.6); sp.target.position.set(x, 1.0, -2.4); g.add(sp, sp.target);
+    mesh(cyl(0.1, 0.16, 0.14, 20), std(0x1a1b1f, 0.4, 0.7), x, 5.1, -1.6, g, false); mesh(cyl(0.09, 0.09, 0.01, 20), glow(0xffd9a0, 5), x, 5.03, -1.6, g, false);
+    const ml = new THREE.PointLight(0x7cc4ff, 0.8, 2.2, 2); ml.position.set(x + 0.25, 1.45, -1.9); g.add(ml);
+    // thick cable: back of the counter -> down -> along the floor -> into a floor port
+    const pts = [V(0.4, 1.0, -0.38), V(0.45, 0.6, -0.5), V(0.45, 0.06, -0.7), V(0.3, 0.05, -1.05), V(0.0, 0.05, -1.25)].map(v => v.add(V(x, 0, -2.4)));
+    const cab = mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 40, 0.035, 10), cableMat, 0, 0, 0, g); S.cables.push(cab);
+    mesh(cyl(0.12, 0.12, 0.02, 20), std(0x6a6f78, 0.3, 0.9), x, 0.01, -3.65, g, false);
+    S.desks.push({ scr, ml, label: 'A' + (i + 1) });
+  });
+  // passenger at desk A1, seen from behind
+  const pax = person({ shirt: 0x2c3442, pants: 0x1a1d24, hair: 0x0e0c0b, skin: 0x8d5a3b }); pax.position.set(1.45, 0, -1.55); pax.rotation.y = Math.PI; g.add(pax); S.pax = pax;
+  apSuitcase(g, 1.95, -1.6, 0x7a2430, 1, 0.3);
+  // ---------- frozen queue: stanchions + belts + suitcases + silhouettes
+  const chrome = std(0xd0d4da, 0.15, 1), beltM = std(0x1a2236, 0.6);
+  for (const x of [2.55, 4.25]) {
+    let prev = null;
+    for (let z = -1.3; z <= 5.4; z += 1.35) {
+      mesh(cyl(0.025, 0.025, 0.95, 12), chrome, x, 0.48, z, g); mesh(cyl(0.16, 0.18, 0.03, 24), chrome, x, 0.015, z, g); mesh(cyl(0.04, 0.04, 0.06, 12), chrome, x, 0.97, z, g);
+      if (prev !== null) mesh(box(0.012, 0.05, 1.33), beltM, x, 0.9, (z + prev) / 2, g);
+      prev = z;
+    }
+  }
+  const SC = [0x2b3a55, 0x5a5f68, 0x1c1d22, 0x7a2430, 0x3f5a4a, 0x8a6a3c, 0x232a3a, 0x6c6f78];
+  const R = mulberry32(91); let ci = 0;
+  for (let z = -0.6; z < 4.6; z += 0.95) for (const x of [3.05, 3.75]) if (R() > 0.15) apSuitcase(g, x + (R() - 0.5) * 0.12, z + (R() - 0.5) * 0.2, SC[ci++ % SC.length], 0.85 + R() * 0.3, (R() - 0.5) * 0.6);
+  // a luggage trolley mid queue
+  const tr = new THREE.Group(); tr.position.set(3.4, 0, 2.9); tr.rotation.y = 0.1; g.add(tr);
+  const tm = std(0xa7adb5, 0.3, 0.9);
+  mesh(box(0.6, 0.03, 0.9), tm, 0, 0.18, 0, tr); for (const [wx, wz] of [[-0.25, -0.4], [0.25, -0.4], [-0.25, 0.4], [0.25, 0.4]]) mesh(cyl(0.07, 0.07, 0.04, 16), std(0x111214, 0.6), wx, 0.07, wz, tr).rotation.z = Math.PI / 2;
+  for (const s of [-1, 1]) mesh(cyl(0.015, 0.015, 1.0, 8), tm, s * 0.28, 0.68, 0.45, tr); mesh(cyl(0.02, 0.02, 0.62, 8), std(0x1c1d22, 0.5), 0, 1.16, 0.45, tr).rotation.z = Math.PI / 2;
+  mesh(rbox(0.55, 0.28, 0.8, 0.05), std(0x2b3a55, 0.4), 0, 0.34, 0, tr); mesh(rbox(0.45, 0.22, 0.6, 0.05), std(0x8a6a3c, 0.5), 0, 0.59, -0.05, tr); mesh(rbox(0.36, 0.18, 0.4, 0.06), std(0x3f5a4a, 0.6), 0.02, 0.79, -0.05, tr);
+  S.q = [];
+  for (const [x, z, sh] of [[3.5, 0.2, 0x3a3f4a], [3.25, 1.3, 0x5b3a3a], [3.6, 2.2, 0x2e3b33]]) {
+    const pp = person({ shirt: sh, pants: 0x1a1d24, hair: 0x0e0c0b, skin: 0x8d5a3b, scale: 0.95 }); pp.position.set(x, 0, z); pp.rotation.y = Math.PI; g.add(pp); S.q.push(pp);
+  }
+  S.views = {
+    board: { a: [-1.55, 2.6, 6.6, -1.7, 3.0, -3.2, 40], b: [-1.6, 2.7, 5.7, -1.7, 3.0, -3.2, 40] },
+    board_wide: { a: [2.2, 1.55, 6.5, -1.3, 2.7, -4.0, 56], b: [1.8, 1.6, 5.8, -1.3, 2.7, -4.0, 56] },
+    desk: { a: [1.95, 1.78, -0.55, 1.75, 1.3, -2.5, 38], b: [1.9, 1.74, -0.8, 1.75, 1.3, -2.5, 38] },
+    queue: { a: [4.0, 0.95, 7.0, 3.3, 1.35, -2.5, 46], b: [4.0, 0.95, 6.3, 3.3, 1.35, -2.5, 46] },
+    backup: { a: [4.1, 1.65, -0.2, 3.55, 1.3, -2.45, 40], b: [3.95, 1.6, -0.6, 3.6, 1.3, -2.45, 40] },
+    wide: { a: [-3.0, 2.3, 9.4, 0.1, 2.1, -3.0, 58], b: [-2.6, 2.2, 8.6, 0.1, 2.1, -3.0, 58] },
+  };
+  const DCOL = { connecting: [0x7cc4ff, 0.8], down: [0xff3b2f, 1.6], backup: [0xffa82e, 1.8], ok: [0x3fe07f, 1.4] };
+  S.update = (t, u, p) => {
+    S.board.draw((c, w, h) => apDrawBoard(c, w, h, t, p));
+    const modes = [p.desk || 'connecting', p.desk2 || p.desk || 'connecting', p.desk3 || p.desk || 'connecting'];
+    S.desks.forEach((d, i) => { const m = modes[i]; d.scr.draw((c, w, h) => apDrawDesk(c, w, h, m, t + i * 0.37, d.label));
+      const [col, k] = DCOL[m] || DCOL.connecting; d.ml.color.setHex(col); d.ml.intensity = k * (m === 'backup' ? 0.8 + 0.2 * Math.sin(t * 4) : 1); });
+    S.tubes.forEach((m, i) => { m.material.emissiveIntensity = i === 7 ? (Math.sin(t * 37) + Math.sin(t * 13.3) > 0.6 ? 0.3 : 2.6) : i === 14 ? 2.0 + 0.4 * Math.sin(t * 50) : 2.6; });
+    const msg = 'Yatri kripya dhyan dein: technical kaaran se check-in mein deri ho rahi hai  ·  Passengers please note: check-in systems are experiencing delays  ·  ';
+    S.ticker.draw((c, w, h) => { c.fillStyle = '#050403'; c.fillRect(0, 0, w, h); c.font = `700 ${h * 0.72}px ${MONO}`; c.fillStyle = '#ffb52e'; c.textAlign = 'left'; c.textBaseline = 'middle';
+      const tw = c.measureText(msg).width, off = (t * 260) % tw; c.fillText(msg, -off, h / 2); c.fillText(msg, tw - off, h / 2);
+      c.fillStyle = '#00000066'; for (let x = 0; x < w; x += 6) c.fillRect(x, 0, 1.5, h); });
+    S.sec.rotation.z = -Math.floor(t) * Math.PI / 30;
+    S.cableMat.emissive.setHex(p.cable === 'red' ? 0xff3b2f : 0x3db8ff); S.cableMat.emissiveIntensity = p.cable ? 1.2 + Math.sin(t * 6) * 0.8 : 0;
+    standPose(S.pax, t, 1); S.pax.userData.head.rotation.x = 0.15;
+    S.q.forEach((pp, i) => standPose(pp, t, i * 3));
+  };
+}

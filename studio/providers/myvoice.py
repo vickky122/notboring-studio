@@ -209,6 +209,10 @@ EMOTION: dict[str, dict[str, tuple[float, float, float]]] = {
     "flat":    {k: (0.30, 0.50, 0.70) for k in ("calm", "plain", "question", "punchy", "exclaim")},
     "natural": {"calm": (0.35, 0.50, 0.75), "plain": (0.45, 0.50, 0.80), "question": (0.55, 0.45, 0.80),
                 "punchy": (0.60, 0.40, 0.80), "exclaim": (0.62, 0.40, 0.80)},
+    # Storyteller pacing for reels (14 Dec 2026): same energy as "natural" but a lower cfg_weight,
+    # so lines are spoken slower and with more room, instead of read out fast.
+    "story":   {"calm": (0.38, 0.35, 0.70), "plain": (0.46, 0.36, 0.75), "question": (0.55, 0.34, 0.78),
+                "punchy": (0.60, 0.32, 0.78), "exclaim": (0.64, 0.32, 0.78)},
     "lively":  {"calm": (0.40, 0.50, 0.80), "plain": (0.55, 0.45, 0.85), "question": (0.68, 0.38, 0.85),
                 "punchy": (0.72, 0.35, 0.85), "exclaim": (0.75, 0.32, 0.85)},
 }
@@ -260,6 +264,11 @@ TAGS: dict[str, tuple[float, float, float]] = {
     "curious": (0.54, 0.46, 0.68), "intrigued": (0.53, 0.47, 0.68), "direct": (0.50, 0.50, 0.65),
     "serious": (0.44, 0.50, 0.62), "matter-of-fact": (0.42, 0.50, 0.62), "calm": (0.38, 0.50, 0.60),
     "sad": (0.36, 0.52, 0.60), "whispers": (0.32, 0.55, 0.60),
+    # Added 14 Dec 2026: tags the reel scripts already used but the engine silently dropped.
+    # A lower cfg_weight gives slower, more deliberate pacing (Chatterbox's own guidance).
+    "slow": (0.40, 0.30, 0.62), "warm": (0.46, 0.38, 0.65), "firm": (0.52, 0.42, 0.62),
+    "deadpan": (0.30, 0.45, 0.60), "emphatic": (0.62, 0.38, 0.70), "shocked": (0.66, 0.36, 0.72),
+    "worried": (0.50, 0.38, 0.66), "relieved": (0.42, 0.36, 0.64), "story": (0.48, 0.35, 0.68),
 }
 _TAG_RE = re.compile(r"^\s*\[([^\[\]]{1,24})\]\s*")
 _ANY_TAG_RE = re.compile(r"\[[^\[\]]{1,24}\]\s*")

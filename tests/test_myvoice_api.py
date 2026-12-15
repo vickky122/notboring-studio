@@ -113,7 +113,7 @@ def test_status_before_and_after_enrolment(client, d, monkeypatch):
     monkeypatch.setattr(api, "engine_available", lambda: True)
     s = client.get("/myvoice").json()
     assert s == {"available": True, "enrolled": False, "speaker": None, "created": None,
-                 "emotion_modes": ["flat", "natural", "lively"], "default_emotion": "natural"}
+                 "emotion_modes": ["flat", "natural", "story", "lively"], "default_emotion": "natural"}
     enrol_through_api(client)
     monkeypatch.setenv("MYVOICE_EMOTION", "lively")
     s = client.get("/myvoice").json()

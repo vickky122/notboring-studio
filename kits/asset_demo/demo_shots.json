@@ -1,0 +1,4 @@
+{ "film": { "title": "asset_demo: fetched CC0 props", "aspect": "9:16", "target_seconds": 6, "tier": "draft" },
+  "shots": [
+    { "id": 1, "line_id": 1, "engine": "3d", "location": "living_room", "camera": "wide", "start": 0, "seconds": 3, "subject": "sofa, table, plant, lamp", "prompt": "", "kit_params": {}, "ref_image": null, "headline": null },
+    { "id": 2, "line_id": 2, "engine": "3d", "location": "living_room", "camera": "low", "start": 3, "seconds": 3, "subject": "low angle", "prompt": "", "kit_params": {}, "ref_image": null, "headline": null } ] }

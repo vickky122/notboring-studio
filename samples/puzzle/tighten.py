@@ -15,7 +15,7 @@ from pathlib import Path
 import numpy as np
 
 SRC, DST = Path(sys.argv[1]), Path(sys.argv[2])
-MAXP = float(sys.argv[3]) if len(sys.argv) > 3 else 0.35
+MAXP = float(sys.argv[3]) if len(sys.argv) > 3 else 0.65   # was 0.35: it deleted the scripted pauses
 WIN = 0.02                                  # analysis window, s
 THRESH_DB = -38.0                           # below this RMS (dBFS) a window is silence
 

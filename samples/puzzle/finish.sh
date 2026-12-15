@@ -4,7 +4,7 @@
 set -euo pipefail
 cd "$(dirname "$0")/../.."
 J=${1:-puzzle01}; BUILD=${2:-p01_build.py}; NAME=${3:-Puzzle01}; VO=${4:-vo}; SPEED=${5:-1.08}
-JOB=jobs/$J; PY=.venv/bin/python; FPS=30; PROCS=6; CHUNK=600; KIT=kits/puzzle
+JOB=jobs/$J; PY=.venv/bin/python; FPS=30; PROCS=${PROCS:-6}; CHUNK=600; KIT=kits/puzzle
 bash $KIT/build.sh
 $PY samples/puzzle/$BUILD $VO $SPEED
 $PY samples/puzzle/sfx.py $JOB

@@ -1,0 +1,113 @@
+{
+ "_note": "Every third-party asset kits use. Committed; the files themselves are git-ignored.",
+ "assets": {
+  "ambientcg/WoodFloor051": {
+   "authors": [
+    "ambientCG"
+   ],
+   "credit": "ambientCG.com (CC0)",
+   "fetched": "2026-12-15",
+   "files": [
+    "ambientcg/WoodFloor051/WoodFloor051_1K-JPG_AmbientOcclusion.jpg",
+    "ambientcg/WoodFloor051/WoodFloor051_1K-JPG_Color.jpg",
+    "ambientcg/WoodFloor051/WoodFloor051_1K-JPG_Displacement.jpg",
+    "ambientcg/WoodFloor051/WoodFloor051_1K-JPG_NormalDX.jpg",
+    "ambientcg/WoodFloor051/WoodFloor051_1K-JPG_NormalGL.jpg",
+    "ambientcg/WoodFloor051/WoodFloor051_1K-JPG_Roughness.jpg",
+    "ambientcg/WoodFloor051/WoodFloor051.png"
+   ],
+   "kind": "textures",
+   "licence": "CC0 (ambientCG)",
+   "name": "Wood Floor 051",
+   "source": "https://ambientcg.com/view?id=WoodFloor051"
+  },
+  "polyhaven/anthurium_botany_01": {
+   "authors": [
+    "Rico Cilliers",
+    "Rob Tuytel"
+   ],
+   "credit": "Powered by Poly Haven",
+   "fetched": "2026-12-15",
+   "files": [
+    "polyhaven/anthurium_botany_01/anthurium_botany_01_1k.gltf",
+    "polyhaven/anthurium_botany_01/textures/anthurium_botany_01_nor_gl_1k.jpg",
+    "polyhaven/anthurium_botany_01/textures/anthurium_botany_01_arm_1k.jpg",
+    "polyhaven/anthurium_botany_01/anthurium_botany_01.bin",
+    "polyhaven/anthurium_botany_01/textures/anthurium_botany_01_diff_1k.jpg"
+   ],
+   "kind": "models",
+   "licence": "CC0 (Poly Haven)",
+   "name": "Anthurium Botany 01",
+   "source": "https://polyhaven.com/a/anthurium_botany_01"
+  },
+  "polyhaven/cobblestone_street_night": {
+   "authors": [
+    "Greg Zaal",
+    "Jenelle van Heerden"
+   ],
+   "credit": "Powered by Poly Haven",
+   "fetched": "2026-12-15",
+   "files": [
+    "polyhaven/cobblestone_street_night/cobblestone_street_night_1k.hdr"
+   ],
+   "kind": "hdris",
+   "licence": "CC0 (Poly Haven)",
+   "name": "Cobblestone Street Night",
+   "source": "https://polyhaven.com/a/cobblestone_street_night"
+  },
+  "polyhaven/modern_ceiling_lamp_01": {
+   "authors": [
+    "James Ray Cock"
+   ],
+   "credit": "Powered by Poly Haven",
+   "fetched": "2026-12-15",
+   "files": [
+    "polyhaven/modern_ceiling_lamp_01/modern_ceiling_lamp_01_1k.gltf",
+    "polyhaven/modern_ceiling_lamp_01/textures/modern_ceiling_lamp_01_arm_1k.jpg",
+    "polyhaven/modern_ceiling_lamp_01/textures/modern_ceiling_lamp_01_diff_1k.jpg",
+    "polyhaven/modern_ceiling_lamp_01/modern_ceiling_lamp_01.bin",
+    "polyhaven/modern_ceiling_lamp_01/textures/modern_ceiling_lamp_01_nor_gl_1k.jpg"
+   ],
+   "kind": "models",
+   "licence": "CC0 (Poly Haven)",
+   "name": "Modern Ceiling Lamp 01",
+   "source": "https://polyhaven.com/a/modern_ceiling_lamp_01"
+  },
+  "polyhaven/sofa_02": {
+   "authors": [
+    "Kirill Sannikov"
+   ],
+   "credit": "Powered by Poly Haven",
+   "fetched": "2026-12-15",
+   "files": [
+    "polyhaven/sofa_02/sofa_02_1k.gltf",
+    "polyhaven/sofa_02/textures/sofa_02_diff_1k.jpg",
+    "polyhaven/sofa_02/textures/sofa_02_arm_1k.jpg",
+    "polyhaven/sofa_02/textures/sofa_02_nor_gl_1k.jpg",
+    "polyhaven/sofa_02/sofa_02.bin"
+   ],
+   "kind": "models",
+   "licence": "CC0 (Poly Haven)",
+   "name": "Sofa 02",
+   "source": "https://polyhaven.com/a/sofa_02"
+  },
+  "polyhaven/wooden_table_02": {
+   "authors": [
+    "Serhii Khromov"
+   ],
+   "credit": "Powered by Poly Haven",
+   "fetched": "2026-12-15",
+   "files": [
+    "polyhaven/wooden_table_02/wooden_table_02_1k.gltf",
+    "polyhaven/wooden_table_02/textures/wooden_table_02_diff_1k.jpg",
+    "polyhaven/wooden_table_02/textures/wooden_table_02_nor_gl_1k.jpg",
+    "polyhaven/wooden_table_02/wooden_table_02.bin",
+    "polyhaven/wooden_table_02/textures/wooden_table_02_arm_1k.jpg"
+   ],
+   "kind": "models",
+   "licence": "CC0 (Poly Haven)",
+   "name": "Wooden Table 02",
+   "source": "https://polyhaven.com/a/wooden_table_02"
+  }
+ }
+}

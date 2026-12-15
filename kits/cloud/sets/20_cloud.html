@@ -1,0 +1,236 @@
+
+// ================================================================== CLOUD (3D: data-centre aisle goes dark row by row · dependency stack on a cloud base · two drives, the copy lags)
+// kit_params: fail:{t0, rows:'one'|'cascade', speed} · stack:{crack_t, highlight:'bottom'} · copy:{lag, t0, drop_t, rate}
+const clCol = (hex, k = 1) => new THREE.Color(hex).multiplyScalar(k);
+function clCrackPaths(seed, n, w, h) {          // jagged crack polylines in canvas space
+  const R = mulberry32(seed), out = [];
+  for (let i = 0; i < n; i++) {
+    let x = w * (0.08 + R() * 0.84), y = R() > 0.5 ? 0 : h, pts = [[x, y]]; const dir = y ? -1 : 1;
+    for (let k = 0; k < 7; k++) { x += (R() - 0.5) * w * 0.07; y += dir * h * (0.1 + R() * 0.12); pts.push([x, y]); if (y < 0 || y > h) break; }
+    out.push(pts);
+  }
+  return out;
+}
+{
+  const S = makeSet('cloud', { fog: [0x0a1426, 0.055], bg: 0x04070d, exposure: 1.05, env: 0.22, bloomK: 0.75 });
+  const g = S.g;
+  // ---------------------------------------------------------------- 1. AISLE (origin, looking down -z)
+  const A = new THREE.Group(); g.add(A);
+  A.add(new THREE.HemisphereLight(0x7fa6ff, 0x0b0d12, 0.35));
+  const tileTex = canvasTex(256, 256, (c, w, h) => { c.fillStyle = '#4a5260'; c.fillRect(0, 0, w, h); c.fillStyle = '#3a414d';
+    for (let y = 14; y < h - 10; y += 16) for (let x = 14; x < w - 10; x += 16) { c.beginPath(); c.arc(x, y, 4, 0, 7); c.fill(); }
+    c.strokeStyle = '#1c2028'; c.lineWidth = 6; c.strokeRect(0, 0, w, h); });
+  tileTex.wrapS = tileTex.wrapT = THREE.RepeatWrapping; tileTex.repeat.set(10 / 0.6, 60 / 0.6);
+  mesh(new THREE.PlaneGeometry(10, 60).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ map: tileTex, roughness: 0.32, metalness: 0.35 }), 0, 0, -26, A, false);
+  mesh(new THREE.PlaneGeometry(10, 60).rotateX(Math.PI / 2), std(0x0d1016, 0.9), 0, 3.1, -26, A, false);
+  const doorTex = canvasTex(128, 448, (c, w, h) => { c.fillStyle = '#20242c'; c.fillRect(0, 0, w, h);
+    for (let y = 8; y < h - 8; y += 18) { c.fillStyle = '#121419'; c.fillRect(8, y, w - 16, 13); c.fillStyle = '#2c313b'; c.fillRect(8, y + 13, w - 16, 2); }
+    c.fillStyle = '#9aa3b2'; c.fillRect(w - 16, h * 0.42, 5, h * 0.16); c.fillStyle = '#e8ecf2'; c.fillRect(12, 4, 40, 6); });
+  const NR = 60, DZ0 = -0.6, PZ = 0.64, RACKW = 0.6, RACKH = 2.2;
+  const rackGeo = rbox(1.0, RACKH, RACKW, 0.03), doorGeo = new THREE.PlaneGeometry(RACKW * 0.94, RACKH * 0.96);
+  const rackIM = new THREE.InstancedMesh(rackGeo, std(0x15181e, 0.5, 0.6), NR * 2);
+  const doorIM = new THREE.InstancedMesh(doorGeo, new THREE.MeshStandardMaterial({ map: doorTex, roughness: 0.45, metalness: 0.55 }), NR * 2);
+  const LC = 3, LR = 9, ledGeo = box(0.012, 0.018, 0.05);
+  const ledIM = new THREE.InstancedMesh(ledGeo, new THREE.MeshBasicMaterial({ color: 0xffffff }), NR * 2 * LC * LR);
+  const M4 = new THREE.Matrix4(), Q = new THREE.Quaternion(), SC = V(1, 1, 1), Y = V(0, 1, 0);
+  S.leds = []; const R = mulberry32(4242); let li = 0;
+  for (let side = 0; side < 2; side++) for (let i = 0; i < NR; i++) {
+    const sx = side ? 1 : -1, x = sx * 1.3, z = DZ0 - i * PZ, n = side * NR + i;
+    M4.compose(V(x, RACKH / 2, z), Q.identity(), SC); rackIM.setMatrixAt(n, M4);
+    Q.setFromAxisAngle(Y, -sx * Math.PI / 2); M4.compose(V(x - sx * 0.505, RACKH / 2, z), Q, SC); doorIM.setMatrixAt(n, M4);
+    for (let r = 0; r < LR; r++) for (let c = 0; c < LC; c++) {
+      M4.compose(V(x - sx * 0.512, 0.25 + r * 0.2, z - sx * (0.18 - c * 0.04)), Q.identity(), SC); ledIM.setMatrixAt(li, M4);
+      const pick = R(); S.leds.push({ side, i, base: pick < 0.62 ? 0x35ff7a : pick < 0.9 ? 0x3db8ff : 0xffb020, f: 1.5 + R() * 6, ph: R() * 6.28, duty: R() * 0.6 - 0.2 });
+      ledIM.setColorAt(li++, clCol(0x35ff7a, 3));
+    }
+  }
+  rackIM.castShadow = false; A.add(rackIM, doorIM, ledIM); S.ledIM = ledIM;
+  for (const sx of [-1, 1]) {                                                        // yellow fibre trays + cold-aisle containment rails
+    mesh(box(0.36, 0.09, 40), std(0xd8a514, 0.55, 0.1), sx * 1.3, 2.55, -20, A, false);
+    mesh(box(0.05, 0.05, 40), std(0x8c96a6, 0.3, 0.9), sx * 0.8, 2.98, -20, A, false);
+    mesh(box(0.06, 0.6, 40), std(0x1a1e26, 0.4, 0.7), sx * 1.3, 2.85, -20, A, false);
+  }
+  S.strips = []; S.aLights = [];
+  for (let k = 0; k < 14; k++) S.strips.push(mesh(box(0.12, 0.03, 1.6), glow(0xbfdcff, 5), 0, 3.05, -1.5 - k * 2.8, A, false));
+  for (let k = 0; k < 6; k++) { const l = new THREE.PointLight(0x9cc8ff, 7, 11, 1.4); l.position.set(0, 2.8, -1.5 - k * 5.6); A.add(l); S.aLights.push(l); }
+  S.aFill = new THREE.PointLight(0x9db4e0, 1.6, 9, 1.5); S.aFill.position.set(0, 1.6, 3.5); A.add(S.aFill);
+  S.emerg = []; for (let k = 0; k < 3; k++) { const b = mesh(sph(0.07, 12), glow(0xff3b1a, 0), (k % 2 ? 1 : -1) * 0.82, 2.75, -3 - k * 9, A, false); const l = new THREE.PointLight(0xff4a1a, 0, 9, 1.4); l.position.copy(b.position); A.add(l); S.emerg.push({ b, l }); }
+
+  // ---------------------------------------------------------------- 2. STACK (at SX, SZ)
+  const SX = 40, SZ = 40, B = new THREE.Group(); B.position.set(SX, 0, SZ); g.add(B);
+  B.add(new THREE.HemisphereLight(0x8fb0ff, 0x10121a, 0.35));
+  keyLight(B, V(-3.5, 7, 5), V(0, 1.6, 0), 0xfff0dc, 1.6, 5);
+  const rim = new THREE.SpotLight(0x5aa0ff, 40, 14, 0.7, 0.6, 1.5); rim.position.set(2.5, 5, -4); rim.target.position.set(0, 1.5, 0); B.add(rim, rim.target);
+  S.sFill = new THREE.PointLight(0xc8d8ff, 1.3, 10, 1.4); S.sFill.position.set(1.5, 2.2, 4.5); B.add(S.sFill);
+  mesh(new THREE.PlaneGeometry(40, 40).rotateX(-Math.PI / 2), std(0x1a1e26, 0.35, 0.4), 0, 0, 0, B, false);
+  for (let k = 0; k < 7; k++) {                                                   // a far rack row behind, for place
+    const rk = mesh(box(0.62, 2.2, 1.0), std(0x14171d, 0.5, 0.6), -3.8 + k * 0.66, 1.1, -6, B, false);
+    for (let r = 0; r < 6; r++) mesh(box(0.03, 0.02, 0.01), glow(r % 3 ? 0x35ff7a : 0x3db8ff, 4), -3.8 + k * 0.66 - 0.2, 0.4 + r * 0.28, -5.49, B, false);
+  }
+  // cloud base: soft puffy blobs + an "AZURE" plaque
+  const cloudM = new THREE.MeshPhysicalMaterial({ color: 0xaab6c8, roughness: 0.85, sheen: 1, sheenColor: new THREE.Color(0x9ec4ff), sheenRoughness: 0.6, emissive: 0x2a3e66, emissiveIntensity: 0.12 });
+  for (const [x, y, z, r] of [[0, 0.55, 0, 0.75], [-0.9, 0.45, 0.15, 0.6], [0.95, 0.45, 0.1, 0.62], [-1.55, 0.35, 0.1, 0.42], [1.6, 0.35, 0.05, 0.44], [-0.45, 0.42, 0.5, 0.5], [0.5, 0.4, 0.55, 0.5], [0, 0.4, -0.5, 0.6], [-1.0, 0.4, -0.45, 0.5], [1.0, 0.4, -0.45, 0.5]])
+    mesh(sph(r, 32), cloudM, x, y, z, B).scale.set(1, 0.62, 0.9);
+  S.cloudGlow = new THREE.PointLight(0x7fb0ff, 1.2, 4, 2); S.cloudGlow.position.set(0, 0.3, 1.4); B.add(S.cloudGlow);
+  const plq = mesh(rbox(1.25, 0.34, 0.06, 0.04), std(0x0e1a33, 0.35, 0.4), 0, 0.42, 1.02, B); plq.rotation.x = -0.1;
+  const az = sign('AZURE · CLOUD', 1.15, 0.26, { bg: '#0e1a33', fg: '#dce9ff', font: MONO, k: 1.3 }); az.position.set(0, 0, 0.032); plq.add(az);
+  // slabs
+  const SW = 2.3, SH = 0.6, SD = 1.4;
+  const mkSlab = (y, color, metal, rough) => { const p = new THREE.Group(); p.position.set(0, y, 0); B.add(p);
+    const m = mesh(rbox(SW, SH, SD, 0.09), std(color, rough, metal), 0, SH / 2, 0, p);
+    const lab = screen(SW * 0.86, SH * 0.66, 1024, 288, 0.8); lab.position.set(0, SH / 2, SD / 2 + 0.003); p.add(lab);
+    const sideL = screen(SD * 0.7, SH * 0.5, 512, 180, 0.55); sideL.rotation.y = Math.PI / 2; sideL.position.set(SW / 2 + 0.003, SH / 2, 0); p.add(sideL);
+    return { p, m, lab, sideL }; };
+  const bot = mkSlab(0.86, 0x5a4a38, 0.2, 0.6), mid = mkSlab(0.86 + SH + 0.04, 0x2c323c, 0.55, 0.42), top = mkSlab(0.86 + 2 * (SH + 0.04), 0x2a4f7a, 0.35, 0.4);
+  mid.p.position.y = 0; top.p.position.y = 0;                               // re-parented below so they tilt with the sag
+  S.upper = new THREE.Group(); S.upper.position.set(0, 0.86 + SH + 0.02, 0); B.add(S.upper);
+  S.upper.add(mid.p); mid.p.position.set(0, 0.02, 0);
+  const topPiv = new THREE.Group(); topPiv.position.set(0, SH + 0.04, 0); S.upper.add(topPiv); topPiv.add(top.p); top.p.position.set(0, 0.02, 0); S.topPiv = topPiv;
+  S.slabs = [{ ...bot, name: 'STORAGE', sub: 'data yahan rehta hai', bg: '#2a2117' }, { ...mid, name: 'SERVERS', sub: 'compute', bg: '#161a21' }, { ...top, name: 'CHECK-IN', sub: 'boarding pass · bag drop', bg: '#14273e' }];
+  S.cracks = clCrackPaths(91, 6, 1024, 288);
+  // mini check-in desk on the top slab
+  const desk = new THREE.Group(); desk.position.set(-0.35, SH + 0.02, 0.05); top.p.add(desk);
+  mesh(rbox(0.9, 0.42, 0.4, 0.03), std(0xd9d4cb, 0.5), 0, 0.21, 0, desk);
+  mesh(rbox(0.96, 0.04, 0.46, 0.015), std(0x2b2f36, 0.3, 0.6), 0, 0.44, 0, desk);
+  mesh(box(0.86, 0.06, 0.01), glow(0x3db8ff, 2.5), 0, 0.33, 0.205, desk, false);
+  mesh(cyl(0.015, 0.015, 0.12, 8), std(0x222, 0.4, 0.8), 0.22, 0.52, -0.08, desk);
+  mesh(rbox(0.26, 0.17, 0.02, 0.01), std(0x111317, 0.3, 0.5), 0.22, 0.64, -0.08, desk);
+  S.deskScr = mesh(new THREE.PlaneGeometry(0.23, 0.14), glow(0x7fc8ff, 1.6), 0.22, 0.64, -0.068, desk, false);
+  mesh(box(0.06, 0.06, 0.5), std(0x2b2f36, 0.5, 0.5), 0.6, 0.06, 0.0, desk);             // bag belt
+  mesh(rbox(0.16, 0.12, 0.22, 0.03), std(0xb0302a, 0.6), 0.6, 0.15, 0.05, desk);         // a suitcase
+  const pole = mesh(cyl(0.012, 0.012, 0.55, 8), std(0x9aa3b2, 0.3, 0.9), -0.38, 0.72, -0.1, desk);
+  const dsign = sign('CHECK-IN', 0.42, 0.13, { bg: '#ffc21a', fg: '#16181d', k: 1.0 }); dsign.position.set(-0.38, 1.04, -0.09); desk.add(dsign);
+  S.deskLight = new THREE.PointLight(0x9fd0ff, 1.4, 2.5, 1.6); S.deskLight.position.set(0, 0.7, 0.5); desk.add(S.deskLight);
+  // glowing cable from the desk down the side into the cloud
+  const flowTex = canvasTex(256, 8, (c, w, h) => { c.fillStyle = '#081420'; c.fillRect(0, 0, w, h); const gr = c.createLinearGradient(0, 0, w, 0); gr.addColorStop(0, '#081420'); gr.addColorStop(0.8, '#7fd0ff'); gr.addColorStop(1, '#ffffff'); c.fillStyle = gr; c.fillRect(w * 0.6, 0, w * 0.4, h); });
+  flowTex.wrapS = THREE.RepeatWrapping; flowTex.repeat.set(10, 1);
+  const curve = new THREE.CatmullRomCurve3([V(0.75, 3.06, -0.4), V(1.35, 3.0, -0.45), V(1.48, 2.2, -0.35), V(1.5, 1.3, -0.3), V(1.35, 0.75, -0.25), V(1.1, 0.6, -0.1)]);
+  S.cableM = new THREE.MeshStandardMaterial({ color: 0x0a0d12, roughness: 0.3, emissive: 0xffffff, emissiveMap: flowTex, emissiveIntensity: 2.2 });
+  mesh(new THREE.TubeGeometry(curve, 80, 0.035, 10), S.cableM, 0, 0, 0, B, false); S.flowTex = flowTex;
+  S.crackL = new THREE.PointLight(0xff3020, 0, 3.5, 1.6); S.crackL.position.set(0, 1.15, 1.2); B.add(S.crackL);
+  S.chips = []; const RC = mulberry32(17);
+  for (let k = 0; k < 9; k++) S.chips.push({ m: mesh(box(0.06 + RC() * 0.05, 0.04 + RC() * 0.04, 0.05), std(0x5a4a38, 0.7), 0, -5, 0, B, false), x: (RC() - 0.5) * 2, z: 0.6 + RC() * 0.1, d: RC() * 0.8, vx: (RC() - 0.5) * 0.6, vz: 0.3 + RC() * 0.5 });
+
+  // ---------------------------------------------------------------- 3. DRIVES (at DXX, DZZ)
+  const DXX = -40, DZZ = 40, D = new THREE.Group(); D.position.set(DXX, 0, DZZ); g.add(D);
+  D.add(new THREE.HemisphereLight(0x8fb0ff, 0x0d0f14, 0.3));
+  keyLight(D, V(-2.5, 6, 4.5), V(0, 1.2, 0), 0xfff0dc, 1.3, 5);
+  const dRim = new THREE.SpotLight(0x4a90ff, 30, 12, 0.8, 0.6, 1.5); dRim.position.set(0, 4.5, -3.5); dRim.target.position.set(0, 1.2, 0); D.add(dRim, dRim.target);
+  S.dFill = new THREE.PointLight(0xc8d8ff, 2.0, 9, 1.4); S.dFill.position.set(0.5, 2.0, 4); D.add(S.dFill);
+  const flM = std(0x1a1e26, 0.35, 0.4);
+  mesh(new THREE.PlaneGeometry(20, 20).rotateX(-Math.PI / 2), flM, -10.25, 0, 0, D, false);
+  mesh(new THREE.PlaneGeometry(20, 20).rotateX(-Math.PI / 2), flM, 10.25, 0, 0, D, false);
+  for (const sx of [-1, 1]) mesh(box(0.04, 0.5, 20), std(0xd8a514, 0.6), sx * 0.255, -0.25, 0, D, false);   // hazard edges of the gap
+  for (let k = 0; k < 7; k++) { const x = (k - 3) * 0.7; if (Math.abs(x) < 0.5) continue; mesh(box(0.62, 2.2, 1.0), std(0x14171d, 0.5, 0.6), x, 1.1, -5, D, false);
+    for (let r = 0; r < 6; r++) mesh(box(0.03, 0.02, 0.01), glow(r % 3 ? 0x35ff7a : 0x3db8ff, 4), x - 0.2, 0.4 + r * 0.28, -4.49, D, false); }
+  const mkDrive = (sx, name) => { const p = new THREE.Group(); p.position.set(sx * 0.8, 0, 0); D.add(p);
+    mesh(rbox(1.1, 0.95, 1.1, 0.05), std(0x3a3f48, 0.75, 0.1), 0, 0.475, 0, p);                 // plinth
+    mesh(rbox(1.05, 1.35, 0.8, 0.07), std(0x23272f, 0.35, 0.7), 0, 0.95 + 0.675, 0, p);          // drive enclosure
+    for (let k = 0; k < 6; k++) mesh(box(0.9, 0.012, 0.6), std(0x101216, 0.5, 0.5), 0, 2.31, -0.3 + k * 0.12, p, false);
+    const scr = screen(0.88, 0.66, 512, 384, 1.2); scr.position.set(0, 1.86, 0.402); p.add(scr);
+    const bays = [];
+    for (let k = 0; k < 4; k++) { mesh(rbox(0.19, 0.3, 0.02, 0.01), std(0x15171c, 0.4, 0.6), -0.3 + k * 0.2, 1.24, 0.405, p);
+      bays.push(mesh(box(0.05, 0.015, 0.01), new THREE.MeshBasicMaterial({ color: clCol(0x35ff7a, 3) }), -0.3 + k * 0.2, 1.36, 0.418, p, false)); }
+    return { p, scr, bays, name }; };
+  S.drL = mkDrive(-1, 'ASLI COPY'); S.drR = mkDrive(1, 'DOOSRI COPY');
+  const tubeM = new THREE.MeshStandardMaterial({ color: 0xbfdfff, roughness: 0.1, metalness: 0.1, transparent: true, opacity: 0.22, emissive: 0x1d4a80, emissiveIntensity: 0.6 });
+  S.tubeL = new THREE.Group(); S.tubeL.position.set(-0.275, 1.62, 0); D.add(S.tubeL);
+  S.tubeR = new THREE.Group(); S.tubeR.position.set(0.275, 1.62, 0); D.add(S.tubeR);
+  mesh(cyl(0.085, 0.085, 0.27, 20), tubeM, 0.135, 0, 0, S.tubeL, false).rotation.z = Math.PI / 2;
+  mesh(cyl(0.085, 0.085, 0.27, 20), tubeM, -0.135, 0, 0, S.tubeR, false).rotation.z = Math.PI / 2;
+  S.cubes = []; for (let k = 0; k < 7; k++) S.cubes.push(mesh(box(0.07, 0.07, 0.07), new THREE.MeshStandardMaterial({ color: 0, emissive: 0x7fd0ff, emissiveIntensity: 3 }), 0, -9, 0, D, false));
+  S.gapL = new THREE.PointLight(0xff3020, 0, 3, 1.6); S.gapL.position.set(0, 1.2, 0.8); D.add(S.gapL);
+  S.tag = sign('−kuch der', 1.0, 0.3, { bg: '#ff3b30', fg: '#ffffff', k: 1.3 }); S.tag.position.set(0, 2.05, 0.6); D.add(S.tag);
+
+  S.views = {
+    aisle: { a: [0.05, 1.65, 7.5, 0, 1.25, -20, 24], b: [0.05, 1.62, 5.5, 0, 1.25, -20, 23] },
+    aisle_low: { a: [0.35, 0.32, 2.2, 0, 1.15, -14, 52], b: [0.2, 0.34, -0.6, 0, 1.2, -14, 52] },
+    stack: { a: [SX + 4.0, 3.1, SZ + 9.0, SX + 0.1, 1.55, SZ, 38], b: [SX + 3.3, 2.9, SZ + 8.6, SX + 0.1, 1.55, SZ, 38] },
+    stack_close: { a: [SX + 2.4, 2.0, SZ + 5.4, SX - 0.1, 1.45, SZ + 0.4, 38], b: [SX + 2.0, 1.9, SZ + 4.9, SX - 0.1, 1.42, SZ + 0.4, 38] },
+    drives: { a: [DXX + 0.35, 2.3, DZZ + 8.2, DXX, 1.45, DZZ, 34], b: [DXX + 0.2, 2.2, DZZ + 7.6, DXX, 1.45, DZZ, 34] },
+    drives_gap: { a: [DXX + 0.4, 2.3, DZZ + 4.6, DXX, 1.45, DZZ, 42], b: [DXX + 0.25, 2.2, DZZ + 4.2, DXX, 1.35, DZZ, 42] },
+  };
+
+  const tmpC = new THREE.Color(), AISLE_BLUE = new THREE.Color(0x9cc8ff), EMERG = new THREE.Color(0xff5a22), FOG_B = new THREE.Color(0x0a1426), FOG_R = new THREE.Color(0x24100a);
+  S.update = (t, u, p) => {
+    // ---- aisle
+    const f = p.fail || {}, t0 = f.t0 ?? 1e9, sp = f.speed || 10, both = f.rows === 'cascade';
+    const tDark = (side, i) => (side === 0 || both) ? t0 + 0.55 + i / sp : 1e9;
+    S.leds.forEach((L, k) => { const td = tDark(L.side, L.i), red = t >= t0 + L.i * 0.004 && td < 1e9;
+      let c, kk;
+      if (t >= td) { c = 0x000000; kk = 0; }
+      else if (red) { c = 0xff2a1a; kk = Math.sin(t * 22 + L.ph) > -0.2 ? 3.2 : 0.6; }
+      else { c = L.base; kk = Math.sin(t * L.f + L.ph) > L.duty ? 2.6 : 0.35; }
+      S.ledIM.setColorAt(k, tmpC.setHex(c).multiplyScalar(kk)); });
+    S.ledIM.instanceColor.needsUpdate = true;
+    const em = ramp(t, t0, t0 + 0.7);
+    S.aLights.forEach((l, k) => { const zi = (-l.position.z + DZ0) / PZ, off = ramp(t, t0 + 0.55 + zi / sp - 0.2, t0 + 0.55 + zi / sp + 0.3);
+      l.color.copy(AISLE_BLUE).lerp(EMERG, em); l.intensity = 7 * (1 - 0.55 * em) * (1 - 0.75 * off); });
+    S.strips.forEach((s, k) => { const zi = (-s.position.z + DZ0) / PZ, off = ramp(t, t0 + 0.55 + zi / sp - 0.1, t0 + 0.55 + zi / sp + 0.15);
+      s.material.emissive.copy(tmpC.setHex(0xbfdcff).lerp(EMERG, em)); s.material.emissiveIntensity = 5 * (1 - off * 0.95) * (off > 0 && off < 1 && Math.sin(t * 50) > 0 ? 0.3 : 1); });
+    S.emerg.forEach((e, k) => { const on = em * (0.55 + 0.45 * Math.max(0, Math.sin(t * 6 + k * 2))); e.b.material.emissiveIntensity = 6 * on; e.l.intensity = 5 * on; });
+    S.aFill.color.copy(tmpC.setHex(0x9db4e0).lerp(EMERG, em * 0.6));
+    if (scene.fog) scene.fog.color.copy(FOG_B).lerp(FOG_R, em);
+
+    // ---- stack
+    const st = p.stack || {}, ct = st.crack_t ?? 1e9, ck = ramp(t, ct, ct + 0.5), ce = t - ct, hl = st.highlight === 'bottom';
+    const pulse = hl ? 0.5 + 0.5 * Math.sin(t * 6) : 0;
+    S.flowTex.offset.x = -t * 1.6 * (1 - ck * 0.9);
+    S.cableM.emissive.setHex(ck > 0 ? (Math.sin(t * 30) > 0 ? 0xff3b30 : 0x401010) : 0xffffff); S.cableM.emissiveIntensity = ck > 0 ? 1.6 : 2.2;
+    S.deskScr.material.emissive.setHex(ck > 0 ? 0xff3b30 : 0x7fc8ff); S.deskScr.material.emissiveIntensity = ck > 0 ? (Math.sin(t * 17) > 0 ? 2 : 0.3) : 1.6;
+    S.deskLight.color.setHex(ck > 0 ? 0xff5040 : 0x9fd0ff);
+    const shake = ck > 0 ? Math.exp(-Math.max(0, ce) * 1.2) * 0.6 + 0.25 : 0;
+    bot.p.scale.y = 1 - 0.07 * ck; bot.p.rotation.z = -0.03 * ck; bot.p.position.x = ck ? Math.sin(t * 61) * 0.012 * shake : 0;
+    S.upper.position.y = 0.86 + SH * (1 - 0.07 * ck) + 0.02 - 0.03 * ck; S.upper.position.x = 0.04 * ck;
+    S.upper.rotation.z = -0.07 * ck + Math.sin(t * 37) * 0.012 * shake; S.upper.rotation.x = Math.sin(t * 29) * 0.008 * shake;
+    S.topPiv.rotation.z = 0.05 * ck + Math.sin(t * 43 + 1) * 0.016 * shake; S.topPiv.position.x = -0.03 * ck;
+    S.crackL.intensity = ck * (2.5 + 1.5 * Math.sin(t * 13)) + pulse * 4; S.crackL.color.setHex(hl && !ck ? 0xff6a20 : 0xff3020);
+    bot.m.material.emissive.setHex(0xff2a10); bot.m.material.emissiveIntensity = 0.25 * ck + 0.35 * pulse;
+    S.chips.forEach(c => { const e = ce - c.d * 0.4; if (e < 0) { c.m.position.set(0, -5, 0); return; }
+      c.m.position.set(c.x + c.vx * e, Math.max(0.05, 0.95 - 4.9 * e * e), c.z + c.vz * e); c.m.rotation.set(e * 7, e * 5, 0); });
+    S.slabs.forEach((s, k) => {
+      const flick = ck > 0 && (k > 0 ? Math.sin(t * (19 + k * 7)) > 0.1 : true), red = k === 0 ? ck > 0 : flick, hot = k === 0 && hl;
+      const draw = (c, w, h, small) => {
+        c.fillStyle = s.bg; c.fillRect(0, 0, w, h);
+        if (hot) { c.fillStyle = `rgba(255,120,40,${0.15 + 0.3 * pulse})`; c.fillRect(0, 0, w, h); c.strokeStyle = `rgba(255,170,60,${0.6 + 0.4 * pulse})`; c.lineWidth = h * 0.05; rr(c, h * 0.04, h * 0.04, w - h * 0.08, h - h * 0.08, h * 0.08); c.stroke(); }
+        centerText(c, s.name, w / 2, h * (small ? 0.5 : 0.42), h * (small ? 0.42 : 0.5), red ? '#ff4a3a' : '#ffffff', 900);
+        if (!small) centerText(c, red && k === 0 ? 'FAIL · I/O ERROR' : s.sub, w / 2, h * 0.8, h * 0.15, red ? '#ff8a7a' : '#ffffff99', 700, MONO);
+        if (k === 0 && ck > 0 && !small) { c.save(); c.lineCap = 'round'; c.lineJoin = 'round';
+          S.cracks.forEach((pts, j) => { const n = Math.max(1, Math.floor(pts.length * clamp(ck * 1.4 - j * 0.05, 0, 1)));
+            for (const [lw, col, blur] of [[h * 0.05, '#ff3020', 18], [h * 0.016, '#ffd0a0', 0]]) { c.strokeStyle = col; c.lineWidth = lw; c.shadowColor = '#ff2010'; c.shadowBlur = blur; c.beginPath(); pts.slice(0, n + 1).forEach(([x, y], q) => q ? c.lineTo(x, y) : c.moveTo(x, y)); c.stroke(); } });
+          c.restore(); }
+      };
+      s.lab.draw((c, w, h) => draw(c, w, h, false)); s.sideL.draw((c, w, h) => draw(c, w, h, true));
+      s.lab.material.emissiveIntensity = 0.8 + (hot ? 0.4 * pulse : 0);
+    });
+    S.cloudGlow.color.setHex(ck > 0 ? 0xff6040 : 0x7fb0ff);
+
+    // ---- drives
+    const cp = p.copy || {}, lag = cp.lag ?? 0.15, c0 = cp.t0 ?? 0, dt = cp.drop_t ?? 1e9, rate = cp.rate || 0.35;
+    const tt = Math.min(t, dt), fL = clamp((tt - c0) * rate, 0, 1), fR = clamp(fL - lag, 0, 1), dropped = t >= dt;
+    const drawDrive = (dr, fv, isL) => dr.scr.draw((c, w, h) => {
+      c.fillStyle = '#0b1220'; c.fillRect(0, 0, w, h);
+      centerText(c, dr.name, w / 2, h * 0.17, h * 0.2, isL ? '#ffffff' : '#ffc21a', 900);
+      c.fillStyle = '#1d2738'; rr(c, w * 0.08, h * 0.38, w * 0.84, h * 0.2, h * 0.05); c.fill();
+      const bad = dropped && isL; c.fillStyle = bad ? '#ff3b30' : isL ? '#42e08a' : '#3db8ff'; if (fv > 0.005) { rr(c, w * 0.08, h * 0.38, w * 0.84 * fv, h * 0.2, h * 0.05); c.fill(); }
+      if (!isL && fL - fR > 0.005) { c.fillStyle = dropped ? '#ff3b3088' : '#ffffff22'; c.fillRect(w * 0.08 + w * 0.84 * fR, h * 0.38, w * 0.84 * (fL - fR), h * 0.2); }
+      centerText(c, `${Math.round(fv * 100)}%`, w / 2, h * 0.74, h * 0.2, '#ffffff', 800, MONO);
+      centerText(c, bad ? 'BAND' : isL ? 'LIVE' : dropped ? 'PEECHE RAH GAYI' : 'SYNC…', w / 2, h * 0.91, h * 0.1, bad || (dropped && !isL) ? '#ff5a4d' : '#ffffff99', 800, MONO);
+    });
+    drawDrive(S.drL, fL, true); drawDrive(S.drR, fR, false);
+    [S.drL, S.drR].forEach((dr, j) => dr.bays.forEach((b, k) => b.material.color.copy(tmpC.setHex(dropped && !j ? 0xff2a1a : 0x35ff7a).multiplyScalar(Math.sin(t * (7 + k * 3) + k + j) > 0 ? 3 : 0.4))));
+    const brk = ramp(t, dt, dt + 0.25); S.tubeL.rotation.z = -0.2 * brk; S.tubeR.rotation.z = 0.12 * brk;
+    S.cubes.forEach((cb, k) => {
+      const ph = (k / S.cubes.length + tt * 0.55) % 1, x0 = -0.9 + ph * 1.8;
+      if (t < c0 || (!dropped && fL >= 1)) { cb.position.set(0, -9, 0); return; }
+      if (!dropped) { cb.position.set(x0, 1.62, 0); cb.rotation.set(0, ph * 6, 0); cb.material.emissive.setHex(0x7fd0ff); cb.material.emissiveIntensity = 3; return; }
+      const inGap = Math.abs(x0) < 0.3, e = t - dt - k * 0.06;
+      if (!inGap && x0 > 0) { cb.position.set(0, -9, 0); return; }        // already delivered
+      const e2 = Math.max(0, e), xx = inGap ? x0 : Math.min(-0.3, x0) + Math.min(e2, 0.3) * 1.2;
+      cb.position.set(clamp(xx, -0.2, 0.2), 1.62 - 3.2 * e2 * e2, (k % 3 - 1) * 0.08 * e2); cb.rotation.set(e2 * 6, e2 * 4, k);
+      cb.material.emissive.setHex(0xff5a3c); cb.material.emissiveIntensity = 3.5 * Math.max(0.15, 1 - e2 * 0.6);
+    });
+    S.gapL.intensity = dropped ? 3 * (0.6 + 0.4 * Math.sin(t * 9)) : 0;
+    const tk = ramp(t, dt + 0.15, dt + 0.45); S.tag.visible = tk > 0; S.tag.scale.setScalar(0.6 + 0.4 * ease(tk));
+  };
+}

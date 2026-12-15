@@ -62,8 +62,11 @@ log = logging.getLogger(__name__)
 FIXTURE_SPEAKER = "TEST FIXTURE (macOS say voice, not a person)"
 # Read with energy: the clone copies the delivery of this sample, and the engine listens hardest to
 # its first six seconds, so the surprised and the excited lines come first.
-PASSAGE = ("Wait, what? My payment failed again! Okay, relax. Here is what actually happened, and "
-           "honestly, it is pretty clever. Stay till the end, because the last part will surprise you.")
+# 14 Dec 2026: Hinglish and full of mood changes, read the way the reels are narrated. The clone copies the
+# delivery of this clip as well as the timbre, so a flat English read gave flat Hindi reels.
+PASSAGE = ("Arre yaar, phir se payment fail? Ruko... ek second. Ghabrao mat. "
+           "Asli kahani sunoge toh hairaan reh jaoge. Upar sab theek tha... par neeche wala gir gaya. "
+           "Aur sach bataun? Galti kisi ki nahi thi.")
 MIN_RMS = 150            # of 32768: quieter than this is a dead or muted microphone
 MIN_SNR_DB = 25.0        # speech this little above the room noise gives a hissy clone
 CONSENT_SECONDS = 14.0
