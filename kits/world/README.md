@@ -16,6 +16,7 @@ Same contract as `kits/office` and `kits/hackathon`: `window.ready`, `setup(shot
 - `sky_weather`: science lines about weather with no people: how clouds form, why it rains, one raindrop, one snowflake, the sun, sunrise or sunset, the water cycle, monsoon, climate.
 - `park_day`: a park, a garden, morning walk, jogging, fitness, a bench, fresh air, trees, a kite, birds, a picnic, a free day outdoors.
 - `travel`: a railway station or platform, a train arriving, waiting, luggage, a departure board, a journey starting or ending, holidays, going home, delays.
+- `space_moon`: the Moon, a landing, a lander or spacecraft, a satellite, a rocket, orbit, Chandrayaan, ISRO, NASA, planets. No figures.
 
 No scene fits (a beach, a hospital, a classroom)? Pick the nearest one by mood, or use another engine. Do not ask for a scene id that is not in this list: it is an error.
 
@@ -31,7 +32,7 @@ With no scene the kit shows `mountain_snow`.
 ### Notes keys
 | key | values | default |
 | --- | --- | --- |
-| `scene` | `mountain_snow`, `city_street`, `home_room`, `sky_weather`, `park_day`, `travel` | `mountain_snow` |
+| `scene` | `mountain_snow`, `city_street`, `home_room`, `sky_weather`, `park_day`, `travel`, `space_moon` | `mountain_snow` |
 | `weather` | `snow`, `rain`, `clear`, `fog` | per scene, see the table below |
 
 ### time_of_day
@@ -54,6 +55,7 @@ In `home_room` the weather is outside the window. In `sky_weather` it also picks
 | `sky_weather` | no figures. Clouds made of soft round forms that grow during the shot and drift, the sun, low green hills and trees, birds. With `rain`, one large raindrop falls slowly; with `snow`, one large six-armed snowflake | `clear` | wide, closeup, low, tracking, pushin | not used |
 | `park_day` | grass, a sand path, trees, flower bushes, a bench with a figure holding a cup, a jogger on the path, a walker, a figure flying a kite on a string, birds, a picnic blanket with a basket, a lamp post, green hills | `clear` | wide, closeup, overhead, low, tracking, pushin | not used |
 | `travel` | a railway platform: tiled floor with a yellow line, tracks, a train with a red front rolling in and slowing, a canopy on columns with hanging lamps, a departure board, a clock, a yellow station name board, benches, suitcases and boxes, masts and overhead wires, 4 figures (one standing with a suitcase, one sitting, one walking, one pointing) | `clear` | wide, closeup, overhead, low, tracking, pushin | `screen_text` = the departure board, amber on black; use ` \| ` to split up to 3 rows (default `12951 \| CITY EXPRESS \| PF 3  ON TIME`). `screen_sub` = the station name board (default `CITY JUNCTION`) |
+| `space_moon` | no figures. The Moon's grey surface with craters and rocks, a black sky of stars, the Earth above the horizon, a lunar lander descending on its engine plume and touching down in a ring of dust at the end of the shot, a satellite crossing the sky. The lander and satellite are NASA's models (Apollo Lunar Module, TDRS) when fetched with `python -m studio.assets prefetch`, else procedural stand-ins | `clear` (always) | wide, closeup, overhead, low, tracking, pushin | not used |
 
 An unsupported camera (`overhead` in `sky_weather`, `pov` anywhere) is an error.
 
@@ -97,6 +99,12 @@ The headline zone is 0.17â€“0.24 of the frame height and the caption zone 0.76â€
 | travel | `low` | floor level past the suitcase and the standing figure, the board above, lamps receding |
 | travel | `tracking` | lateral move along the platform as the train rolls in |
 | travel | `pushin` | along the platform under the lamps to the board |
+| space_moon | `wide` | the lander descending over the craters, plume firing, the Earth in the sky |
+| space_moon | `closeup` | the lander's legs, ladder and engine, the plume hitting the ground |
+| space_moon | `overhead` | top-down on the lander, its shadow and the dust ring growing |
+| space_moon | `low` | from the ground up at the lander coming down, stars behind |
+| space_moon | `tracking` | lateral move past the descending lander |
+| space_moon | `pushin` | from far out in to the lander as it touches down, the Earth above |
 
 `kit_params.camera` (a fixed pose) and `camera_offset` (dolly, height, pan, fov_delta) work as in `kits/_template`.
 
@@ -111,6 +119,7 @@ Everything is on by default, except `drop` and `flake`, which follow the weather
 | `sky_weather` | `hills`, `clouds`, `birds`, `drop` (on with `rain`), `flake` (on with `snow`); `props_on` forces either one in any weather |
 | `park_day` | `trees`, `flowers`, `bench`, `lamp`, `picnic`, `kite` (with its flyer), `birds`, `jogger`, `figures` |
 | `travel` | `train`, `board`, `clock`, `nameboard`, `canopy`, `lamps`, `benches`, `luggage`, `wires`, `figures` |
+| `space_moon` | `lander`, `plume`, `dust`, `satellite`, `earth`, `rocks` |
 
 `figures` off hides every figure of the scene.
 

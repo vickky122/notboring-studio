@@ -34,6 +34,7 @@ GET  /films/{id}/events  SSE: one `step` event per pipeline update, JSON
 from __future__ import annotations
 
 import asyncio
+import threading
 import json
 import math
 import os
@@ -268,6 +269,17 @@ async def lifespan(app: FastAPI):
     app.state.voice_name = None
     if pipeline_mode() == "live":
         app.state.voice_name = asyncio.ensure_future(asyncio.to_thread(pipeline.startup_voice))
+        # third-party models the kits list (kits/*/assets.json): best effort, in the background; a kit whose model
+        # is missing uses its procedural stand-in, so a network failure never stops a film
+        # a daemon thread, so a slow network can never hold up shutdown; any failure is logged, never raised
+        def _prefetch() -> None:
+            try:
+                from studio.assets.__main__ import prefetch
+                for line in prefetch():
+                    print(f"[assets] {line}", flush=True)
+            except Exception as e:  # noqa: BLE001
+                print(f"[assets] prefetch skipped: {e}", flush=True)
+        threading.Thread(target=_prefetch, name="asset-prefetch", daemon=True).start()
     yield
     running = [t for t in app.state.tasks if not t.done()]
     for t in running:

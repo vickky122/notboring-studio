@@ -115,7 +115,7 @@ def test_pexels_picks_portrait_hd(fake, tmp_path, monkeypatch):
 def test_cli_search_skips_sources_without_keys(fake, monkeypatch):
     monkeypatch.delenv("POLYPIZZA_API_KEY", raising=False)
     rows, skipped = cli.search_all("seat", "models")
-    assert [r["id"] for r in rows] == ["ArmChair_01"] and skipped and skipped[0].startswith("polypizza")
+    assert [r["id"] for r in rows] == ["ArmChair_01"] and any(s.startswith("polypizza: POLYPIZZA_API_KEY") for s in skipped)
 
 
 def test_polyhaven_rejects_absolute_include_before_writing(fake, tmp_path):
@@ -186,3 +186,45 @@ def test_pixabay_search_and_fetch(fake, tmp_path, monkeypatch):
     assert manifest(tmp_path)["pixabay/9"]["credit"] == "Video by Mo on Pixabay"
     with pytest.raises(LookupError):
         sv.fetch("pixabay", "10")
+
+
+def test_nasa_glb_links_only_from_nasa_asset_host():
+    from studio.assets import nasa
+    page = ('<a href="https://assets.science.nasa.gov/content/dam/x/Apollo%20LM.glb">a</a>'
+            '<a href="https://evil.example.com/x.glb">b</a> https://assets.science.nasa.gov.evil.com/y.glb '
+            '<a href="https://assets.science.nasa.gov/content/dam/x/Apollo%20LM.glb">dup</a>')
+    assert nasa.glb_links(page) == ["https://assets.science.nasa.gov/content/dam/x/Apollo%20LM.glb"]
+    assert nasa._file_id(nasa.glb_links(page)[0]) == "Apollo_LM.glb"
+
+
+def test_nasa_fetch_records_credit(fake, tmp_path, monkeypatch):
+    from studio.assets import nasa
+    glb = b"glTF\x02\x00\x00\x00"
+    page = '<title>Apollo Lunar Module | NASA</title> https://assets.science.nasa.gov/m/LM.glb'
+    real_get = C.get
+    monkeypatch.setattr(C, "get", lambda url, headers=None: page.encode() if url.startswith(nasa.SITE) else glb if url.endswith(".glb") else real_get(url, headers))
+    got = nasa.fetch("models", "apollo-lunar-module")
+    assert got[0].read_bytes() == glb
+    m = manifest(tmp_path)["nasa/apollo-lunar-module"]
+    assert m["credit"] == "3D model: NASA" and m["name"] == "Apollo Lunar Module"
+
+
+def test_prefetch_never_raises(fake, tmp_path, monkeypatch):
+    kit = tmp_path / "kits" / "k"; kit.mkdir(parents=True)
+    (kit / "assets.json").write_text(json.dumps({"assets": [{"source": "nasa", "kind": "models", "id": "../bad"},
+                                                            {"source": "nope", "kind": "models", "id": "x"}]}))
+    monkeypatch.setattr(C, "ROOT", tmp_path)
+    lines = cli.prefetch(["k"])
+    assert len(lines) == 2 and all("not fetched" in l for l in lines)
+
+
+def test_prefetch_survives_malformed_lists_and_refetches_partial(fake, tmp_path, monkeypatch):
+    for name, body in (("a", "[1, 2]"), ("b", json.dumps({"assets": ["not-a-dict"]}))):
+        k = tmp_path / "kits" / name; k.mkdir(parents=True); (k / "assets.json").write_text(body)
+    monkeypatch.setattr(C, "ROOT", tmp_path)
+    assert all("bad assets.json" in l for l in cli.prefetch(["a", "b"]))
+    k = tmp_path / "kits" / "c"; k.mkdir(parents=True)
+    (k / "assets.json").write_text(json.dumps({"assets": [{"source": "polyhaven", "kind": "hdris", "id": "sky"}]}))
+    (tmp_path / "polyhaven" / "sky").mkdir(parents=True); (tmp_path / "polyhaven" / "sky" / ".x.part").write_bytes(b"half")
+    assert cli.prefetch(["c"]) == ["c: polyhaven/sky fetched"]          # a stray .part is not a cached asset
+    assert cli.prefetch(["c"]) == ["c: polyhaven/sky ok (cached)"]

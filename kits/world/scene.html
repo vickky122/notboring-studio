@@ -26,6 +26,7 @@ import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
+import { loadGLB } from '../_template/assets.js';
 
 // ---------------------------------------------------------------- determinism
 function mulberry32(a) {
@@ -900,6 +901,99 @@ const fill = new THREE.PointLight(0xffe8d0, 0.4, 7, 2); scene.add(fill);   // fi
   };
 }
 // ==== END SCENES
+// ================================================================ scene: space_moon (no figures)
+// The Moon: grey regolith with craters and rocks, a black sky full of stars, the Earth above the horizon, a lander
+// descending on its engine plume (dust kicks up near touchdown), a satellite crossing the sky. The lander and the
+// satellite are NASA's own GLB models when fetched (python -m studio.assets prefetch), else procedural stand-ins.
+{
+  const sc = newScene('space_moon', { weather: 'clear', tod: 'night', fog: 0.0012, sunAz: 62, center: V(0, 0, 0), shadowR: 16,
+    cloudMul: 0, noParticles: true, hemiMul: 0.35, pracMin: 1, groundC: 0x3a3a3c });
+  const root = sc.root, P = sc.props;
+  sc.tweak = (T) => Object.assign(T, { top: 0x000000, hor: 0x04050a, sunC: 0xfffaf0, sun: 5.2, hemi: 0.22, hemiC: 0x8090b0, el: 16,
+    thr: 1.1, exposure: 1.0, bloom: 0.42, env: 0.18, prac: 1, stars: 1, sunK: 1, dim: 1, fill: 0.35 });
+  // ground: displaced plane with crater bowls and rims, a speckled regolith texture
+  const regolith = std(0x8d8b86, 0.97, 0, { map: noiseTex('#8d8b86', 14000, 0.1, [40, 40]) });
+  const gGeo = new THREE.PlaneGeometry(240, 240, 220, 220).rotateX(-Math.PI / 2);
+  const cr = mulberry32(KIT_SEED + 301), craters = [[5.5, -3, 2.4], [-7, -9, 3.8], [12, -20, 6], [-16, 4, 3], [3, 9, 1.6], [-4, -26, 8]];
+  for (let i = 0; i < 26; i++) craters.push([-90 + cr() * 180, -110 + cr() * 150, 0.8 + cr() * 5]);
+  const pa = gGeo.attributes.position;
+  for (let i = 0; i < pa.count; i++) {
+    const x = pa.getX(i), z = pa.getZ(i); let y = Math.sin(x * 0.11) * Math.cos(z * 0.09) * 0.22 + Math.sin(x * 0.37 + z * 0.21) * 0.06;
+    for (const [cx, cz, r] of craters) { const d = Math.hypot(x - cx, z - cz) / r; if (d < 1) y -= (1 - d * d) * r * 0.22; else if (d < 1.45) y += Math.sin((d - 1) / 0.45 * Math.PI) * r * 0.06; }
+    if (Math.hypot(x, z) < 2.2) y *= Math.hypot(x, z) / 2.2;                       // flat pad where the lander touches down
+    pa.setY(i, y);
+  }
+  gGeo.computeVertexNormals();
+  mesh(gGeo, regolith, 0, 0, 0, root, { cast: false });
+  P.rocks = [];
+  const rockM = std(0x6e6c68, 0.95);
+  for (let i = 0; i < 40; i++) { const a = cr() * 6.28, d = 3.2 + cr() * 30, s = 0.08 + cr() * 0.38; const r = sm(ICO, rockM, root, Math.cos(a) * d, s * 0.25, Math.sin(a) * d - 4, s, s * 0.6, s * 0.9); r.rotation.set(cr() * 3, cr() * 3, 0); P.rocks.push(r); }
+  // the Earth: blue sphere with land and cloud blotches, lit from the sun side
+  const earthTex = canvasTex(512, 256, (g, w, h) => {
+    const r = mulberry32(44); g.fillStyle = '#1c4f9a'; g.fillRect(0, 0, w, h);
+    for (let i = 0; i < 26; i++) { g.fillStyle = ['#3d7a3a', '#7a6a42', '#4f8a44'][i % 3]; g.beginPath(); g.ellipse(r() * w, h * (0.2 + r() * 0.6), 12 + r() * 46, 8 + r() * 26, r() * 3, 0, 7); g.fill(); }
+    g.filter = 'blur(3px)'; for (let i = 0; i < 40; i++) { g.fillStyle = `rgba(255,255,255,${0.45 + r() * 0.4})`; g.beginPath(); g.ellipse(r() * w, r() * h, 10 + r() * 40, 3 + r() * 8, r(), 0, 7); g.fill(); } g.filter = 'none';
+  });
+  const earth = sm(SPH, std(0xffffff, 0.7, 0, { map: earthTex, emissive: 0x0a1a3a, emissiveIntensity: 0.25 }), root, -38, 26, -110, 8.5, 8.5, 8.5, { cast: false, receive: false });
+  earth.material.fog = false; P.earth = [earth];
+  // lander: NASA Apollo Lunar Module if fetched, else a procedural one (gold-foil descent stage, grey ascent stage, 4 legs)
+  const lander = G(root); P.lander = [lander];
+  const nasaLM = await loadGLB('nasa/apollo-lunar-module/Apollo_Lunar_Module.glb', { height: 2.7 }).catch(e => (console.warn('[kit world] lander model', e), null));
+  if (nasaLM) lander.add(nasaLM);
+  else {
+    const foil = std(0xc8a040, 0.32, 0.9, { envMapIntensity: 2 }), grey = std(0xb8bcc2, 0.45, 0.6), dark = std(0x2a2c30, 0.6, 0.4);
+    sm(CYL, foil, lander, 0, 0.95, 0, 0.95, 0.7, 0.95).geometry = new THREE.CylinderGeometry(1, 1, 1, 8);
+    sm(SPH, grey, lander, 0, 1.75, 0, 0.72, 0.62, 0.68); mesh(rbox(0.5, 0.4, 0.12, 0.04), dark, 0, 1.8, 0.62, lander);
+    sm(CONE, dark, lander, 0, 0.42, 0, 0.32, 0.4, 0.32).rotation.x = Math.PI;
+    const legG = new THREE.CylinderGeometry(0.045, 0.045, 1, 10);
+    for (let i = 0; i < 4; i++) { const a = i * Math.PI / 2 + Math.PI / 4, c = Math.cos(a), s = Math.sin(a);
+      const top = V(c * 0.85, 0.95, s * 0.85), foot = V(c * 1.45, 0.06, s * 1.45);
+      placeBone(mesh(legG, grey, 0, 0, 0, lander), top, foot);                                  // strut from the stage to the pad
+      placeBone(mesh(legG, grey, 0, 0, 0, lander), V(c * 0.8, 0.55, s * 0.8), foot.clone().lerp(top, 0.35));   // brace
+      sm(CYL, grey, lander, foot.x, 0.03, foot.z, 0.2, 0.05, 0.2); }
+  }
+  // engine plume: additive cones + a warm light under the lander; dust ring on the ground near touchdown
+  const plume = G(lander, 0, 0.32, 0); P.plume = [plume];
+  const plM = [0xffffff, 0xffc070, 0xff7a30].map((c, i) => new THREE.MeshBasicMaterial({ color: c, transparent: true, opacity: [0.9, 0.55, 0.3][i], blending: THREE.AdditiveBlending, depthWrite: false }));
+  const cones = plM.map((m, i) => { const c = sm(CONE, m, plume, 0, -0.5 - i * 0.12, 0, 0.12 + i * 0.09, 1 + i * 0.5, 0.12 + i * 0.09, { cast: false, receive: false }); c.rotation.x = Math.PI; return c; });
+  const engL = new THREE.PointLight(0xffb070, 0, 9, 2); engL.position.set(0, -0.6, 0); plume.add(engL);
+  glow(sc, plume, 0, -0.35, 0, 0xffd090, 1.6, 0.9);
+  const dust = G(root); P.dust = [dust]; const dustS = [];
+  for (let i = 0; i < 26; i++) { const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: DOT, color: 0xb8b2a8, transparent: true, depthWrite: false, opacity: 0 })); dust.add(s); dustS.push({ s, a: i / 26 * 6.28, k: 0.6 + (i * 37 % 10) / 10 }); }
+  // satellite crossing the sky: NASA TDRS if fetched, else a box with two solar panels and a dish
+  const sat = G(root); P.satellite = [sat];
+  const nasaSat = await loadGLB('nasa/tracking-and-data-relay-satellites-tdrs-a/Tracking_and_Data_Relay_Satellites_TDRS_A.glb', { height: 2.2, shadows: false }).catch(e => (console.warn('[kit world] satellite model', e), null));
+  if (nasaSat) sat.add(nasaSat);
+  else {
+    const body = std(0xd4a640, 0.35, 0.85), panel = std(0x1a2a5a, 0.3, 0.6, { emissive: 0x0a1430, emissiveIntensity: 0.4 });
+    mesh(rbox(0.9, 0.9, 0.9, 0.05), body, 0, 1, 0, sat, { cast: false }); for (const s of [-1, 1]) mesh(box(2.2, 0.04, 0.8), panel, s * 1.7, 1, 0, sat, { cast: false });
+    sm(SPH, std(0xe8e8e8, 0.4, 0.3), sat, 0, 1.6, 0, 0.45, 0.12, 0.45, { cast: false });
+  }
+  const landerY = u => 4.3 * Math.pow(1 - ease(u), 1.6);                            // decelerating descent, touchdown at the end
+  let LY = 0;
+  sc.setup = () => {};
+  sc.update = (t, u) => {
+    LY = landerY(u) + (u < 0.98 ? Math.sin(t * 2.2) * 0.03 : 0);
+    lander.position.set(0, LY, 0); lander.rotation.y = 0.5;
+    const burn = LY > 0.04 ? 1 : 0, fl = 0.85 + Math.sin(t * 47) * 0.08 + Math.sin(t * 31) * 0.07;
+    cones.forEach((c, i) => { c.scale.y = (1 + i * 0.5) * fl * burn * clamp(0.4 + LY * 0.25, 0.4, 1.2); c.visible = !!burn; });
+    engL.intensity = burn * 9 * fl;
+    const kick = clamp(1 - LY / 2.2, 0, 1) * burn;
+    for (const d of dustS) { const r = 0.8 + ((t * 1.6 * d.k) % 1) * 3.2 * kick; d.s.position.set(Math.cos(d.a) * r, 0.15 + ((t * 1.6 * d.k) % 1) * 0.5 * kick, Math.sin(d.a) * r); const q = 0.5 + r * 0.45; d.s.scale.set(q, q * 0.6, 1); d.s.material.opacity = 0.32 * kick * (1 - ((t * 1.6 * d.k) % 1)); }
+    sat.position.set(lerp(-26, 22, (t * 0.06 + 0.2) % 1), 17 + Math.sin(t * 0.2) * 0.5, -46); sat.rotation.set(0.3, t * 0.25, 0.15);
+    earth.rotation.y = t * 0.03;
+  };
+  const LT = () => V(0, LY + 1.3, 0);
+  sc.cams = {
+    wide:     u => ({ pos: V(7.5 - u * 0.8, 2.4, 11), target: V(-1.2, 3.6, -2), fov: 52 }),
+    closeup:  () => ({ pos: V(2.4, Math.max(0.5, LY * 0.6 + 0.5), 3.1), target: V(0, LY + 0.7, 0), fov: 42 }),
+    overhead: u => ({ pos: V(0.4, 15 - u * 2, 1.4), target: V(0, 0, 0), fov: 46 }),
+    low:      () => ({ pos: V(1.4, 0.28, 5.2), target: V(-0.6, LY + 2.2, -1), fov: 62 }),
+    tracking: u => ({ pos: V(lerp(-7, 7, u), 2.6, 8.5), target: V(lerp(-1.2, 1.2, u), LY + 1, 0), fov: 50 }),
+    pushin:   u => { const e = ease(u); return { pos: V(lerp(2, 1.2, e), lerp(3.4, 2.2, e), lerp(17, 6.5, e)), target: LT(), fov: lerp(54, 44, e) }; },
+  };
+}
+
 // ---------------------------------------------------------------- post: bloom, grade (vignette, grain), headline overlay
 const composer = new EffectComposer(renderer);
 composer.setPixelRatio(1); composer.setSize(W, H);

@@ -21,6 +21,34 @@
    "name": "Wood Floor 051",
    "source": "https://ambientcg.com/view?id=WoodFloor051"
   },
+  "nasa/apollo-lunar-module": {
+   "authors": [
+    "NASA"
+   ],
+   "credit": "3D model: NASA",
+   "fetched": "2026-12-15",
+   "files": [
+    "nasa/apollo-lunar-module/Apollo_Lunar_Module.glb"
+   ],
+   "kind": "models",
+   "licence": "NASA media (no US copyright; no endorsement, no NASA logo)",
+   "name": "Apollo Lunar Module - NASA Science",
+   "source": "https://science.nasa.gov/3d-resources/apollo-lunar-module/"
+  },
+  "nasa/tracking-and-data-relay-satellites-tdrs-a": {
+   "authors": [
+    "NASA"
+   ],
+   "credit": "3D model: NASA",
+   "fetched": "2026-12-15",
+   "files": [
+    "nasa/tracking-and-data-relay-satellites-tdrs-a/Tracking_and_Data_Relay_Satellites_TDRS_A.glb"
+   ],
+   "kind": "models",
+   "licence": "NASA media (no US copyright; no endorsement, no NASA logo)",
+   "name": "Tracking and Data Relay Satellites (TDRS) (A) - NASA Science",
+   "source": "https://science.nasa.gov/3d-resources/tracking-and-data-relay-satellites-tdrs-a/"
+  },
   "polyhaven/anthurium_botany_01": {
    "authors": [
     "Rico Cilliers",

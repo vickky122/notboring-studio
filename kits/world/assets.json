@@ -1,0 +1,5 @@
+{ "_note": "Third-party models this kit uses when present (python -m studio.assets prefetch). Missing ones fall back to procedural stand-ins.",
+  "assets": [
+    { "source": "nasa", "kind": "models", "id": "apollo-lunar-module" },
+    { "source": "nasa", "kind": "models", "id": "tracking-and-data-relay-satellites-tdrs-a" }
+  ] }

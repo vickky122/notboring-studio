@@ -1415,3 +1415,45 @@ def test_t061_second_place_only_where_the_line_names_it_and_prompts_list_the_sce
     c = critic.system_prompt()
     assert "## World scenes" in c and "hide walker" in c and "`mountain_snow`. Use for:" in c
     assert "world" in critic.kit_limits({"engine": "3d", "location": "world"})
+
+
+# ---------------------------------------------------------------- space_moon: a Moon film stays on the Moon
+
+@pytest.mark.parametrize("prompt,place", [
+    ("a satellite landing on moon", "space_moon"), ("how chandrayaan landed", "space_moon"),
+    ("how ISRO puts a satellite in orbit", "space_moon"), ("my GTA 5 star chase", "office/shop"),
+    ("phone storage space full", "office/shop"), ("our product launch day", "office/shop"),
+    ("black hole kya hai", "space_moon"), ("gaganyaan mission", "space_moon"), ("chand par pani kaise mila", "space_moon"),
+    ("SpaceX rocket launch", "space_moon"), ("Planet Fitness membership gym", "park_day"),
+    ("Crater lake trek", "mountain_snow"), ("Mars bar vs Snickers price", "office/shop"),
+    ("apollo tyres share price", "office/shop"), ("Samsung Galaxy S24 vs iPhone", "office/shop"),
+    ("iss baar result kaisa aaya", "home_room"),
+])
+
+def test_space_moon_place(prompt, place):
+    assert director.film_place(prompt_script(prompt)[0], prompt, WORLD_KITS) == place
+
+
+def test_space_moon_never_hosts_a_persons_story():
+    story = {"title": "x", "genre": "cinematic-story", "lines": [{"id": 1, "text": "kid dreams of becoming an astronaut at home"}]}
+    assert director.film_place(story, "kid dreams of becoming an astronaut at home", WORLD_KITS) == "home_room"
+    assert director.line_scenes("home_room", "Chandrayaan ne moon pe landing ki") == ["home_room"]
+
+
+def test_moon_film_beats_its_street_analogies():
+    """The film the dashboard made on a street: its analogy lines (parking, scooter) must not pull it off the Moon."""
+    script = {"title": "How a Satellite Lands on the Moon", "lines": [
+        {"id": 1, "text": "Landing on the moon is parking with no brakes."},
+        {"id": 2, "text": "It's a scooter stopping with slippers, except the slippers are rockets."},
+        {"id": 3, "text": "The moon has no air, so parachutes catch nothing."}]}
+    assert director.film_place(script, "a satellite landing on moon", WORLD_KITS) == "space_moon"
+    assert director.line_scenes("space_moon", "It's a scooter stopping on a busy street") == ["space_moon"]
+
+
+def test_space_moon_shot_is_always_clear_and_renderable():
+    s = {"id": 1, "location": "world", "camera": "pov", "engine": "3d",
+         "kit_params": {"notes": "scene: space_moon; weather: rain", "props_on": ["lander", "auto"]}}
+    director.fit_world_shot(s)
+    assert s["kit_params"]["notes"] == "scene: space_moon; weather: clear"
+    assert s["kit_params"]["props_on"] == ["lander"] and s["camera"] == "closeup"
+    assert director._world_weather("space_moon", "heavy rain tonight", "space_moon") == "clear"

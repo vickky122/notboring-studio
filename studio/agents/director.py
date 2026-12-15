@@ -539,6 +539,21 @@ WORLD_SCENES: dict[str, dict] = {
                   "tracking": "a lateral move along the platform as the train rolls in",
                   "pushin": "along the platform under the lamps to the departure board"},
     },
+    "space_moon": {
+        "when": "space and the Moon: a landing on the Moon, a lander or spacecraft, a satellite, a rocket, orbit, "
+                "astronauts, Chandrayaan, ISRO, NASA, Apollo, Artemis, planets, gravity in space, why there is no air",
+        "what": "NO figures. The Moon's grey surface with craters and rocks, a black sky full of stars, the Earth above the "
+                "horizon, a lunar lander (NASA's Apollo Lunar Module) descending on its engine plume and touching down "
+                "in a ring of dust by the end of the shot, a satellite crossing the sky",
+        "weather": "clear", "cameras": _WORLD_CAMS, "screen": None,
+        "props": ("lander", "plume", "dust", "satellite", "earth", "rocks"),
+        "shows": {"wide": "the lander descending over the craters, its plume firing, the Earth in the sky",
+                  "closeup": "the lander's legs, ladder and engine bell, the plume hitting the ground",
+                  "overhead": "straight down on the lander, its shadow and the dust ring growing as it lands",
+                  "low": "from the ground up at the lander coming down on its plume, stars behind",
+                  "tracking": "a lateral move past the descending lander, craters behind",
+                  "pushin": "from far out in to the lander as it touches down, the Earth above"},
+    },
 }
 WORLD_PROPS = tuple(dict.fromkeys(p for sc in WORLD_SCENES.values() for p in sc["props"]))
 # What a prompt / title / line must talk about for each place to be the film's PLACE (film_place).
@@ -557,11 +572,18 @@ PLACE_TOPICS: dict[str, re.Pattern] = {k: re.compile(v, re.I) for k, v in {
     "park_day": r"\b(?:parks?|gardens?|jog\w*|run|runs|running|walk|walks|walking|fitness|workout|exercise|yoga|bench|"
                 r"fresh air|trees?|kites?|birds?|picnic\w*|outdoors?|beach\w*|sea|seaside|ocean|waves?|sand|shore|goa|"
                 r"lake\w*|rivers?|playground|village|farm\w*|fields?|forest|jungle|zoo|camping|cycling|mela|temple)\b",
+    # only words or pairs that mean space. Not "stars" (GTA 5 stars), "space" (storage), "launch", "planet" (Planet
+    # Fitness), "mars" (Mars bar), "apollo" (tyres, hospitals), "galaxy" (Samsung), "satellite TV", "iss" (Hinglish "this")
+    "space_moon": r"\b(?:moon|moons|lunar|chaand|chand (?:par|pe|tak)|chandrayaan\w*|gaganyaan|isro|nasa|spacex|"
+                  r"astronauts?|spacecraft|spaceships?|landers?|moon landing|satellites?(?! ?(?:tv|dish|channels?|recharge|dth))|"
+                  r"(?:rocket|satellite) launch\w*|rocket (?:engines?|science|scientists?)|mars (?:missions?|rovers?|landing|surface)|"
+                  r"orbit(?:s|ing)? (?:the )?(?:earth|moon|planet)|apollo (?:11|missions?|moon)|solar system|black holes?|"
+                  r"asteroids?|outer space|space station|space missions?|in space|into space|antariksh)\b",
     "travel": r"\b(?:trains?|railway\w*|station|platform|journey\w*|luggage|suitcases?|departure\w*|tickets?|tatkal|"
               r"holidays?|vacation|going home|delay\w*|coach|berth|irctc|trip|travel\w*|flights?|airport|passport|visa|"
               r"hotel|tourist\w*|tour|pilgrim\w*|yatra)\b",
 }.items()}
-PLACE_ORDER = ("mountain_snow", "travel", "home_room", "park_day", "city_street", "sky_weather")   # tie-break
+PLACE_ORDER = ("mountain_snow", "travel", "home_room", "park_day", "city_street", "sky_weather", "space_moon")   # tie-break: space last   # tie-break
 LEGACY_PLACE = "office/shop"
 
 
@@ -588,8 +610,11 @@ def film_place(script: dict, prompt: str | None = None, kits: Iterable[str] | No
             total[k] = total.get(k, 0) + weight * min(n, 2)
     legacy = total.get("shop", 0) + total.get("office", 0)
     # sky_weather has no people: only a film that is not about a person's moment (an explainer) lives there
-    if script.get("genre") == "cinematic-story" and any(total[k] for k in PLACE_ORDER if k != "sky_weather"):
-        total["sky_weather"] = 0
+    # sky_weather and space_moon have no people: a person's story that also names another place lives there instead
+    if script.get("genre") == "cinematic-story":
+        for empty in ("sky_weather", "space_moon"):
+            if any(total.get(k) for k in PLACE_ORDER if k not in ("sky_weather", "space_moon")):
+                total[empty] = 0
     best = max(PLACE_ORDER, key=lambda k: (total.get(k, 0), -PLACE_ORDER.index(k)))
     if total.get(best, 0) > 0 and total[best] >= legacy:
         return best
@@ -620,11 +645,17 @@ def line_scenes(place: str, line_text: str) -> list[str]:
              and not PLACE_TOPICS[place].search(line_text or "")]
     if place != "sky_weather":      # the sky scene has no people: never a second place inside a person's film
         extra = [k for k in extra if k != "sky_weather"]
+    if place == "space_moon":       # a Moon film stays on the Moon: an everyday analogy line is a card, not a street
+        extra = []
+    else:                           # and the Moon (no people) is never a second place inside another film
+        extra = [k for k in extra if k != "space_moon"]
     return [place] + extra
 
 
 def _world_weather(scene: str, text: str, place: str) -> str:
     """Weather for a world shot: what the line says, else the film's own weather, else the scene default."""
+    if scene == "space_moon":       # no air on the Moon: no rain, snow or fog
+        return "clear"
     t = (text or "").lower()
     for wx, rx in (("snow", r"\bsnow\w*|blizzard"), ("rain", r"\brain\w*|monsoon|drizzl\w*|downpour"),
                    ("fog", r"\bfog\w*|mist\w*|smog"), ("clear", r"\bsunny|sunshine|clear sky|blue sky")):
@@ -651,6 +682,8 @@ def fit_world_shot(s: dict, scene: str | None = None, weather: str | None = None
     m = re.search(r"weather\s*:\s*([a-z]+)", str(kp.get("notes") or ""), re.I)
     wx = weather or (m.group(1).lower() if m else None)
     wx = wx if wx in WORLD_WEATHER else None
+    if sid == "space_moon" and wx:
+        wx = "clear"
     kp["notes"] = f"scene: {sid}" + (f"; weather: {wx}" if wx else "")
     for key in ("props_on", "props_off"):
         ids = [p for p in (kp.get(key) or []) if isinstance(p, str)]
@@ -778,13 +811,13 @@ def fit_place(plan: dict, script: dict, place: str, engines: list[str] | None = 
 KIT_PROPS["world"] = WORLD_PROPS
 PROP_ALIASES["world"] = {}
 KIT_CAPABILITIES["world"] = {
-    "set": "six outdoor / home places in one kit; the scene is picked in kit_params.notes as 'scene: <id>'",
-    "people": "generic faceless figures that belong to each scene (see the scenes); none in sky_weather",
+    "set": "seven outdoor / home / space places in one kit; the scene is picked in kit_params.notes as 'scene: <id>'",
+    "people": "generic faceless figures that belong to each scene (see the scenes); none in sky_weather or space_moon",
     "props": {p: "" for p in WORLD_PROPS}, "screen_text_on": ("home_room TV", "travel departure board"),
     "time_of_day": ("day", "golden_hour", "dusk", "night"), "hero": None, "hero_big_on": (), "hero_late_on": (),
     "cannot": ("the `pov` camera (no scene has it); `overhead` in sky_weather", "a prop id of another scene",
                "a phone in a hand, a readable phone or laptop screen, a QR code, a payment counter",
-               "a beach, a hospital, a classroom or any place that is not one of the six scenes",
+               "a beach, a hospital, a classroom or any place that is not one of the seven scenes",
                "text anywhere except the home_room TV and the travel departure board"),
 }
 

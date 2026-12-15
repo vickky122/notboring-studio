@@ -53,7 +53,10 @@ const root = path.dirname(kitDir);
 const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.json': 'application/json', '.png': 'image/png', '.jpg': 'image/jpeg', '.glb': 'model/gltf-binary', '.hdr': 'application/octet-stream', '.css': 'text/css' };
 const server = http.createServer((req, res) => {
   const p = path.normalize(path.join(root, decodeURIComponent(new URL(req.url, 'http://x').pathname)));
-  if (!p.startsWith(root) || !fs.existsSync(p) || fs.statSync(p).isDirectory()) { res.writeHead(404); res.end(); return; }
+  // an optional fetched asset that is not on disk (fresh clone, offline): 204, not 404, because Chrome logs every
+  // 4xx as a console error and the runner fails on those; kits/_template/assets.js reads 204 as "use the fallback"
+  const optional = p.startsWith(path.join(root, '_assets') + path.sep);
+  if (!p.startsWith(root) || !fs.existsSync(p) || fs.statSync(p).isDirectory()) { res.writeHead(optional ? 204 : 404); res.end(); return; }
   res.writeHead(200, { 'Content-Type': MIME[path.extname(p)] || 'application/octet-stream' });
   fs.createReadStream(p).pipe(res);
 });
